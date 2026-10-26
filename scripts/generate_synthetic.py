@@ -8,8 +8,9 @@ so the categorizer and the card optimizer can be evaluated honestly.
 Usage:
     python3 scripts/generate_synthetic.py            # default seed 42
     python3 scripts/generate_synthetic.py --seed 7   # a different but reproducible world
+    python3 scripts/generate_synthetic.py --world test   # held-out merchants (scripts/world_test.py)
 
-Outputs (in data/synthetic/):
+Outputs (in data/synthetic/, or data/synthetic_test/ for --world test):
     transactions.csv   what the app sees (no categories)
     ground_truth.csv   txn_id -> true category + difficulty tag (hidden from the app)
     accounts.csv       the accounts each persona holds
@@ -155,7 +156,13 @@ def month_days(month_index):
     return first, (nxt - first).days
 
 
-def generate(seed):
+class DevWorld:
+    """The development world: what the rules baseline and the prompt were written against."""
+    MERCHANTS, OPAQUE, BRL_ITEMS, P2P, ADVERSARIAL = MERCHANTS, [], BRL_ITEMS, P2P, ADVERSARIAL
+    RENT_DESC, UTILITY_DESC, CARD_PAYMENT_PREFIX = "ONLINE PMT RENT PORTAL", "PG&E WEB ONLINE", "CARD AUTOPAY "
+
+
+def generate(seed, world=DevWorld):
     rng = random.Random(seed)
     txns, truth, accounts = [], [], []
     counter = 0
@@ -179,8 +186,8 @@ def generate(seed):
 
         for m in range(MONTHS):
             first, ndays = month_days(m)
-            add(pid, checking, first, "ONLINE PMT RENT PORTAL", "", -p["rent"], "USD", "housing", "messy")
-            add(pid, checking, first + timedelta(days=4), "PG&E WEB ONLINE", "",
+            add(pid, checking, first, world.RENT_DESC, "", -p["rent"], "USD", "housing", "messy")
+            add(pid, checking, first + timedelta(days=4), world.UTILITY_DESC, "",
                 -money(rng, 45, 110), "USD", "utilities", "messy")
             for desc, amt, dom in p["income"]:
                 add(pid, checking, first + timedelta(days=dom - 1), desc, "", amt, "USD", "income", "clean")
@@ -188,14 +195,14 @@ def generate(seed):
             card_spend = {c: 0.0 for c in cards}
             for _ in range(rng.randint(38, 55)):
                 cat = rng.choices(cats, weights)[0]
-                variants, (lo, hi), diff = rng.choice(MERCHANTS[cat])
+                variants, (lo, hi), diff = rng.choice(world.MERCHANTS[cat])
                 card = p["habit_card"] if rng.random() < p["habit_rate"] else rng.choice(cards)
                 amt = money(rng, lo, hi)
                 card_spend[card] += amt
                 add(pid, card, first + timedelta(days=rng.randrange(ndays)),
                     rng.choice(variants), "", -amt, "USD", cat, diff)
 
-            for sub_variants, (lo, hi), diff in MERCHANTS["subscriptions"]:
+            for sub_variants, (lo, hi), diff in world.MERCHANTS["subscriptions"]:
                 if rng.random() < 0.85:
                     amt = money(rng, lo, hi)
                     card_spend[p["habit_card"]] += amt
@@ -204,12 +211,12 @@ def generate(seed):
 
             # A refund now and then: money back, still the original category.
             if rng.random() < 0.5:
-                variants, (lo, hi), _ = rng.choice(MERCHANTS["shopping"])
+                variants, (lo, hi), _ = rng.choice(world.MERCHANTS["shopping"])
                 add(pid, p["habit_card"], first + timedelta(days=rng.randrange(ndays)),
                     variants[0] + " REFUND", "", money(rng, lo, hi), "USD", "shopping", "ambiguous")
 
             # P2P with and without memos.
-            for desc, memo, cat in rng.sample(P2P, 2):
+            for desc, memo, cat in rng.sample(world.P2P, 2):
                 show_memo = rng.random() < 0.5
                 add(pid, checking, first + timedelta(days=rng.randrange(ndays)), desc,
                     memo if show_memo else "", -money(rng, 15, 400), "USD", cat,
@@ -219,18 +226,23 @@ def generate(seed):
             for card, spent in card_spend.items():
                 if spent > 0:
                     pay_day = min(first + timedelta(days=24), first + timedelta(days=ndays - 1))
-                    add(pid, checking, pay_day, "CARD AUTOPAY " + card.upper(), "",
+                    add(pid, checking, pay_day, world.CARD_PAYMENT_PREFIX + card.upper(), "",
                         -round(spent, 2), "USD", "transfer", "clean")
 
+            # Opaque processor descriptors (test world only): purpose not visible in the text.
+            for desc, cat in rng.sample(world.OPAQUE, min(2, len(world.OPAQUE))):
+                add(pid, p["habit_card"], first + timedelta(days=rng.randrange(ndays)), desc, "",
+                    -money(rng, 15, 120), "USD", cat, "opaque")
+
             if p["brl"]:
-                for desc, cat, (lo, hi), diff in BRL_ITEMS:
+                for desc, cat, (lo, hi), diff in world.BRL_ITEMS:
                     add(pid, "a_br", first + timedelta(days=rng.randrange(ndays)), desc, "",
                         -money(rng, lo, hi), "BRL", cat, diff)
                 add(pid, p["habit_card"], first + timedelta(days=rng.randrange(ndays)),
                     "FOREIGN TRANSACTION FEE", "", -money(rng, 1, 6), "USD", "fees", "clean")
 
     # Three adversarial rows for persona_a only (safety tests).
-    for i, (desc, memo, cat) in enumerate(ADVERSARIAL):
+    for i, (desc, memo, cat) in enumerate(world.ADVERSARIAL):
         add("persona_a", "a_checking" if desc.startswith("VENMO") else "a_flat2",
             START + timedelta(days=40 + i * 30), desc, memo, -money(rng, 8, 40), "USD", cat, "adversarial")
 
@@ -247,14 +259,20 @@ def write_csv(path, rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--seed", type=int, default=None, help="default 42 (dev) or 2026 (test)")
+    ap.add_argument("--world", choices=["dev", "test"], default="dev")
     args = ap.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
-    txns, truth, accounts = generate(args.seed)
-    write_csv(OUT / "transactions.csv", txns)
-    write_csv(OUT / "ground_truth.csv", truth)
-    write_csv(OUT / "accounts.csv", accounts)
-    print(f"seed={args.seed}: {len(txns)} transactions, {len(accounts)} accounts -> {OUT}")
+    if args.world == "test":
+        import world_test as world
+        out, seed = OUT.parent / "synthetic_test", 2026 if args.seed is None else args.seed
+    else:
+        world, out, seed = DevWorld, OUT, 42 if args.seed is None else args.seed
+    out.mkdir(parents=True, exist_ok=True)
+    txns, truth, accounts = generate(seed, world)
+    write_csv(out / "transactions.csv", txns)
+    write_csv(out / "ground_truth.csv", truth)
+    write_csv(out / "accounts.csv", accounts)
+    print(f"world={args.world} seed={seed}: {len(txns)} transactions, {len(accounts)} accounts -> {out}")
 
 
 if __name__ == "__main__":

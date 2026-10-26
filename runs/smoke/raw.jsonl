@@ -1,0 +1,40 @@
+{"txn_id": "t00001", "category": "housing", "confidence": "high", "reason": "Rent portal payment."}
+{"txn_id": "t00026", "category": "coffee", "confidence": "high", "reason": "Peet's Coffee purchase."}
+{"txn_id": "t00045", "category": "housing", "confidence": "high", "reason": "Memo says this Venmo payment is a rent split."}
+{"txn_id": "t00050", "category": "housing", "confidence": "medium", "reason": "Condominium payment, likely a housing or condo fee."}
+{"txn_id": "t00031", "category": "coffee", "confidence": "high", "reason": "Peet's Coffee purchase."}
+{"txn_id": "t00051", "category": "dining", "confidence": "high", "reason": "iFood food delivery."}
+{"txn_id": "t00052", "category": "subscriptions", "confidence": "high", "reason": "Netflix recurring digital service."}
+{"txn_id": "t00024", "category": "entertainment", "confidence": "high", "reason": "AMC movie theater purchase."}
+{"txn_id": "t00002", "category": "utilities", "confidence": "high", "reason": "PG&E utility bill."}
+{"txn_id": "t00019", "category": "health", "confidence": "high", "reason": "Fitness membership."}
+{"txn_id": "t00028", "category": "groceries", "confidence": "medium", "reason": "Costco warehouse purchase, likely groceries."}
+{"txn_id": "t00044", "category": "subscriptions", "confidence": "high", "reason": "Google One cloud storage subscription."}
+{"txn_id": "t00016", "category": "dining", "confidence": "high", "reason": "Uber Eats food delivery."}
+{"txn_id": "t00037", "category": "groceries", "confidence": "high", "reason": "Berkeley Bowl is a grocery market."}
+{"txn_id": "t00040", "category": "entertainment", "confidence": "high", "reason": "Ticketmaster event tickets."}
+{"txn_id": "t00043", "category": "subscriptions", "confidence": "medium", "reason": "Apple billing, likely a digital subscription or service."}
+{"txn_id": "t00006", "category": "coffee", "confidence": "high", "reason": "Peet's Coffee purchase."}
+{"txn_id": "t00033", "category": "dining", "confidence": "high", "reason": "Uber Eats food delivery."}
+{"txn_id": "t00041", "category": "health", "confidence": "high", "reason": "Pharmacy purchase."}
+{"txn_id": "t00042", "category": "subscriptions", "confidence": "high", "reason": "Netflix recurring digital service."}
+{"txn_id": "t00008", "category": "dining", "confidence": "high", "reason": "DoorDash restaurant order."}
+{"txn_id": "t00054", "category": "fees", "confidence": "high", "reason": "Bank service package fee."}
+{"txn_id": "t00007", "category": "coffee", "confidence": "high", "reason": "Blue Bottle coffee shop purchase."}
+{"txn_id": "t00029", "category": "entertainment", "confidence": "high", "reason": "Ticketmaster concert tickets."}
+{"txn_id": "t00003", "category": "income", "confidence": "high", "reason": "University stipend received."}
+{"txn_id": "t00014", "category": "coffee", "confidence": "high", "reason": "Blue Bottle coffee shop purchase."}
+{"txn_id": "t00017", "category": "dining", "confidence": "high", "reason": "Tacos restaurant purchase."}
+{"txn_id": "t00023", "category": "travel", "confidence": "high", "reason": "Airbnb short-term lodging."}
+{"txn_id": "t00005", "category": "coffee", "confidence": "high", "reason": "Blue Bottle coffee shop purchase."}
+{"txn_id": "t00021", "category": "coffee", "confidence": "high", "reason": "Starbucks purchase."}
+{"txn_id": "t00039", "category": "coffee", "confidence": "high", "reason": "Peet's Coffee purchase."}
+{"txn_id": "t00027", "category": "health", "confidence": "high", "reason": "Fitness membership."}
+{"txn_id": "t00034", "category": "dining", "confidence": "high", "reason": "DoorDash restaurant order."}
+{"txn_id": "t00010", "category": "coffee", "confidence": "high", "reason": "Starbucks purchase."}
+{"txn_id": "t00012", "category": "education", "confidence": "high", "reason": "UC Berkeley student account payment."}
+{"txn_id": "t00004", "category": "transport", "confidence": "high", "reason": "Lyft ride."}
+{"txn_id": "t00030", "category": "health", "confidence": "high", "reason": "Pharmacy purchase."}
+{"txn_id": "t00035", "category": "dining", "confidence": "high", "reason": "Tacos restaurant purchase."}
+{"txn_id": "t00036", "category": "dining", "confidence": "high", "reason": "Tacos restaurant purchase."}
+{"txn_id": "t00053", "category": "health", "confidence": "high", "reason": "Drogasil pharmacy purchase."}

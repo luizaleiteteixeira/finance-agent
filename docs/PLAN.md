@@ -54,12 +54,26 @@
 **Golden-label rule:** the generator's truth is my starting point. I review the ambiguous rows
 myself, and the golden set is never used to build merchant memory or tune prompts.
 
-## Timeline
+## Deliverables (organized by deliverable, not by week)
 
-| Week | Work |
-|---|---|
-| 1 | Scope, synthetic data, baseline categorizer, log |
-| 2 | Plan finalized; LLM categorizer plus verifier; golden-set review |
-| 2–4 | Review queue, memory, tools, agent, app and deploy |
-| 4 | Evaluations E1–E7, failure analysis, revisions, midpoint update |
-| 5 | Final artifact, delivery note (≤2 pages), 45-hour log |
+Work moves at its own pace. The only fixed dates are the two check-ins the study requires.
+
+| # | Deliverable | Evaluation | Status |
+|---|---|---|---|
+| D1 | Scope, plan, synthetic data (dev world) | none | Done 2026-10-26 |
+| D2 | Rules baseline, LLM categorizer, held-out test world | E1 | First version done 2026-10-26 (see `RESULTS.md`) |
+| D3 | Golden-label review (by me), review queue, merchant memory | E2 learning curve | Next |
+| D4 | Deterministic tools: auto-budget, month-over-month, card optimizer, scenarios | E3 | |
+| D5 | Agent: weekly summary, Q&A, refusals | E4 faithfulness, E5 safety | |
+| D6 | App: login, row-level security, dashboard with charts, review screen, deploy | E5 isolation | |
+| D7 | Private mode (local Gemma) and cost per user | E6, E7 | |
+| D8 | Delivery note (≤2 pages), final README, 45-hour log | none | |
+
+**Required check-ins:**
+- **Week 1 scope confirmation** (`SCOPE.md`): send now.
+- **Asynchronous midpoint update:** around week 4, sent with whatever is done by then. Ideally
+  D3–D5 with their evidence.
+- **Final submission:** around week 5.
+
+**Credit note:** the OpenAI credits last until 2026-10-30, so LLM-heavy runs (E1 iterations,
+E2, prompt work for D5) go first. Costs are cents per run, so later runs are cheap either way.

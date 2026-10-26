@@ -1,0 +1,41 @@
+txn_id,category,confidence,source,reason
+t00001,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00026,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00045,housing,high,gpt-6-luna/categorize-v1,Memo says this Venmo payment is a rent split.
+t00050,housing,medium,gpt-6-luna/categorize-v1,"Condominium payment, likely a housing or condo fee."
+t00031,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00051,dining,high,gpt-6-luna/categorize-v1,iFood food delivery.
+t00052,subscriptions,high,gpt-6-luna/categorize-v1,Netflix recurring digital service.
+t00024,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater purchase.
+t00002,utilities,high,gpt-6-luna/categorize-v1,PG&E utility bill.
+t00019,health,high,gpt-6-luna/categorize-v1,Fitness membership.
+t00028,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00044,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00016,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00037,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00040,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event tickets.
+t00043,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple billing, likely a digital subscription or service."
+t00006,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00033,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00041,health,high,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00042,subscriptions,high,gpt-6-luna/categorize-v1,Netflix recurring digital service.
+t00008,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant order.
+t00054,fees,high,gpt-6-luna/categorize-v1,Bank service package fee.
+t00007,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00029,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster concert tickets.
+t00003,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00014,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00017,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00023,travel,high,gpt-6-luna/categorize-v1,Airbnb short-term lodging.
+t00005,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00021,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00039,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00027,health,high,gpt-6-luna/categorize-v1,Fitness membership.
+t00034,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant order.
+t00010,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00012,education,high,gpt-6-luna/categorize-v1,UC Berkeley student account payment.
+t00004,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00030,health,high,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00035,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00036,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00053,health,high,gpt-6-luna/categorize-v1,Drogasil pharmacy purchase.

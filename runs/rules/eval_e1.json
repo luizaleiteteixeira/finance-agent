@@ -1,0 +1,42 @@
+{
+  "predictions": "runs/rules/predictions.csv",
+  "n": 746,
+  "accuracy": 0.9718,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.3333,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 1.0,
+      "n": 146
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 317
+    },
+    "messy": {
+      "accuracy": 1.0,
+      "n": 256
+    },
+    "p2p_blind": {
+      "accuracy": 0.2941,
+      "n": 17
+    },
+    "p2p_memo": {
+      "accuracy": 0.0,
+      "n": 7
+    }
+  },
+  "auto_filed": 746,
+  "auto_filed_accuracy": 0.9718,
+  "review_queue": 0,
+  "errors_caught_by_review": "0/21",
+  "errors_auto_filed_silently": 21,
+  "top_errors (true -> predicted)": [
+    "housing -> transfer: 8",
+    "entertainment -> transfer: 6",
+    "dining -> transfer: 6",
+    "coffee -> dining: 1"
+  ]
+}

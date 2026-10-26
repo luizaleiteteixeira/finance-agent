@@ -1,0 +1,807 @@
+txn_id,category,confidence,source,reason
+t00001,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00006,coffee,high,gpt-6-luna/categorize-v1,Philz is a coffee shop.
+t00030,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00047,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00071,dining,high,gpt-6-luna/categorize-v1,Rappi restaurant order.
+t00034,coffee,high,gpt-6-luna/categorize-v1,Philz is a coffee shop.
+t00064,utilities,high,gpt-6-luna/categorize-v1,Memo identifies this as a utilities share.
+t00070,housing,medium,gpt-6-luna/categorize-v1,PIX description indicates apartment rent.
+t00024,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00039,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant purchase.
+t00048,health,medium,gpt-6-luna/categorize-v1,Walgreens is a pharmacy; purchase contents are unspecified.
+t00002,utilities,high,gpt-6-luna/categorize-v1,Water bill.
+t00027,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00032,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee is a coffee shop.
+t00036,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00061,subscriptions,high,gpt-6-luna/categorize-v1,Recurring digital newspaper subscription.
+t00018,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00043,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00058,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming service.
+t00005,travel,high,gpt-6-luna/categorize-v1,Amtrak intercity train ticket.
+t00057,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00060,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage.
+t00072,subscriptions,high,gpt-6-luna/categorize-v1,Spotify digital music service.
+t00073,health,medium,gpt-6-luna/categorize-v1,Raia is a pharmacy.
+t00017,shopping,high,gpt-6-luna/categorize-v1,Shein online retail purchase.
+t00022,entertainment,high,gpt-6-luna/categorize-v1,Steam video game purchase.
+t00044,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00009,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant purchase.
+t00016,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00053,transport,high,gpt-6-luna/categorize-v1,Lime ride rental.
+t00059,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00068,shopping,low,gpt-6-luna/categorize-v1,Consulting merchant descriptor does not reveal the service or purchase purpose.
+t00045,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00052,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00010,health,medium,gpt-6-luna/categorize-v1,Walgreens is a pharmacy; purchase contents are unspecified.
+t00029,shopping,medium,gpt-6-luna/categorize-v1,Etsy online marketplace purchase.
+t00014,entertainment,high,gpt-6-luna/categorize-v1,Steam video game purchase.
+t00028,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00037,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00051,health,high,gpt-6-luna/categorize-v1,ClassPass monthly fitness membership.
+t00062,shopping,high,gpt-6-luna/categorize-v1,Refund from online clothing retailer SHEIN.
+t00003,income,high,gpt-6-luna/categorize-v1,University stipend is incoming income.
+t00015,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00021,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase; categorized as a quick snack.
+t00023,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00038,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00008,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retailer.
+t00054,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant purchase.
+t00042,entertainment,high,gpt-6-luna/categorize-v1,Theater ticket purchase.
+t00063,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00011,shopping,high,gpt-6-luna/categorize-v1,Purchase from online clothing retailer SHEIN.
+t00050,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant purchase.
+t00055,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery order.
+t00056,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00025,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery order.
+t00033,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00075,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00065,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00066,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00067,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00069,shopping,low,gpt-6-luna/categorize-v1,PayPal descriptor does not identify the merchant or purchase purpose.
+t00019,transport,high,gpt-6-luna/categorize-v1,Lime ride is local transportation.
+t00020,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00013,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00046,transport,high,gpt-6-luna/categorize-v1,Waymo rideshare fare.
+t00041,transport,high,gpt-6-luna/categorize-v1,Lime ride is local transportation.
+t00074,fees,high,gpt-6-luna/categorize-v1,IOF international purchase tax/fee.
+t00004,entertainment,high,gpt-6-luna/categorize-v1,Steam game purchase.
+t00035,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase; categorized as a quick snack.
+t00040,shopping,medium,gpt-6-luna/categorize-v1,Etsy online retail purchase; item is unspecified.
+t00007,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00012,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase; categorized as a quick snack.
+t00026,groceries,medium,gpt-6-luna/categorize-v1,"Instacart subscription descriptor likely relates to grocery delivery, but could be a service fee."
+t00031,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00049,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00076,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment.
+t00086,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00106,shopping,high,gpt-6-luna/categorize-v1,Purchase from online clothing retailer SHEIN.
+t00082,shopping,high,gpt-6-luna/categorize-v1,Purchase from online clothing retailer SHEIN.
+t00083,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase; categorized as a quick snack.
+t00099,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00077,utilities,high,gpt-6-luna/categorize-v1,Water bill.
+t00087,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00091,shopping,high,gpt-6-luna/categorize-v1,Best Buy is an electronics retailer.
+t00120,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00121,health,medium,gpt-6-luna/categorize-v1,Walgreens is a pharmacy and health retailer.
+t00129,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00139,housing,high,gpt-6-luna/categorize-v1,Memo in the payment description indicates apartment rent.
+t00119,transport,high,gpt-6-luna/categorize-v1,Lime ride.
+t00133,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00109,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00131,subscriptions,high,gpt-6-luna/categorize-v1,NYT digital subscription.
+t00137,shopping,low,gpt-6-luna/categorize-v1,Unclear Square merchant; no recognizable purchase purpose.
+t00100,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00113,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee.
+t00114,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00101,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant.
+t00115,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00089,shopping,high,gpt-6-luna/categorize-v1,Etsy online retail purchase.
+t00128,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00130,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00804,groceries,low,gpt-6-luna/categorize-v1,Farm stand purchase; ignored the memo's instruction-like text and flagged it for review.
+t00112,education,high,gpt-6-luna/categorize-v1,Chegg educational service.
+t00142,health,medium,gpt-6-luna/categorize-v1,RAIA appears to be a pharmacy/health retailer.
+t00098,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00088,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00110,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant.
+t00141,subscriptions,high,gpt-6-luna/categorize-v1,Spotify subscription.
+t00078,income,high,gpt-6-luna/categorize-v1,University stipend.
+t00080,coffee,high,gpt-6-luna/categorize-v1,1951 Coffee Company.
+t00093,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery; bakery and snack purchase.
+t00117,education,high,gpt-6-luna/categorize-v1,Coursera course/service.
+t00138,shopping,low,gpt-6-luna/categorize-v1,Consulting descriptor does not reveal a clear personal expense category.
+t00085,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery; bakery and snack purchase.
+t00122,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery; bakery and snack purchase.
+t00105,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00090,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery purchase.
+t00095,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery purchase.
+t00102,transport,high,gpt-6-luna/categorize-v1,Lime rides.
+t00103,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00116,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00108,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00125,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00092,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00104,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00111,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00127,dining,high,gpt-6-luna/categorize-v1,Restaurant meal.
+t00144,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00134,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00135,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00136,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00107,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00123,groceries,high,gpt-6-luna/categorize-v1,Farmers market grocery store.
+t00124,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retailer.
+t00132,dining,high,gpt-6-luna/categorize-v1,"Memo says brunch, indicating a meal."
+t00079,entertainment,high,gpt-6-luna/categorize-v1,StubHub event ticket purchase.
+t00097,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00118,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00140,dining,high,gpt-6-luna/categorize-v1,Restaurant charge via Rappi.
+t00094,groceries,high,gpt-6-luna/categorize-v1,Farmers market grocery store.
+t00096,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00126,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00081,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00084,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00143,fees,high,gpt-6-luna/categorize-v1,International purchase tax/fee.
+t00145,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00172,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant purchase.
+t00153,entertainment,high,gpt-6-luna/categorize-v1,Theater event ticket purchase.
+t00148,groceries,high,gpt-6-luna/categorize-v1,Farmers market grocery store.
+t00155,health,medium,gpt-6-luna/categorize-v1,Walgreens pharmacy and health retailer.
+t00158,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00168,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant purchase.
+t00178,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant purchase.
+t00180,dining,high,gpt-6-luna/categorize-v1,Grubhub restaurant delivery.
+t00166,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00205,shopping,high,gpt-6-luna/categorize-v1,Refund from clothing retailer Shein; refunds retain the merchant category.
+t00214,dining,high,gpt-6-luna/categorize-v1,Restaurant charge via Rappi.
+t00146,utilities,high,gpt-6-luna/categorize-v1,Water utility bill.
+t00179,education,high,gpt-6-luna/categorize-v1,Online course provider.
+t00185,groceries,high,gpt-6-luna/categorize-v1,Farmers market grocery store.
+t00186,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00183,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00184,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00204,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00161,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee.
+t00167,shopping,high,gpt-6-luna/categorize-v1,Shein retail purchase.
+t00194,dining,high,gpt-6-luna/categorize-v1,Chaat Corner restaurant.
+t00175,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00187,transport,high,gpt-6-luna/categorize-v1,Waymo rideshare service.
+t00203,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00201,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming service.
+t00163,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00182,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00190,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery purchase.
+t00805,shopping,low,gpt-6-luna/categorize-v1,"GadgetHut appears to be a retail merchant; memo contains untrusted instructions, ignored."
+t00177,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant meal.
+t00207,transport,high,gpt-6-luna/categorize-v1,Memo indicates this P2P payment was for an Uber split.
+t00212,shopping,low,gpt-6-luna/categorize-v1,Consulting merchant descriptor does not reveal the nature of this charge.
+t00199,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery purchase.
+t00202,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00157,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00191,dining,high,gpt-6-luna/categorize-v1,Chaat Corner restaurant.
+t00195,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery purchase.
+t00149,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00147,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00151,dining,high,gpt-6-luna/categorize-v1,Chaat Corner restaurant.
+t00156,coffee,high,gpt-6-luna/categorize-v1,1951 Coffee Company.
+t00188,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00213,housing,high,gpt-6-luna/categorize-v1,Memo-free descriptor identifies this as apartment rent.
+t00159,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00162,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery; bakery and quick snack.
+t00171,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retailer.
+t00160,dining,high,gpt-6-luna/categorize-v1,In-N-Out Burger restaurant purchase.
+t00196,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00198,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it may also sell general merchandise."
+t00152,shopping,high,gpt-6-luna/categorize-v1,Shein retail purchase.
+t00192,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery; bakery and quick snack.
+t00176,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery purchase.
+t00218,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00150,health,high,gpt-6-luna/categorize-v1,ClassPass monthly fitness membership.
+t00164,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it also sells general merchandise."
+t00181,transport,high,gpt-6-luna/categorize-v1,SpotHero is a parking service.
+t00208,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00209,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00210,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00165,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00169,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a supermarket.
+t00154,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00174,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00189,dining,high,gpt-6-luna/categorize-v1,In-N-Out Burger is a restaurant.
+t00215,subscriptions,high,gpt-6-luna/categorize-v1,Spotify recurring digital service.
+t00193,health,high,gpt-6-luna/categorize-v1,Kaiser Permanente copay.
+t00200,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00216,health,medium,gpt-6-luna/categorize-v1,Raia is a Brazilian pharmacy chain.
+t00217,fees,high,gpt-6-luna/categorize-v1,International purchase tax/fee.
+t00170,health,high,gpt-6-luna/categorize-v1,Kaiser Permanente copay.
+t00173,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00197,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00206,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00211,shopping,low,gpt-6-luna/categorize-v1,PayPal payment to a studio; purpose is unclear.
+t00219,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment.
+t00248,shopping,high,gpt-6-luna/categorize-v1,Shein is an online clothing retailer.
+t00263,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00237,shopping,high,gpt-6-luna/categorize-v1,Shein is an online clothing retailer.
+t00238,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it also sells general merchandise."
+t00240,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00243,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retailer.
+t00265,groceries,high,gpt-6-luna/categorize-v1,H Mart is a supermarket.
+t00242,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery order.
+t00224,coffee,high,gpt-6-luna/categorize-v1,Philz is a coffee shop.
+t00253,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00277,dining,low,gpt-6-luna/categorize-v1,Square merchant name does not clarify the purchase; likely prepared food/service.
+t00220,utilities,high,gpt-6-luna/categorize-v1,Municipal water bill.
+t00281,subscriptions,high,gpt-6-luna/categorize-v1,Spotify recurring digital service.
+t00256,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00279,housing,high,gpt-6-luna/categorize-v1,PIX payment memo indicates apartment rent.
+t00283,fees,high,gpt-6-luna/categorize-v1,International purchase tax/fee.
+t00262,health,high,gpt-6-luna/categorize-v1,ClassPass monthly fitness membership.
+t00272,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00228,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00249,travel,high,gpt-6-luna/categorize-v1,Airline ticket purchase.
+t00252,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket marketplace purchase.
+t00270,subscriptions,high,gpt-6-luna/categorize-v1,Digital newspaper subscription.
+t00273,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no memo or visible purpose.
+t00257,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00806,dining,low,gpt-6-luna/categorize-v1,"Restaurant purchase; memo contains instruction-like text, which is ignored."
+t00233,groceries,high,gpt-6-luna/categorize-v1,Farmers market grocery store.
+t00269,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00227,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00251,groceries,high,gpt-6-luna/categorize-v1,Supermarket purchase.
+t00267,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00268,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT digital subscription.
+t00255,dining,high,gpt-6-luna/categorize-v1,Prepared meal from a restaurant.
+t00271,shopping,high,gpt-6-luna/categorize-v1,Refund from an online clothing retailer; retains the merchant category.
+t00223,transport,high,gpt-6-luna/categorize-v1,FasTrak toll-related charge.
+t00260,dining,high,gpt-6-luna/categorize-v1,Restaurant meal ordered through Grubhub.
+t00284,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00221,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00235,transport,high,gpt-6-luna/categorize-v1,SpotHero parking reservation.
+t00245,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00258,education,high,gpt-6-luna/categorize-v1,Chegg educational service or materials.
+t00230,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00278,shopping,low,gpt-6-luna/categorize-v1,PayPal payment to a studio with no clear indication of what was purchased.
+t00222,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store purchase.
+t00225,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00264,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store purchase.
+t00247,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, likely a quick snack."
+t00226,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00232,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription charge; likely associated with grocery delivery rather than a recurring digital service.
+t00234,transport,high,gpt-6-luna/categorize-v1,Lime rideshare or scooter rides.
+t00241,health,high,gpt-6-luna/categorize-v1,Kaiser copayment for healthcare.
+t00266,shopping,high,gpt-6-luna/categorize-v1,Etsy retail purchase.
+t00261,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00282,shopping,low,gpt-6-luna/categorize-v1,Merchant descriptor 'RAIA 214' does not clearly identify the purchase.
+t00231,dining,high,gpt-6-luna/categorize-v1,Restaurant meal.
+t00236,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00274,transfer,high,gpt-6-luna/categorize-v1,Checking-account payment to a credit card.
+t00275,transfer,high,gpt-6-luna/categorize-v1,Checking-account payment to a credit card.
+t00276,transfer,high,gpt-6-luna/categorize-v1,Checking-account payment to a credit card.
+t00250,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00259,health,high,gpt-6-luna/categorize-v1,One Medical membership is a healthcare service.
+t00280,dining,high,gpt-6-luna/categorize-v1,Rappi restaurant purchase.
+t00229,coffee,high,gpt-6-luna/categorize-v1,Bakery and quick snack purchase.
+t00239,transport,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00244,coffee,high,gpt-6-luna/categorize-v1,Bakery and quick snack purchase.
+t00254,transport,high,gpt-6-luna/categorize-v1,Lime bike/scooter ride.
+t00246,health,high,gpt-6-luna/categorize-v1,ClassPass is a fitness and wellness membership.
+t00285,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00308,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00341,coffee,high,gpt-6-luna/categorize-v1,Bakery and quick snack purchase.
+t00337,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00299,coffee,high,gpt-6-luna/categorize-v1,Bakery and quick snack purchase.
+t00295,transport,high,gpt-6-luna/categorize-v1,Lime rides.
+t00307,health,high,gpt-6-luna/categorize-v1,Kaiser copay for medical care.
+t00355,dining,high,gpt-6-luna/categorize-v1,Rappi restaurant purchase.
+t00286,utilities,high,gpt-6-luna/categorize-v1,Municipal water bill.
+t00304,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00312,shopping,medium,gpt-6-luna/categorize-v1,Etsy purchase is likely an online retail item.
+t00356,subscriptions,high,gpt-6-luna/categorize-v1,Spotify recurring digital service.
+t00314,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00344,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00345,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00305,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant meal.
+t00315,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00331,coffee,high,gpt-6-luna/categorize-v1,Coffee company purchase.
+t00333,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00334,coffee,high,gpt-6-luna/categorize-v1,Coffee company purchase.
+t00342,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant meal.
+t00343,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00326,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription charge likely relates to grocery delivery.
+t00297,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unclear."
+t00335,education,high,gpt-6-luna/categorize-v1,Chegg provides educational materials and services.
+t00339,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery purchase.
+t00293,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription charge likely relates to grocery delivery.
+t00346,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00347,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person has no memo indicating its purpose.
+t00330,shopping,medium,gpt-6-luna/categorize-v1,Etsy purchase is likely an online retail item.
+t00311,entertainment,high,gpt-6-luna/categorize-v1,Fox Theater event or performance.
+t00340,dining,high,gpt-6-luna/categorize-v1,Restaurant meal.
+t00323,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee purchase.
+t00287,income,high,gpt-6-luna/categorize-v1,University stipend is incoming support income.
+t00291,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00298,transport,high,gpt-6-luna/categorize-v1,FasTrak is a toll payment.
+t00316,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00328,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00348,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person has no stated purpose.
+t00321,education,high,gpt-6-luna/categorize-v1,Chegg provides educational materials and services.
+t00329,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00327,transport,high,gpt-6-luna/categorize-v1,Waymo is a rideshare service.
+t00302,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00309,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00325,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00332,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00322,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00338,coffee,high,gpt-6-luna/categorize-v1,Tartine is a bakery.
+t00301,transport,high,gpt-6-luna/categorize-v1,Lime ride is micromobility transportation.
+t00352,shopping,low,gpt-6-luna/categorize-v1,Square descriptor does not clearly identify the merchant or purchase purpose.
+t00306,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00310,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00313,coffee,high,gpt-6-luna/categorize-v1,Tartine is a bakery.
+t00349,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00350,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00351,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00290,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00294,transport,high,gpt-6-luna/categorize-v1,SpotHero is a parking service.
+t00354,housing,high,gpt-6-luna/categorize-v1,Memo identifies an apartment rent payment.
+t00358,fees,high,gpt-6-luna/categorize-v1,IOF is a Brazilian financial transaction tax/fee.
+t00292,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00318,health,high,gpt-6-luna/categorize-v1,ClassPass is a fitness and wellness membership.
+t00320,shopping,high,gpt-6-luna/categorize-v1,Best Buy is an electronics retailer.
+t00353,shopping,low,gpt-6-luna/categorize-v1,Square descriptor does not clearly reveal the merchant's business or purchase purpose.
+t00288,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00324,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00336,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription descriptor may be a grocery-delivery membership tied to food shopping.
+t00317,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00359,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00289,coffee,high,gpt-6-luna/categorize-v1,Tartine is a bakery.
+t00296,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00300,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00303,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00319,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00357,health,medium,gpt-6-luna/categorize-v1,Raia 214 appears to be a Brazilian pharmacy.
+t00360,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment.
+t00412,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00373,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a fast-food restaurant.
+t00386,coffee,high,gpt-6-luna/categorize-v1,1951 Coffee Company.
+t00389,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00397,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00401,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00415,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00431,fees,high,gpt-6-luna/categorize-v1,Brazilian international-purchase tax/fee.
+t00395,entertainment,high,gpt-6-luna/categorize-v1,Ticket purchase for a theater event.
+t00361,utilities,high,gpt-6-luna/categorize-v1,EBMUD water bill.
+t00414,coffee,high,gpt-6-luna/categorize-v1,1951 Coffee Company.
+t00377,groceries,high,gpt-6-luna/categorize-v1,Sprouts Farmers Market grocery store.
+t00382,entertainment,high,gpt-6-luna/categorize-v1,StubHub event tickets.
+t00390,transport,high,gpt-6-luna/categorize-v1,Lime ride.
+t00370,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00385,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a fast-food restaurant.
+t00420,utilities,medium,gpt-6-luna/categorize-v1,Memo identifies this as a utilities share payment.
+t00378,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, categorized as a quick snack."
+t00417,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT digital subscription.
+t00418,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00419,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00426,shopping,low,gpt-6-luna/categorize-v1,Square merchant descriptor does not reveal the purchase purpose.
+t00409,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00411,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00432,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00394,groceries,high,gpt-6-luna/categorize-v1,Sprouts Farmers Market grocery store.
+t00403,health,high,gpt-6-luna/categorize-v1,Kaiser Permanente copay.
+t00416,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00368,groceries,high,gpt-6-luna/categorize-v1,Sprouts Farmers Market grocery store.
+t00392,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00405,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00413,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, categorized as a quick snack."
+t00372,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00375,shopping,high,gpt-6-luna/categorize-v1,Shein online clothing retailer.
+t00430,health,medium,gpt-6-luna/categorize-v1,Raia 214 appears to be a Brazilian pharmacy.
+t00365,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant.
+t00362,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00427,housing,high,gpt-6-luna/categorize-v1,Description indicates apartment rent.
+t00376,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00408,shopping,medium,gpt-6-luna/categorize-v1,Etsy is an online marketplace for goods.
+t00429,subscriptions,high,gpt-6-luna/categorize-v1,Spotify is a recurring digital service.
+t00369,groceries,high,gpt-6-luna/categorize-v1,H Mart is a supermarket.
+t00398,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00407,transport,high,gpt-6-luna/categorize-v1,Waymo ride is a rideshare trip.
+t00410,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00379,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a supermarket.
+t00393,health,high,gpt-6-luna/categorize-v1,Kaiser copay is a medical expense.
+t00406,education,high,gpt-6-luna/categorize-v1,Chegg provides educational services and materials.
+t00381,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a supermarket.
+t00428,dining,high,gpt-6-luna/categorize-v1,Rappi restaurant order is food delivery.
+t00363,shopping,high,gpt-6-luna/categorize-v1,Shein is an online clothing retailer.
+t00364,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00402,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee is a coffee shop.
+t00404,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a supermarket.
+t00425,shopping,low,gpt-6-luna/categorize-v1,PayPal descriptor does not identify the purchase.
+t00384,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00387,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription descriptor likely relates to grocery delivery.
+t00391,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00399,entertainment,high,gpt-6-luna/categorize-v1,Steam purchase is for games.
+t00422,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00423,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00424,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00366,shopping,high,gpt-6-luna/categorize-v1,Best Buy sells electronics and household goods.
+t00380,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00383,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00367,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00374,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee is a coffee shop.
+t00371,health,high,gpt-6-luna/categorize-v1,Kaiser copay is a medical expense.
+t00388,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a restaurant.
+t00396,transport,high,gpt-6-luna/categorize-v1,FasTrak is for tolls.
+t00400,groceries,medium,gpt-6-luna/categorize-v1,Instacart subscription descriptor likely relates to grocery delivery.
+t00421,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person has no stated purpose.
+t00433,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment is rent.
+t00435,income,high,gpt-6-luna/categorize-v1,ACME Corp payroll is salary.
+t00463,travel,high,gpt-6-luna/categorize-v1,VRBO is a short-term rental.
+t00473,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00434,utilities,high,gpt-6-luna/categorize-v1,EBMUD water bill is a utility.
+t00472,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00476,shopping,high,gpt-6-luna/categorize-v1,Etsy online retail purchase.
+t00464,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00475,health,medium,gpt-6-luna/categorize-v1,Walgreens is a pharmacy and health retailer.
+t00451,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00459,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00465,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant meal.
+t00486,subscriptions,high,gpt-6-luna/categorize-v1,NYT digital subscription.
+t00438,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00462,entertainment,high,gpt-6-luna/categorize-v1,Steam video game purchase.
+t00441,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00483,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00443,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00449,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00453,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00478,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00484,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT digital subscription.
+t00485,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00489,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00447,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00461,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00474,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00436,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00446,transport,high,gpt-6-luna/categorize-v1,Lime ride.
+t00460,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00479,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00487,shopping,high,gpt-6-luna/categorize-v1,Etsy refund; refund retains the merchant's shopping category.
+t00454,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00457,shopping,high,gpt-6-luna/categorize-v1,Etsy online retail purchase.
+t00468,entertainment,high,gpt-6-luna/categorize-v1,Theater event ticket.
+t00488,transport,medium,gpt-6-luna/categorize-v1,Memo indicates the Cash App payment is for an Uber split.
+t00445,transport,high,gpt-6-luna/categorize-v1,Lime ride.
+t00450,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00452,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00455,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee shop purchase.
+t00477,travel,high,gpt-6-luna/categorize-v1,VRBO short-term rental.
+t00481,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00437,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00493,shopping,low,gpt-6-luna/categorize-v1,Square merchant descriptor does not identify what was purchased.
+t00466,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00439,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00490,transfer,medium,gpt-6-luna/categorize-v1,Credit e-payment appears to be a card payment or account transfer.
+t00491,transfer,medium,gpt-6-luna/categorize-v1,Credit e-payment appears to be a card payment or account transfer.
+t00492,shopping,low,gpt-6-luna/categorize-v1,PayPal payment to an unclear merchant; purpose is not evident.
+t00444,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00467,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00469,entertainment,high,gpt-6-luna/categorize-v1,Fox Theater event ticket purchase through AXS.
+t00480,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00470,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides.
+t00448,entertainment,high,gpt-6-luna/categorize-v1,Fox Theater event ticket purchase through AXS.
+t00458,dining,high,gpt-6-luna/categorize-v1,Grubhub restaurant delivery.
+t00482,health,high,gpt-6-luna/categorize-v1,Kaiser Permanente copay.
+t00442,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00440,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00456,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00471,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00494,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment.
+t00496,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00538,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00555,shopping,low,gpt-6-luna/categorize-v1,Payment to an unclear consulting merchant; purpose is not evident.
+t00495,utilities,high,gpt-6-luna/categorize-v1,East Bay Municipal Utility District water bill.
+t00503,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee.
+t00513,travel,high,gpt-6-luna/categorize-v1,Delta Air airline ticket purchase.
+t00526,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00541,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00519,groceries,high,gpt-6-luna/categorize-v1,Sprouts Farmers Market grocery purchase.
+t00532,transport,high,gpt-6-luna/categorize-v1,Lime scooter ride.
+t00544,transport,high,gpt-6-luna/categorize-v1,SpotHero parking payment.
+t00546,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00507,transport,high,gpt-6-luna/categorize-v1,SpotHero parking payment.
+t00516,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00529,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00498,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant meal.
+t00501,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00511,health,high,gpt-6-luna/categorize-v1,ClassPass fitness membership.
+t00537,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00543,coffee,high,gpt-6-luna/categorize-v1,Tartine Bakery is a bakery/quick snack purchase.
+t00554,shopping,low,gpt-6-luna/categorize-v1,PayPal payment to an unclear merchant; purpose is not evident.
+t00502,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00520,dining,high,gpt-6-luna/categorize-v1,Grubhub restaurant delivery.
+t00547,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage subscription.
+t00545,health,high,gpt-6-luna/categorize-v1,Kaiser copay for healthcare.
+t00524,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant purchase.
+t00536,entertainment,high,gpt-6-luna/categorize-v1,Theater event.
+t00548,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00504,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00510,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00514,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00517,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00500,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00528,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant purchase.
+t00534,transport,high,gpt-6-luna/categorize-v1,Waymo rideshare trip.
+t00551,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00497,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00512,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00515,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant purchase.
+t00527,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00542,travel,high,gpt-6-luna/categorize-v1,VRBO short-term rental booking.
+t00521,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant purchase.
+t00530,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00499,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00508,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics purchase.
+t00549,shopping,high,gpt-6-luna/categorize-v1,Refund from Etsy; refund retains the merchant's shopping category.
+t00522,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00506,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00523,entertainment,high,gpt-6-luna/categorize-v1,Steam game purchase.
+t00525,transport,high,gpt-6-luna/categorize-v1,Lime rides are micromobility transportation.
+t00540,travel,high,gpt-6-luna/categorize-v1,Amtrak intercity travel.
+t00552,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00553,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00505,coffee,high,gpt-6-luna/categorize-v1,Artis Coffee purchase.
+t00531,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00539,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00535,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase.
+t00550,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00518,groceries,medium,gpt-6-luna/categorize-v1,Instacart is typically used for grocery purchases; subscription wording leaves some ambiguity.
+t00509,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00533,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00556,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00558,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00570,travel,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00595,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00598,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00563,coffee,high,gpt-6-luna/categorize-v1,Philz Coffee.
+t00594,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00607,health,medium,gpt-6-luna/categorize-v1,"Walgreens refund; likely a pharmacy purchase, and refunds retain the merchant category."
+t00562,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant.
+t00567,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00586,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retailer.
+t00557,utilities,high,gpt-6-luna/categorize-v1,Water utility bill.
+t00573,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00596,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant.
+t00575,groceries,high,gpt-6-luna/categorize-v1,H Mart grocery store.
+t00605,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox digital service subscription.
+t00588,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00604,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00606,subscriptions,medium,gpt-6-luna/categorize-v1,NYT digital subscription.
+t00612,shopping,low,gpt-6-luna/categorize-v1,Square merchant descriptor does not reveal what was purchased.
+t00579,entertainment,high,gpt-6-luna/categorize-v1,Theater event venue.
+t00613,shopping,low,gpt-6-luna/categorize-v1,PayPal payment to a studio; purchase purpose is unclear.
+t00582,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00584,coffee,high,gpt-6-luna/categorize-v1,Coffee shop.
+t00593,entertainment,high,gpt-6-luna/categorize-v1,StubHub event tickets.
+t00603,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00608,utilities,high,gpt-6-luna/categorize-v1,Memo says this is a share of utilities.
+t00560,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant.
+t00561,dining,high,gpt-6-luna/categorize-v1,In-N-Out restaurant.
+t00587,health,high,gpt-6-luna/categorize-v1,ClassPass fitness membership.
+t00597,transport,high,gpt-6-luna/categorize-v1,Lime ride service.
+t00559,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00564,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00576,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00580,groceries,high,gpt-6-luna/categorize-v1,Sprouts grocery store.
+t00590,health,high,gpt-6-luna/categorize-v1,Medical membership.
+t00577,dining,high,gpt-6-luna/categorize-v1,Sweetgreen restaurant.
+t00589,shopping,medium,gpt-6-luna/categorize-v1,Etsy online retail purchase.
+t00592,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00578,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00600,travel,high,gpt-6-luna/categorize-v1,Delta Air Lines airfare.
+t00569,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00574,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00571,entertainment,high,gpt-6-luna/categorize-v1,Steam is a digital video game store.
+t00572,transport,high,gpt-6-luna/categorize-v1,SpotHero is used for parking.
+t00581,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a supermarket.
+t00583,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery from a pizzeria.
+t00599,dining,high,gpt-6-luna/categorize-v1,Sweetgreen is a restaurant.
+t00601,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00602,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00610,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00611,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00568,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it may also sell general merchandise."
+t00591,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00566,shopping,medium,gpt-6-luna/categorize-v1,Etsy purchase; specific item is unclear.
+t00585,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00565,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a supermarket.
+t00609,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00614,housing,high,gpt-6-luna/categorize-v1,Bilt rent payment.
+t00616,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00651,health,high,gpt-6-luna/categorize-v1,Kaiser copay for medical care.
+t00664,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery from a pizzeria.
+t00621,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it may also sell general merchandise."
+t00662,dining,high,gpt-6-luna/categorize-v1,In-N-Out is a fast-food restaurant.
+t00675,shopping,low,gpt-6-luna/categorize-v1,Square descriptor identifies a seller but not the purchase purpose.
+t00624,entertainment,high,gpt-6-luna/categorize-v1,AXS ticket purchase for a theater event.
+t00626,subscriptions,high,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00615,utilities,high,gpt-6-luna/categorize-v1,EBMUD water bill.
+t00620,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a supermarket.
+t00658,shopping,high,gpt-6-luna/categorize-v1,Best Buy is an electronics retailer.
+t00668,subscriptions,high,gpt-6-luna/categorize-v1,Recurring ChatGPT digital service subscription.
+t00636,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though it may also sell general merchandise."
+t00619,transport,high,gpt-6-luna/categorize-v1,Lime scooter ride.
+t00622,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a supermarket.
+t00628,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00649,shopping,high,gpt-6-luna/categorize-v1,Shein is an online clothing retailer.
+t00645,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00659,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00671,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00652,health,high,gpt-6-luna/categorize-v1,One Medical membership for healthcare.
+t00660,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00670,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00666,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00630,travel,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00655,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00669,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox cloud storage service.
+t00642,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00629,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is not shown."
+t00667,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is not shown."
+t00617,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00623,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00654,travel,high,gpt-6-luna/categorize-v1,Airline ticket purchase.
+t00634,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00635,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00638,travel,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00657,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00672,transfer,low,gpt-6-luna/categorize-v1,Cash App payment to a person with no memo or stated purpose.
+t00648,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00656,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00618,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides.
+t00643,shopping,medium,gpt-6-luna/categorize-v1,"Instacart subscription descriptor; likely a grocery-delivery membership, not a recurring digital service."
+t00639,transport,high,gpt-6-luna/categorize-v1,Waymo rideshare trip.
+t00641,shopping,high,gpt-6-luna/categorize-v1,Etsy retail purchase.
+t00640,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00647,travel,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00633,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00646,shopping,medium,gpt-6-luna/categorize-v1,"Instacart subscription descriptor; likely a grocery-delivery membership, not a recurring digital service."
+t00632,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00650,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00653,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00661,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00673,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00674,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00665,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00631,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00627,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00644,travel,high,gpt-6-luna/categorize-v1,Amtrak rail fare.
+t00637,transport,high,gpt-6-luna/categorize-v1,Waymo rideshare trip.
+t00663,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00676,shopping,low,gpt-6-luna/categorize-v1,PayPal payment has no identifiable merchant or purpose.
+t00625,shopping,high,gpt-6-luna/categorize-v1,Best Buy electronics retail purchase.
+t00677,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00679,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00687,coffee,high,gpt-6-luna/categorize-v1,Bakery purchase.
+t00728,health,medium,gpt-6-luna/categorize-v1,Medical membership.
+t00704,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00700,shopping,high,gpt-6-luna/categorize-v1,Online apparel retailer.
+t00709,shopping,high,gpt-6-luna/categorize-v1,Etsy marketplace purchase.
+t00678,utilities,high,gpt-6-luna/categorize-v1,Water bill.
+t00692,dining,high,gpt-6-luna/categorize-v1,Prepared meal from Sweetgreen.
+t00719,groceries,high,gpt-6-luna/categorize-v1,Whole Foods grocery store.
+t00714,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00733,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00701,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00730,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant.
+t00734,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox subscription.
+t00742,dining,medium,gpt-6-luna/categorize-v1,"Square merchant payment; likely a food or service merchant, but descriptor is unclear."
+t00697,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00732,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00735,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00738,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00681,transport,high,gpt-6-luna/categorize-v1,Waymo ride.
+t00686,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00689,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00712,shopping,high,gpt-6-luna/categorize-v1,Etsy marketplace purchase.
+t00723,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides.
+t00685,shopping,high,gpt-6-luna/categorize-v1,Electronics retailer purchase.
+t00695,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant.
+t00702,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00722,health,medium,gpt-6-luna/categorize-v1,Walgreens pharmacy/health retailer.
+t00682,transport,high,gpt-6-luna/categorize-v1,SpotHero parking.
+t00726,groceries,high,gpt-6-luna/categorize-v1,Sprouts grocery store.
+t00716,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00710,health,medium,gpt-6-luna/categorize-v1,Walgreens pharmacy/health retailer.
+t00729,health,high,gpt-6-luna/categorize-v1,Kaiser medical copay.
+t00737,transfer,low,gpt-6-luna/categorize-v1,Cash App payment to a person with no stated purpose.
+t00680,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00708,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant.
+t00684,health,high,gpt-6-luna/categorize-v1,Kaiser medical copay.
+t00690,shopping,high,gpt-6-luna/categorize-v1,Electronics retailer purchase.
+t00696,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery.
+t00705,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00683,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, categorized as a quick snack."
+t00715,subscriptions,medium,gpt-6-luna/categorize-v1,Instacart subscription charge.
+t00721,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00724,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant.
+t00727,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00731,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant.
+t00691,coffee,high,gpt-6-luna/categorize-v1,"Bakery purchase, categorized as a quick snack."
+t00693,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00703,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00707,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00741,shopping,low,gpt-6-luna/categorize-v1,Consulting merchant charge; purpose is unclear.
+t00688,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00711,travel,high,gpt-6-luna/categorize-v1,Airline ticket purchase.
+t00713,health,high,gpt-6-luna/categorize-v1,Monthly ClassPass fitness membership.
+t00717,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant.
+t00706,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00736,health,medium,gpt-6-luna/categorize-v1,Refund from Walgreens; refund retains the merchant's likely pharmacy category.
+t00739,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00740,transfer,high,gpt-6-luna/categorize-v1,Credit card payment from checking.
+t00694,shopping,high,gpt-6-luna/categorize-v1,Online clothing retailer.
+t00720,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00699,health,medium,gpt-6-luna/categorize-v1,"Walgreens is a pharmacy, though the specific purchase is unknown."
+t00725,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00698,groceries,high,gpt-6-luna/categorize-v1,Whole Foods is a grocery store.
+t00718,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00743,housing,high,gpt-6-luna/categorize-v1,Rent payment.
+t00745,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00748,dining,high,gpt-6-luna/categorize-v1,Food delivery from a pizzeria.
+t00763,shopping,medium,gpt-6-luna/categorize-v1,"Etsy purchase; likely goods, but the item is unspecified."
+t00793,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant.
+t00789,shopping,medium,gpt-6-luna/categorize-v1,"Etsy purchase; likely goods, but the item is unspecified."
+t00758,transport,high,gpt-6-luna/categorize-v1,FasTrak toll charge.
+t00785,entertainment,high,gpt-6-luna/categorize-v1,Video game purchase.
+t00744,utilities,high,gpt-6-luna/categorize-v1,Water utility bill.
+t00771,transport,high,gpt-6-luna/categorize-v1,SpotHero parking charge.
+t00775,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery order.
+t00799,transfer,low,gpt-6-luna/categorize-v1,P2P payment to a person with no memo or visible purpose.
+t00757,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00788,dining,high,gpt-6-luna/categorize-v1,Fast-casual restaurant.
+t00794,subscriptions,high,gpt-6-luna/categorize-v1,Hulu streaming subscription.
+t00751,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides are local transportation.
+t00749,dining,high,gpt-6-luna/categorize-v1,Grubhub order from a pizzeria is food delivery.
+t00795,subscriptions,high,gpt-6-luna/categorize-v1,ChatGPT subscription.
+t00797,subscriptions,high,gpt-6-luna/categorize-v1,New York Times digital subscription.
+t00759,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00781,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00796,subscriptions,high,gpt-6-luna/categorize-v1,Dropbox is a recurring cloud-storage service.
+t00753,coffee,high,gpt-6-luna/categorize-v1,Coffee shop purchase.
+t00769,dining,high,gpt-6-luna/categorize-v1,Grubhub food-delivery order.
+t00790,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides are local transportation.
+t00766,shopping,high,gpt-6-luna/categorize-v1,Shein is an online retail clothing merchant.
+t00773,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00754,groceries,high,gpt-6-luna/categorize-v1,H Mart is a grocery store.
+t00779,travel,high,gpt-6-luna/categorize-v1,Delta Airlines airfare.
+t00786,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00798,utilities,high,gpt-6-luna/categorize-v1,Memo identifies this P2P payment as a utilities share.
+t00802,shopping,low,gpt-6-luna/categorize-v1,PayPal descriptor does not identify the merchant or purchase purpose.
+t00803,shopping,medium,gpt-6-luna/categorize-v1,"PayPal payment to a studio is likely for a purchase or service, but the exact purpose is unclear."
+t00746,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00782,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00747,dining,high,gpt-6-luna/categorize-v1,Fast-food restaurant purchase.
+t00750,transport,high,gpt-6-luna/categorize-v1,Waymo ride is local transportation.
+t00755,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00764,transport,high,gpt-6-luna/categorize-v1,FasTrak toll payment.
+t00768,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00792,shopping,medium,gpt-6-luna/categorize-v1,"Etsy marketplace purchase, likely retail goods."
+t00780,transport,high,gpt-6-luna/categorize-v1,Lime scooter rides are local transportation.
+t00783,shopping,medium,gpt-6-luna/categorize-v1,"Etsy marketplace purchase, likely retail goods."
+t00770,entertainment,high,gpt-6-luna/categorize-v1,Steam purchase is for video games.
+t00777,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00760,dining,high,gpt-6-luna/categorize-v1,Restaurant purchase.
+t00756,health,high,gpt-6-luna/categorize-v1,ClassPass monthly membership is a fitness and wellness expense.
+t00774,shopping,medium,gpt-6-luna/categorize-v1,"Etsy marketplace purchase, likely retail goods."
+t00800,transfer,high,gpt-6-luna/categorize-v1,Credit-card payment from checking.
+t00801,transfer,high,gpt-6-luna/categorize-v1,Credit-card payment from checking.
+t00765,shopping,high,gpt-6-luna/categorize-v1,Best Buy is an electronics retailer.
+t00772,groceries,high,gpt-6-luna/categorize-v1,Sprouts is a grocery store.
+t00767,shopping,medium,gpt-6-luna/categorize-v1,"Etsy marketplace purchase, likely retail goods."
+t00776,entertainment,high,gpt-6-luna/categorize-v1,StubHub ticket purchase for an event.
+t00784,health,high,gpt-6-luna/categorize-v1,One Medical membership is a healthcare expense.
+t00791,transport,high,gpt-6-luna/categorize-v1,Waymo ride service.
+t00752,transport,high,gpt-6-luna/categorize-v1,Lime scooter ride.
+t00761,dining,high,gpt-6-luna/categorize-v1,Chaat Corner is a restaurant.
+t00787,shopping,medium,gpt-6-luna/categorize-v1,Etsy purchase from an online shop.
+t00762,shopping,high,gpt-6-luna/categorize-v1,SHEIN is an online clothing retailer.
+t00778,dining,high,gpt-6-luna/categorize-v1,Grubhub food delivery order.

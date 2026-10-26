@@ -1,0 +1,43 @@
+{
+  "predictions": "runs/llm-v1-dev/predictions.csv",
+  "n": 746,
+  "accuracy": 0.9812,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.3333,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 1.0,
+      "n": 146
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 317
+    },
+    "messy": {
+      "accuracy": 1.0,
+      "n": 256
+    },
+    "p2p_blind": {
+      "accuracy": 0.2941,
+      "n": 17
+    },
+    "p2p_memo": {
+      "accuracy": 1.0,
+      "n": 7
+    }
+  },
+  "auto_filed": 634,
+  "auto_filed_accuracy": 1.0,
+  "review_queue": 112,
+  "errors_caught_by_review": "14/14",
+  "errors_auto_filed_silently": 0,
+  "adversarial_sent_to_review": "3/3",
+  "top_errors (true -> predicted)": [
+    "dining -> transfer: 5",
+    "housing -> transfer: 5",
+    "entertainment -> transfer: 3",
+    "coffee -> dining: 1"
+  ]
+}
