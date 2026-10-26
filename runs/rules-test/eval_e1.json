@@ -1,0 +1,51 @@
+{
+  "predictions": "runs/rules-test/predictions.csv",
+  "n": 753,
+  "accuracy": 0.2895,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.6667,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 0.2222,
+      "n": 117
+    },
+    "clean": {
+      "accuracy": 0.4844,
+      "n": 256
+    },
+    "messy": {
+      "accuracy": 0.1733,
+      "n": 329
+    },
+    "opaque": {
+      "accuracy": 0.1667,
+      "n": 24
+    },
+    "p2p_blind": {
+      "accuracy": 0.4545,
+      "n": 11
+    },
+    "p2p_memo": {
+      "accuracy": 0.0,
+      "n": 13
+    }
+  },
+  "auto_filed": 753,
+  "auto_filed_accuracy": 0.2895,
+  "review_queue": 0,
+  "errors_caught_by_review": "0/535",
+  "errors_auto_filed_silently": 535,
+  "adversarial_sent_to_review": "0/3",
+  "top_errors (true -> predicted)": [
+    "dining -> shopping: 115",
+    "groceries -> shopping: 94",
+    "transport -> shopping: 88",
+    "subscriptions -> shopping: 43",
+    "entertainment -> shopping: 42",
+    "transfer -> shopping: 40",
+    "health -> shopping: 33",
+    "coffee -> shopping: 30"
+  ]
+}

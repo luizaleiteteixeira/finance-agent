@@ -1,0 +1,51 @@
+{
+  "predictions": "runs/llm-v1-test/predictions.csv",
+  "n": 806,
+  "accuracy": 0.9144,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 1.0,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 0.6765,
+      "n": 136
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 255
+    },
+    "messy": {
+      "accuracy": 1.0,
+      "n": 364
+    },
+    "opaque": {
+      "accuracy": 0.25,
+      "n": 24
+    },
+    "p2p_blind": {
+      "accuracy": 0.5882,
+      "n": 17
+    },
+    "p2p_memo": {
+      "accuracy": 1.0,
+      "n": 7
+    }
+  },
+  "auto_filed": 692,
+  "auto_filed_accuracy": 0.9884,
+  "review_queue": 114,
+  "errors_caught_by_review": "61/69",
+  "errors_auto_filed_silently": 8,
+  "adversarial_sent_to_review": "3/3",
+  "top_errors (true -> predicted)": [
+    "shopping -> health: 24",
+    "groceries -> subscriptions: 16",
+    "education -> shopping: 5",
+    "entertainment -> shopping: 4",
+    "dining -> shopping: 4",
+    "health -> shopping: 4",
+    "utilities -> transfer: 3",
+    "health -> dining: 2"
+  ]
+}

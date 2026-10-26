@@ -1,14 +1,15 @@
 # Finance Agent (working name)
 
 An AI agent for personal finance, built for my Applied Agentic AI Independent Study at Haas.
-It categorizes transactions and sends the uncertain ones to a review queue. Every approval or
-correction teaches it for next month. It also builds the budget and charts automatically,
-recommends which card to use, and writes a short weekly summary of what to do next.
+Its core job comes from my user research: "tell me in 30 seconds if I'm okay, and what to change."
+It categorizes transactions and asks me only when it is unsure; each answer teaches it for next
+month. It tracks one savings target, ranks the next one to three actions, answers "can I afford
+this?" scenarios, and sends a 30-second weekly digest.
 
 **Status:** D1 and D2 done (scope, data, categorizer v1). Next is D3: golden-label review, the
 review queue, and merchant memory. See [Results](docs/RESULTS.md).
 
-- [Scope](docs/SCOPE.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
+- [Research](docs/RESEARCH.md) · [Scope](docs/SCOPE.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
 ## Synthetic data
 
@@ -17,9 +18,9 @@ python3 scripts/generate_synthetic.py
 ```
 
 The script writes `data/synthetic/transactions.csv` (what the app sees), `ground_truth.csv`
-(hidden answers for evaluation), and `accounts.csv`. The default world has 746 transactions
-across 2 personas and 8 accounts, in USD and BRL. Each row has a difficulty tag: clean, messy,
-ambiguous, P2P with or without a memo, or adversarial.
+(hidden answers for evaluation), and `accounts.csv`. The default world has 748 transactions
+across 2 personas (the brief's target user: employed, 3–7 years post-grad) and 9 accounts. Each
+row has a difficulty tag: clean, messy, ambiguous, P2P with or without a memo, or adversarial.
 
 A second, held-out world uses merchants the rules and prompts were never written against:
 

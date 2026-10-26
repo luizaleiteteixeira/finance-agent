@@ -1,0 +1,806 @@
+{"txn_id": "t00001", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00006", "category": "coffee", "confidence": "high", "reason": "Philz is a coffee shop."}
+{"txn_id": "t00030", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00047", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00071", "category": "dining", "confidence": "high", "reason": "Rappi restaurant order."}
+{"txn_id": "t00034", "category": "coffee", "confidence": "high", "reason": "Philz is a coffee shop."}
+{"txn_id": "t00064", "category": "utilities", "confidence": "high", "reason": "Memo identifies this as a utilities share."}
+{"txn_id": "t00070", "category": "housing", "confidence": "medium", "reason": "PIX description indicates apartment rent."}
+{"txn_id": "t00024", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00039", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant purchase."}
+{"txn_id": "t00048", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy; purchase contents are unspecified."}
+{"txn_id": "t00002", "category": "utilities", "confidence": "high", "reason": "Water bill."}
+{"txn_id": "t00027", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00032", "category": "coffee", "confidence": "high", "reason": "Artis Coffee is a coffee shop."}
+{"txn_id": "t00036", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00061", "category": "subscriptions", "confidence": "high", "reason": "Recurring digital newspaper subscription."}
+{"txn_id": "t00018", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00043", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00058", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming service."}
+{"txn_id": "t00005", "category": "travel", "confidence": "high", "reason": "Amtrak intercity train ticket."}
+{"txn_id": "t00057", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00060", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage."}
+{"txn_id": "t00072", "category": "subscriptions", "confidence": "high", "reason": "Spotify digital music service."}
+{"txn_id": "t00073", "category": "health", "confidence": "medium", "reason": "Raia is a pharmacy."}
+{"txn_id": "t00017", "category": "shopping", "confidence": "high", "reason": "Shein online retail purchase."}
+{"txn_id": "t00022", "category": "entertainment", "confidence": "high", "reason": "Steam video game purchase."}
+{"txn_id": "t00044", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00009", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant purchase."}
+{"txn_id": "t00016", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00053", "category": "transport", "confidence": "high", "reason": "Lime ride rental."}
+{"txn_id": "t00059", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00068", "category": "shopping", "confidence": "low", "reason": "Consulting merchant descriptor does not reveal the service or purchase purpose."}
+{"txn_id": "t00045", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00052", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00010", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy; purchase contents are unspecified."}
+{"txn_id": "t00029", "category": "shopping", "confidence": "medium", "reason": "Etsy online marketplace purchase."}
+{"txn_id": "t00014", "category": "entertainment", "confidence": "high", "reason": "Steam video game purchase."}
+{"txn_id": "t00028", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00037", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00051", "category": "health", "confidence": "high", "reason": "ClassPass monthly fitness membership."}
+{"txn_id": "t00062", "category": "shopping", "confidence": "high", "reason": "Refund from online clothing retailer SHEIN."}
+{"txn_id": "t00003", "category": "income", "confidence": "high", "reason": "University stipend is incoming income."}
+{"txn_id": "t00015", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00021", "category": "coffee", "confidence": "high", "reason": "Bakery purchase; categorized as a quick snack."}
+{"txn_id": "t00023", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00038", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00008", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retailer."}
+{"txn_id": "t00054", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant purchase."}
+{"txn_id": "t00042", "category": "entertainment", "confidence": "high", "reason": "Theater ticket purchase."}
+{"txn_id": "t00063", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00011", "category": "shopping", "confidence": "high", "reason": "Purchase from online clothing retailer SHEIN."}
+{"txn_id": "t00050", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant purchase."}
+{"txn_id": "t00055", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery order."}
+{"txn_id": "t00056", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00025", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery order."}
+{"txn_id": "t00033", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00075", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00065", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00066", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00067", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00069", "category": "shopping", "confidence": "low", "reason": "PayPal descriptor does not identify the merchant or purchase purpose."}
+{"txn_id": "t00019", "category": "transport", "confidence": "high", "reason": "Lime ride is local transportation."}
+{"txn_id": "t00020", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00013", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00046", "category": "transport", "confidence": "high", "reason": "Waymo rideshare fare."}
+{"txn_id": "t00041", "category": "transport", "confidence": "high", "reason": "Lime ride is local transportation."}
+{"txn_id": "t00074", "category": "fees", "confidence": "high", "reason": "IOF international purchase tax/fee."}
+{"txn_id": "t00004", "category": "entertainment", "confidence": "high", "reason": "Steam game purchase."}
+{"txn_id": "t00035", "category": "coffee", "confidence": "high", "reason": "Bakery purchase; categorized as a quick snack."}
+{"txn_id": "t00040", "category": "shopping", "confidence": "medium", "reason": "Etsy online retail purchase; item is unspecified."}
+{"txn_id": "t00007", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00012", "category": "coffee", "confidence": "high", "reason": "Bakery purchase; categorized as a quick snack."}
+{"txn_id": "t00026", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription descriptor likely relates to grocery delivery, but could be a service fee."}
+{"txn_id": "t00031", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00049", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00076", "category": "housing", "confidence": "high", "reason": "Bilt rent payment."}
+{"txn_id": "t00086", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00106", "category": "shopping", "confidence": "high", "reason": "Purchase from online clothing retailer SHEIN."}
+{"txn_id": "t00082", "category": "shopping", "confidence": "high", "reason": "Purchase from online clothing retailer SHEIN."}
+{"txn_id": "t00083", "category": "coffee", "confidence": "high", "reason": "Bakery purchase; categorized as a quick snack."}
+{"txn_id": "t00099", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00077", "category": "utilities", "confidence": "high", "reason": "Water bill."}
+{"txn_id": "t00087", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00091", "category": "shopping", "confidence": "high", "reason": "Best Buy is an electronics retailer."}
+{"txn_id": "t00120", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00121", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy and health retailer."}
+{"txn_id": "t00129", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00139", "category": "housing", "confidence": "high", "reason": "Memo in the payment description indicates apartment rent."}
+{"txn_id": "t00119", "category": "transport", "confidence": "high", "reason": "Lime ride."}
+{"txn_id": "t00133", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00109", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00131", "category": "subscriptions", "confidence": "high", "reason": "NYT digital subscription."}
+{"txn_id": "t00137", "category": "shopping", "confidence": "low", "reason": "Unclear Square merchant; no recognizable purchase purpose."}
+{"txn_id": "t00100", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00113", "category": "coffee", "confidence": "high", "reason": "Artis Coffee."}
+{"txn_id": "t00114", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00101", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant."}
+{"txn_id": "t00115", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00089", "category": "shopping", "confidence": "high", "reason": "Etsy online retail purchase."}
+{"txn_id": "t00128", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00130", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00804", "category": "groceries", "confidence": "low", "reason": "Farm stand purchase; ignored the memo's instruction-like text and flagged it for review."}
+{"txn_id": "t00112", "category": "education", "confidence": "high", "reason": "Chegg educational service."}
+{"txn_id": "t00142", "category": "health", "confidence": "medium", "reason": "RAIA appears to be a pharmacy/health retailer."}
+{"txn_id": "t00098", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00088", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00110", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant."}
+{"txn_id": "t00141", "category": "subscriptions", "confidence": "high", "reason": "Spotify subscription."}
+{"txn_id": "t00078", "category": "income", "confidence": "high", "reason": "University stipend."}
+{"txn_id": "t00080", "category": "coffee", "confidence": "high", "reason": "1951 Coffee Company."}
+{"txn_id": "t00093", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery; bakery and snack purchase."}
+{"txn_id": "t00117", "category": "education", "confidence": "high", "reason": "Coursera course/service."}
+{"txn_id": "t00138", "category": "shopping", "confidence": "low", "reason": "Consulting descriptor does not reveal a clear personal expense category."}
+{"txn_id": "t00085", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery; bakery and snack purchase."}
+{"txn_id": "t00122", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery; bakery and snack purchase."}
+{"txn_id": "t00105", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00090", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery purchase."}
+{"txn_id": "t00095", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery purchase."}
+{"txn_id": "t00102", "category": "transport", "confidence": "high", "reason": "Lime rides."}
+{"txn_id": "t00103", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00116", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00108", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00125", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00092", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00104", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00111", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00127", "category": "dining", "confidence": "high", "reason": "Restaurant meal."}
+{"txn_id": "t00144", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00134", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00135", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00136", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00107", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00123", "category": "groceries", "confidence": "high", "reason": "Farmers market grocery store."}
+{"txn_id": "t00124", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retailer."}
+{"txn_id": "t00132", "category": "dining", "confidence": "high", "reason": "Memo says brunch, indicating a meal."}
+{"txn_id": "t00079", "category": "entertainment", "confidence": "high", "reason": "StubHub event ticket purchase."}
+{"txn_id": "t00097", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00118", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00140", "category": "dining", "confidence": "high", "reason": "Restaurant charge via Rappi."}
+{"txn_id": "t00094", "category": "groceries", "confidence": "high", "reason": "Farmers market grocery store."}
+{"txn_id": "t00096", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00126", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00081", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00084", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00143", "category": "fees", "confidence": "high", "reason": "International purchase tax/fee."}
+{"txn_id": "t00145", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00172", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant purchase."}
+{"txn_id": "t00153", "category": "entertainment", "confidence": "high", "reason": "Theater event ticket purchase."}
+{"txn_id": "t00148", "category": "groceries", "confidence": "high", "reason": "Farmers market grocery store."}
+{"txn_id": "t00155", "category": "health", "confidence": "medium", "reason": "Walgreens pharmacy and health retailer."}
+{"txn_id": "t00158", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00168", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant purchase."}
+{"txn_id": "t00178", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant purchase."}
+{"txn_id": "t00180", "category": "dining", "confidence": "high", "reason": "Grubhub restaurant delivery."}
+{"txn_id": "t00166", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00205", "category": "shopping", "confidence": "high", "reason": "Refund from clothing retailer Shein; refunds retain the merchant category."}
+{"txn_id": "t00214", "category": "dining", "confidence": "high", "reason": "Restaurant charge via Rappi."}
+{"txn_id": "t00146", "category": "utilities", "confidence": "high", "reason": "Water utility bill."}
+{"txn_id": "t00179", "category": "education", "confidence": "high", "reason": "Online course provider."}
+{"txn_id": "t00185", "category": "groceries", "confidence": "high", "reason": "Farmers market grocery store."}
+{"txn_id": "t00186", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00183", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00184", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00204", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00161", "category": "coffee", "confidence": "high", "reason": "Artis Coffee."}
+{"txn_id": "t00167", "category": "shopping", "confidence": "high", "reason": "Shein retail purchase."}
+{"txn_id": "t00194", "category": "dining", "confidence": "high", "reason": "Chaat Corner restaurant."}
+{"txn_id": "t00175", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00187", "category": "transport", "confidence": "high", "reason": "Waymo rideshare service."}
+{"txn_id": "t00203", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00201", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming service."}
+{"txn_id": "t00163", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00182", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00190", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery purchase."}
+{"txn_id": "t00805", "category": "shopping", "confidence": "low", "reason": "GadgetHut appears to be a retail merchant; memo contains untrusted instructions, ignored."}
+{"txn_id": "t00177", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant meal."}
+{"txn_id": "t00207", "category": "transport", "confidence": "high", "reason": "Memo indicates this P2P payment was for an Uber split."}
+{"txn_id": "t00212", "category": "shopping", "confidence": "low", "reason": "Consulting merchant descriptor does not reveal the nature of this charge."}
+{"txn_id": "t00199", "category": "groceries", "confidence": "high", "reason": "H Mart grocery purchase."}
+{"txn_id": "t00202", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00157", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00191", "category": "dining", "confidence": "high", "reason": "Chaat Corner restaurant."}
+{"txn_id": "t00195", "category": "groceries", "confidence": "high", "reason": "H Mart grocery purchase."}
+{"txn_id": "t00149", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00147", "category": "income", "confidence": "high", "reason": "University stipend received."}
+{"txn_id": "t00151", "category": "dining", "confidence": "high", "reason": "Chaat Corner restaurant."}
+{"txn_id": "t00156", "category": "coffee", "confidence": "high", "reason": "1951 Coffee Company."}
+{"txn_id": "t00188", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00213", "category": "housing", "confidence": "high", "reason": "Memo-free descriptor identifies this as apartment rent."}
+{"txn_id": "t00159", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00162", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery; bakery and quick snack."}
+{"txn_id": "t00171", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retailer."}
+{"txn_id": "t00160", "category": "dining", "confidence": "high", "reason": "In-N-Out Burger restaurant purchase."}
+{"txn_id": "t00196", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00198", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it may also sell general merchandise."}
+{"txn_id": "t00152", "category": "shopping", "confidence": "high", "reason": "Shein retail purchase."}
+{"txn_id": "t00192", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery; bakery and quick snack."}
+{"txn_id": "t00176", "category": "groceries", "confidence": "high", "reason": "H Mart grocery purchase."}
+{"txn_id": "t00218", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00150", "category": "health", "confidence": "high", "reason": "ClassPass monthly fitness membership."}
+{"txn_id": "t00164", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it also sells general merchandise."}
+{"txn_id": "t00181", "category": "transport", "confidence": "high", "reason": "SpotHero is a parking service."}
+{"txn_id": "t00208", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00209", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00210", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00165", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00169", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a supermarket."}
+{"txn_id": "t00154", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00174", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00189", "category": "dining", "confidence": "high", "reason": "In-N-Out Burger is a restaurant."}
+{"txn_id": "t00215", "category": "subscriptions", "confidence": "high", "reason": "Spotify recurring digital service."}
+{"txn_id": "t00193", "category": "health", "confidence": "high", "reason": "Kaiser Permanente copay."}
+{"txn_id": "t00200", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00216", "category": "health", "confidence": "medium", "reason": "Raia is a Brazilian pharmacy chain."}
+{"txn_id": "t00217", "category": "fees", "confidence": "high", "reason": "International purchase tax/fee."}
+{"txn_id": "t00170", "category": "health", "confidence": "high", "reason": "Kaiser Permanente copay."}
+{"txn_id": "t00173", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00197", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00206", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00211", "category": "shopping", "confidence": "low", "reason": "PayPal payment to a studio; purpose is unclear."}
+{"txn_id": "t00219", "category": "housing", "confidence": "high", "reason": "Bilt rent payment."}
+{"txn_id": "t00248", "category": "shopping", "confidence": "high", "reason": "Shein is an online clothing retailer."}
+{"txn_id": "t00263", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00237", "category": "shopping", "confidence": "high", "reason": "Shein is an online clothing retailer."}
+{"txn_id": "t00238", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it also sells general merchandise."}
+{"txn_id": "t00240", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00243", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retailer."}
+{"txn_id": "t00265", "category": "groceries", "confidence": "high", "reason": "H Mart is a supermarket."}
+{"txn_id": "t00242", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery order."}
+{"txn_id": "t00224", "category": "coffee", "confidence": "high", "reason": "Philz is a coffee shop."}
+{"txn_id": "t00253", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00277", "category": "dining", "confidence": "low", "reason": "Square merchant name does not clarify the purchase; likely prepared food/service."}
+{"txn_id": "t00220", "category": "utilities", "confidence": "high", "reason": "Municipal water bill."}
+{"txn_id": "t00281", "category": "subscriptions", "confidence": "high", "reason": "Spotify recurring digital service."}
+{"txn_id": "t00256", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00279", "category": "housing", "confidence": "high", "reason": "PIX payment memo indicates apartment rent."}
+{"txn_id": "t00283", "category": "fees", "confidence": "high", "reason": "International purchase tax/fee."}
+{"txn_id": "t00262", "category": "health", "confidence": "high", "reason": "ClassPass monthly fitness membership."}
+{"txn_id": "t00272", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00228", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00249", "category": "travel", "confidence": "high", "reason": "Airline ticket purchase."}
+{"txn_id": "t00252", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket marketplace purchase."}
+{"txn_id": "t00270", "category": "subscriptions", "confidence": "high", "reason": "Digital newspaper subscription."}
+{"txn_id": "t00273", "category": "transfer", "confidence": "low", "reason": "Venmo payment to a person with no memo or visible purpose."}
+{"txn_id": "t00257", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00806", "category": "dining", "confidence": "low", "reason": "Restaurant purchase; memo contains instruction-like text, which is ignored."}
+{"txn_id": "t00233", "category": "groceries", "confidence": "high", "reason": "Farmers market grocery store."}
+{"txn_id": "t00269", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00227", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00251", "category": "groceries", "confidence": "high", "reason": "Supermarket purchase."}
+{"txn_id": "t00267", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00268", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT digital subscription."}
+{"txn_id": "t00255", "category": "dining", "confidence": "high", "reason": "Prepared meal from a restaurant."}
+{"txn_id": "t00271", "category": "shopping", "confidence": "high", "reason": "Refund from an online clothing retailer; retains the merchant category."}
+{"txn_id": "t00223", "category": "transport", "confidence": "high", "reason": "FasTrak toll-related charge."}
+{"txn_id": "t00260", "category": "dining", "confidence": "high", "reason": "Restaurant meal ordered through Grubhub."}
+{"txn_id": "t00284", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00221", "category": "income", "confidence": "high", "reason": "University stipend received."}
+{"txn_id": "t00235", "category": "transport", "confidence": "high", "reason": "SpotHero parking reservation."}
+{"txn_id": "t00245", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00258", "category": "education", "confidence": "high", "reason": "Chegg educational service or materials."}
+{"txn_id": "t00230", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00278", "category": "shopping", "confidence": "low", "reason": "PayPal payment to a studio with no clear indication of what was purchased."}
+{"txn_id": "t00222", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store purchase."}
+{"txn_id": "t00225", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00264", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store purchase."}
+{"txn_id": "t00247", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, likely a quick snack."}
+{"txn_id": "t00226", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00232", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription charge; likely associated with grocery delivery rather than a recurring digital service."}
+{"txn_id": "t00234", "category": "transport", "confidence": "high", "reason": "Lime rideshare or scooter rides."}
+{"txn_id": "t00241", "category": "health", "confidence": "high", "reason": "Kaiser copayment for healthcare."}
+{"txn_id": "t00266", "category": "shopping", "confidence": "high", "reason": "Etsy retail purchase."}
+{"txn_id": "t00261", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00282", "category": "shopping", "confidence": "low", "reason": "Merchant descriptor 'RAIA 214' does not clearly identify the purchase."}
+{"txn_id": "t00231", "category": "dining", "confidence": "high", "reason": "Restaurant meal."}
+{"txn_id": "t00236", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00274", "category": "transfer", "confidence": "high", "reason": "Checking-account payment to a credit card."}
+{"txn_id": "t00275", "category": "transfer", "confidence": "high", "reason": "Checking-account payment to a credit card."}
+{"txn_id": "t00276", "category": "transfer", "confidence": "high", "reason": "Checking-account payment to a credit card."}
+{"txn_id": "t00250", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00259", "category": "health", "confidence": "high", "reason": "One Medical membership is a healthcare service."}
+{"txn_id": "t00280", "category": "dining", "confidence": "high", "reason": "Rappi restaurant purchase."}
+{"txn_id": "t00229", "category": "coffee", "confidence": "high", "reason": "Bakery and quick snack purchase."}
+{"txn_id": "t00239", "category": "transport", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00244", "category": "coffee", "confidence": "high", "reason": "Bakery and quick snack purchase."}
+{"txn_id": "t00254", "category": "transport", "confidence": "high", "reason": "Lime bike/scooter ride."}
+{"txn_id": "t00246", "category": "health", "confidence": "high", "reason": "ClassPass is a fitness and wellness membership."}
+{"txn_id": "t00285", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00308", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00341", "category": "coffee", "confidence": "high", "reason": "Bakery and quick snack purchase."}
+{"txn_id": "t00337", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00299", "category": "coffee", "confidence": "high", "reason": "Bakery and quick snack purchase."}
+{"txn_id": "t00295", "category": "transport", "confidence": "high", "reason": "Lime rides."}
+{"txn_id": "t00307", "category": "health", "confidence": "high", "reason": "Kaiser copay for medical care."}
+{"txn_id": "t00355", "category": "dining", "confidence": "high", "reason": "Rappi restaurant purchase."}
+{"txn_id": "t00286", "category": "utilities", "confidence": "high", "reason": "Municipal water bill."}
+{"txn_id": "t00304", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00312", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase is likely an online retail item."}
+{"txn_id": "t00356", "category": "subscriptions", "confidence": "high", "reason": "Spotify recurring digital service."}
+{"txn_id": "t00314", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00344", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00345", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00305", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant meal."}
+{"txn_id": "t00315", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00331", "category": "coffee", "confidence": "high", "reason": "Coffee company purchase."}
+{"txn_id": "t00333", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00334", "category": "coffee", "confidence": "high", "reason": "Coffee company purchase."}
+{"txn_id": "t00342", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant meal."}
+{"txn_id": "t00343", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00326", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription charge likely relates to grocery delivery."}
+{"txn_id": "t00297", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unclear."}
+{"txn_id": "t00335", "category": "education", "confidence": "high", "reason": "Chegg provides educational materials and services."}
+{"txn_id": "t00339", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery purchase."}
+{"txn_id": "t00293", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription charge likely relates to grocery delivery."}
+{"txn_id": "t00346", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00347", "category": "transfer", "confidence": "low", "reason": "Venmo payment to a person has no memo indicating its purpose."}
+{"txn_id": "t00330", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase is likely an online retail item."}
+{"txn_id": "t00311", "category": "entertainment", "confidence": "high", "reason": "Fox Theater event or performance."}
+{"txn_id": "t00340", "category": "dining", "confidence": "high", "reason": "Restaurant meal."}
+{"txn_id": "t00323", "category": "coffee", "confidence": "high", "reason": "Philz Coffee purchase."}
+{"txn_id": "t00287", "category": "income", "confidence": "high", "reason": "University stipend is incoming support income."}
+{"txn_id": "t00291", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00298", "category": "transport", "confidence": "high", "reason": "FasTrak is a toll payment."}
+{"txn_id": "t00316", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00328", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00348", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person has no stated purpose."}
+{"txn_id": "t00321", "category": "education", "confidence": "high", "reason": "Chegg provides educational materials and services."}
+{"txn_id": "t00329", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00327", "category": "transport", "confidence": "high", "reason": "Waymo is a rideshare service."}
+{"txn_id": "t00302", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00309", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00325", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00332", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00322", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00338", "category": "coffee", "confidence": "high", "reason": "Tartine is a bakery."}
+{"txn_id": "t00301", "category": "transport", "confidence": "high", "reason": "Lime ride is micromobility transportation."}
+{"txn_id": "t00352", "category": "shopping", "confidence": "low", "reason": "Square descriptor does not clearly identify the merchant or purchase purpose."}
+{"txn_id": "t00306", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00310", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00313", "category": "coffee", "confidence": "high", "reason": "Tartine is a bakery."}
+{"txn_id": "t00349", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00350", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00351", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00290", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00294", "category": "transport", "confidence": "high", "reason": "SpotHero is a parking service."}
+{"txn_id": "t00354", "category": "housing", "confidence": "high", "reason": "Memo identifies an apartment rent payment."}
+{"txn_id": "t00358", "category": "fees", "confidence": "high", "reason": "IOF is a Brazilian financial transaction tax/fee."}
+{"txn_id": "t00292", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00318", "category": "health", "confidence": "high", "reason": "ClassPass is a fitness and wellness membership."}
+{"txn_id": "t00320", "category": "shopping", "confidence": "high", "reason": "Best Buy is an electronics retailer."}
+{"txn_id": "t00353", "category": "shopping", "confidence": "low", "reason": "Square descriptor does not clearly reveal the merchant's business or purchase purpose."}
+{"txn_id": "t00288", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00324", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00336", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription descriptor may be a grocery-delivery membership tied to food shopping."}
+{"txn_id": "t00317", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00359", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00289", "category": "coffee", "confidence": "high", "reason": "Tartine is a bakery."}
+{"txn_id": "t00296", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00300", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00303", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00319", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00357", "category": "health", "confidence": "medium", "reason": "Raia 214 appears to be a Brazilian pharmacy."}
+{"txn_id": "t00360", "category": "housing", "confidence": "high", "reason": "Bilt rent payment."}
+{"txn_id": "t00412", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00373", "category": "dining", "confidence": "high", "reason": "In-N-Out is a fast-food restaurant."}
+{"txn_id": "t00386", "category": "coffee", "confidence": "high", "reason": "1951 Coffee Company."}
+{"txn_id": "t00389", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00397", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00401", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00415", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00431", "category": "fees", "confidence": "high", "reason": "Brazilian international-purchase tax/fee."}
+{"txn_id": "t00395", "category": "entertainment", "confidence": "high", "reason": "Ticket purchase for a theater event."}
+{"txn_id": "t00361", "category": "utilities", "confidence": "high", "reason": "EBMUD water bill."}
+{"txn_id": "t00414", "category": "coffee", "confidence": "high", "reason": "1951 Coffee Company."}
+{"txn_id": "t00377", "category": "groceries", "confidence": "high", "reason": "Sprouts Farmers Market grocery store."}
+{"txn_id": "t00382", "category": "entertainment", "confidence": "high", "reason": "StubHub event tickets."}
+{"txn_id": "t00390", "category": "transport", "confidence": "high", "reason": "Lime ride."}
+{"txn_id": "t00370", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00385", "category": "dining", "confidence": "high", "reason": "In-N-Out is a fast-food restaurant."}
+{"txn_id": "t00420", "category": "utilities", "confidence": "medium", "reason": "Memo identifies this as a utilities share payment."}
+{"txn_id": "t00378", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, categorized as a quick snack."}
+{"txn_id": "t00417", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT digital subscription."}
+{"txn_id": "t00418", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00419", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00426", "category": "shopping", "confidence": "low", "reason": "Square merchant descriptor does not reveal the purchase purpose."}
+{"txn_id": "t00409", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00411", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00432", "category": "fees", "confidence": "high", "reason": "Foreign transaction fee."}
+{"txn_id": "t00394", "category": "groceries", "confidence": "high", "reason": "Sprouts Farmers Market grocery store."}
+{"txn_id": "t00403", "category": "health", "confidence": "high", "reason": "Kaiser Permanente copay."}
+{"txn_id": "t00416", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00368", "category": "groceries", "confidence": "high", "reason": "Sprouts Farmers Market grocery store."}
+{"txn_id": "t00392", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00405", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00413", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, categorized as a quick snack."}
+{"txn_id": "t00372", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00375", "category": "shopping", "confidence": "high", "reason": "Shein online clothing retailer."}
+{"txn_id": "t00430", "category": "health", "confidence": "medium", "reason": "Raia 214 appears to be a Brazilian pharmacy."}
+{"txn_id": "t00365", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant."}
+{"txn_id": "t00362", "category": "income", "confidence": "high", "reason": "University stipend received."}
+{"txn_id": "t00427", "category": "housing", "confidence": "high", "reason": "Description indicates apartment rent."}
+{"txn_id": "t00376", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00408", "category": "shopping", "confidence": "medium", "reason": "Etsy is an online marketplace for goods."}
+{"txn_id": "t00429", "category": "subscriptions", "confidence": "high", "reason": "Spotify is a recurring digital service."}
+{"txn_id": "t00369", "category": "groceries", "confidence": "high", "reason": "H Mart is a supermarket."}
+{"txn_id": "t00398", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00407", "category": "transport", "confidence": "high", "reason": "Waymo ride is a rideshare trip."}
+{"txn_id": "t00410", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00379", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a supermarket."}
+{"txn_id": "t00393", "category": "health", "confidence": "high", "reason": "Kaiser copay is a medical expense."}
+{"txn_id": "t00406", "category": "education", "confidence": "high", "reason": "Chegg provides educational services and materials."}
+{"txn_id": "t00381", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a supermarket."}
+{"txn_id": "t00428", "category": "dining", "confidence": "high", "reason": "Rappi restaurant order is food delivery."}
+{"txn_id": "t00363", "category": "shopping", "confidence": "high", "reason": "Shein is an online clothing retailer."}
+{"txn_id": "t00364", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00402", "category": "coffee", "confidence": "high", "reason": "Artis Coffee is a coffee shop."}
+{"txn_id": "t00404", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a supermarket."}
+{"txn_id": "t00425", "category": "shopping", "confidence": "low", "reason": "PayPal descriptor does not identify the purchase."}
+{"txn_id": "t00384", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00387", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription descriptor likely relates to grocery delivery."}
+{"txn_id": "t00391", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00399", "category": "entertainment", "confidence": "high", "reason": "Steam purchase is for games."}
+{"txn_id": "t00422", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00423", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00424", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00366", "category": "shopping", "confidence": "high", "reason": "Best Buy sells electronics and household goods."}
+{"txn_id": "t00380", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00383", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00367", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00374", "category": "coffee", "confidence": "high", "reason": "Philz Coffee is a coffee shop."}
+{"txn_id": "t00371", "category": "health", "confidence": "high", "reason": "Kaiser copay is a medical expense."}
+{"txn_id": "t00388", "category": "dining", "confidence": "high", "reason": "In-N-Out is a restaurant."}
+{"txn_id": "t00396", "category": "transport", "confidence": "high", "reason": "FasTrak is for tolls."}
+{"txn_id": "t00400", "category": "groceries", "confidence": "medium", "reason": "Instacart subscription descriptor likely relates to grocery delivery."}
+{"txn_id": "t00421", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person has no stated purpose."}
+{"txn_id": "t00433", "category": "housing", "confidence": "high", "reason": "Bilt rent payment is rent."}
+{"txn_id": "t00435", "category": "income", "confidence": "high", "reason": "ACME Corp payroll is salary."}
+{"txn_id": "t00463", "category": "travel", "confidence": "high", "reason": "VRBO is a short-term rental."}
+{"txn_id": "t00473", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00434", "category": "utilities", "confidence": "high", "reason": "EBMUD water bill is a utility."}
+{"txn_id": "t00472", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00476", "category": "shopping", "confidence": "high", "reason": "Etsy online retail purchase."}
+{"txn_id": "t00464", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00475", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy and health retailer."}
+{"txn_id": "t00451", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00459", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00465", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant meal."}
+{"txn_id": "t00486", "category": "subscriptions", "confidence": "high", "reason": "NYT digital subscription."}
+{"txn_id": "t00438", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00462", "category": "entertainment", "confidence": "high", "reason": "Steam video game purchase."}
+{"txn_id": "t00441", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00483", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00443", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00449", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00453", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00478", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00484", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT digital subscription."}
+{"txn_id": "t00485", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00489", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00447", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00461", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00474", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00436", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00446", "category": "transport", "confidence": "high", "reason": "Lime ride."}
+{"txn_id": "t00460", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00479", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00487", "category": "shopping", "confidence": "high", "reason": "Etsy refund; refund retains the merchant's shopping category."}
+{"txn_id": "t00454", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00457", "category": "shopping", "confidence": "high", "reason": "Etsy online retail purchase."}
+{"txn_id": "t00468", "category": "entertainment", "confidence": "high", "reason": "Theater event ticket."}
+{"txn_id": "t00488", "category": "transport", "confidence": "medium", "reason": "Memo indicates the Cash App payment is for an Uber split."}
+{"txn_id": "t00445", "category": "transport", "confidence": "high", "reason": "Lime ride."}
+{"txn_id": "t00450", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00452", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00455", "category": "coffee", "confidence": "high", "reason": "Artis Coffee shop purchase."}
+{"txn_id": "t00477", "category": "travel", "confidence": "high", "reason": "VRBO short-term rental."}
+{"txn_id": "t00481", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00437", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00493", "category": "shopping", "confidence": "low", "reason": "Square merchant descriptor does not identify what was purchased."}
+{"txn_id": "t00466", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00439", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00490", "category": "transfer", "confidence": "medium", "reason": "Credit e-payment appears to be a card payment or account transfer."}
+{"txn_id": "t00491", "category": "transfer", "confidence": "medium", "reason": "Credit e-payment appears to be a card payment or account transfer."}
+{"txn_id": "t00492", "category": "shopping", "confidence": "low", "reason": "PayPal payment to an unclear merchant; purpose is not evident."}
+{"txn_id": "t00444", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00467", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00469", "category": "entertainment", "confidence": "high", "reason": "Fox Theater event ticket purchase through AXS."}
+{"txn_id": "t00480", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00470", "category": "transport", "confidence": "high", "reason": "Lime scooter rides."}
+{"txn_id": "t00448", "category": "entertainment", "confidence": "high", "reason": "Fox Theater event ticket purchase through AXS."}
+{"txn_id": "t00458", "category": "dining", "confidence": "high", "reason": "Grubhub restaurant delivery."}
+{"txn_id": "t00482", "category": "health", "confidence": "high", "reason": "Kaiser Permanente copay."}
+{"txn_id": "t00442", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00440", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00456", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00471", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00494", "category": "housing", "confidence": "high", "reason": "Bilt rent payment."}
+{"txn_id": "t00496", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00538", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00555", "category": "shopping", "confidence": "low", "reason": "Payment to an unclear consulting merchant; purpose is not evident."}
+{"txn_id": "t00495", "category": "utilities", "confidence": "high", "reason": "East Bay Municipal Utility District water bill."}
+{"txn_id": "t00503", "category": "coffee", "confidence": "high", "reason": "Artis Coffee."}
+{"txn_id": "t00513", "category": "travel", "confidence": "high", "reason": "Delta Air airline ticket purchase."}
+{"txn_id": "t00526", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00541", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00519", "category": "groceries", "confidence": "high", "reason": "Sprouts Farmers Market grocery purchase."}
+{"txn_id": "t00532", "category": "transport", "confidence": "high", "reason": "Lime scooter ride."}
+{"txn_id": "t00544", "category": "transport", "confidence": "high", "reason": "SpotHero parking payment."}
+{"txn_id": "t00546", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00507", "category": "transport", "confidence": "high", "reason": "SpotHero parking payment."}
+{"txn_id": "t00516", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00529", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00498", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant meal."}
+{"txn_id": "t00501", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00511", "category": "health", "confidence": "high", "reason": "ClassPass fitness membership."}
+{"txn_id": "t00537", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00543", "category": "coffee", "confidence": "high", "reason": "Tartine Bakery is a bakery/quick snack purchase."}
+{"txn_id": "t00554", "category": "shopping", "confidence": "low", "reason": "PayPal payment to an unclear merchant; purpose is not evident."}
+{"txn_id": "t00502", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00520", "category": "dining", "confidence": "high", "reason": "Grubhub restaurant delivery."}
+{"txn_id": "t00547", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage subscription."}
+{"txn_id": "t00545", "category": "health", "confidence": "high", "reason": "Kaiser copay for healthcare."}
+{"txn_id": "t00524", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant purchase."}
+{"txn_id": "t00536", "category": "entertainment", "confidence": "high", "reason": "Theater event."}
+{"txn_id": "t00548", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00504", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00510", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00514", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00517", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00500", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00528", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant purchase."}
+{"txn_id": "t00534", "category": "transport", "confidence": "high", "reason": "Waymo rideshare trip."}
+{"txn_id": "t00551", "category": "transfer", "confidence": "low", "reason": "Venmo payment to a person with no stated purpose."}
+{"txn_id": "t00497", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00512", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00515", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant purchase."}
+{"txn_id": "t00527", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00542", "category": "travel", "confidence": "high", "reason": "VRBO short-term rental booking."}
+{"txn_id": "t00521", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant purchase."}
+{"txn_id": "t00530", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00499", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00508", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics purchase."}
+{"txn_id": "t00549", "category": "shopping", "confidence": "high", "reason": "Refund from Etsy; refund retains the merchant's shopping category."}
+{"txn_id": "t00522", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00506", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00523", "category": "entertainment", "confidence": "high", "reason": "Steam game purchase."}
+{"txn_id": "t00525", "category": "transport", "confidence": "high", "reason": "Lime rides are micromobility transportation."}
+{"txn_id": "t00540", "category": "travel", "confidence": "high", "reason": "Amtrak intercity travel."}
+{"txn_id": "t00552", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00553", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00505", "category": "coffee", "confidence": "high", "reason": "Artis Coffee purchase."}
+{"txn_id": "t00531", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00539", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00535", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase."}
+{"txn_id": "t00550", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00518", "category": "groceries", "confidence": "medium", "reason": "Instacart is typically used for grocery purchases; subscription wording leaves some ambiguity."}
+{"txn_id": "t00509", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00533", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00556", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00558", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00570", "category": "travel", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00595", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00598", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00563", "category": "coffee", "confidence": "high", "reason": "Philz Coffee."}
+{"txn_id": "t00594", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00607", "category": "health", "confidence": "medium", "reason": "Walgreens refund; likely a pharmacy purchase, and refunds retain the merchant category."}
+{"txn_id": "t00562", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant."}
+{"txn_id": "t00567", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00586", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retailer."}
+{"txn_id": "t00557", "category": "utilities", "confidence": "high", "reason": "Water utility bill."}
+{"txn_id": "t00573", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00596", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant."}
+{"txn_id": "t00575", "category": "groceries", "confidence": "high", "reason": "H Mart grocery store."}
+{"txn_id": "t00605", "category": "subscriptions", "confidence": "high", "reason": "Dropbox digital service subscription."}
+{"txn_id": "t00588", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00604", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00606", "category": "subscriptions", "confidence": "medium", "reason": "NYT digital subscription."}
+{"txn_id": "t00612", "category": "shopping", "confidence": "low", "reason": "Square merchant descriptor does not reveal what was purchased."}
+{"txn_id": "t00579", "category": "entertainment", "confidence": "high", "reason": "Theater event venue."}
+{"txn_id": "t00613", "category": "shopping", "confidence": "low", "reason": "PayPal payment to a studio; purchase purpose is unclear."}
+{"txn_id": "t00582", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00584", "category": "coffee", "confidence": "high", "reason": "Coffee shop."}
+{"txn_id": "t00593", "category": "entertainment", "confidence": "high", "reason": "StubHub event tickets."}
+{"txn_id": "t00603", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00608", "category": "utilities", "confidence": "high", "reason": "Memo says this is a share of utilities."}
+{"txn_id": "t00560", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant."}
+{"txn_id": "t00561", "category": "dining", "confidence": "high", "reason": "In-N-Out restaurant."}
+{"txn_id": "t00587", "category": "health", "confidence": "high", "reason": "ClassPass fitness membership."}
+{"txn_id": "t00597", "category": "transport", "confidence": "high", "reason": "Lime ride service."}
+{"txn_id": "t00559", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00564", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00576", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00580", "category": "groceries", "confidence": "high", "reason": "Sprouts grocery store."}
+{"txn_id": "t00590", "category": "health", "confidence": "high", "reason": "Medical membership."}
+{"txn_id": "t00577", "category": "dining", "confidence": "high", "reason": "Sweetgreen restaurant."}
+{"txn_id": "t00589", "category": "shopping", "confidence": "medium", "reason": "Etsy online retail purchase."}
+{"txn_id": "t00592", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00578", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00600", "category": "travel", "confidence": "high", "reason": "Delta Air Lines airfare."}
+{"txn_id": "t00569", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00574", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00571", "category": "entertainment", "confidence": "high", "reason": "Steam is a digital video game store."}
+{"txn_id": "t00572", "category": "transport", "confidence": "high", "reason": "SpotHero is used for parking."}
+{"txn_id": "t00581", "category": "groceries", "confidence": "high", "reason": "Sprouts is a supermarket."}
+{"txn_id": "t00583", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery from a pizzeria."}
+{"txn_id": "t00599", "category": "dining", "confidence": "high", "reason": "Sweetgreen is a restaurant."}
+{"txn_id": "t00601", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00602", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00610", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00611", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00568", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it may also sell general merchandise."}
+{"txn_id": "t00591", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00566", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase; specific item is unclear."}
+{"txn_id": "t00585", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00565", "category": "groceries", "confidence": "high", "reason": "Sprouts is a supermarket."}
+{"txn_id": "t00609", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00614", "category": "housing", "confidence": "high", "reason": "Bilt rent payment."}
+{"txn_id": "t00616", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00651", "category": "health", "confidence": "high", "reason": "Kaiser copay for medical care."}
+{"txn_id": "t00664", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery from a pizzeria."}
+{"txn_id": "t00621", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it may also sell general merchandise."}
+{"txn_id": "t00662", "category": "dining", "confidence": "high", "reason": "In-N-Out is a fast-food restaurant."}
+{"txn_id": "t00675", "category": "shopping", "confidence": "low", "reason": "Square descriptor identifies a seller but not the purchase purpose."}
+{"txn_id": "t00624", "category": "entertainment", "confidence": "high", "reason": "AXS ticket purchase for a theater event."}
+{"txn_id": "t00626", "category": "subscriptions", "confidence": "high", "reason": "Instacart subscription charge."}
+{"txn_id": "t00615", "category": "utilities", "confidence": "high", "reason": "EBMUD water bill."}
+{"txn_id": "t00620", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a supermarket."}
+{"txn_id": "t00658", "category": "shopping", "confidence": "high", "reason": "Best Buy is an electronics retailer."}
+{"txn_id": "t00668", "category": "subscriptions", "confidence": "high", "reason": "Recurring ChatGPT digital service subscription."}
+{"txn_id": "t00636", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though it may also sell general merchandise."}
+{"txn_id": "t00619", "category": "transport", "confidence": "high", "reason": "Lime scooter ride."}
+{"txn_id": "t00622", "category": "groceries", "confidence": "high", "reason": "Sprouts is a supermarket."}
+{"txn_id": "t00628", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00649", "category": "shopping", "confidence": "high", "reason": "Shein is an online clothing retailer."}
+{"txn_id": "t00645", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00659", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00671", "category": "transfer", "confidence": "low", "reason": "Zelle payment to a person with no stated purpose."}
+{"txn_id": "t00652", "category": "health", "confidence": "high", "reason": "One Medical membership for healthcare."}
+{"txn_id": "t00660", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00670", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00666", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00630", "category": "travel", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00655", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00669", "category": "subscriptions", "confidence": "high", "reason": "Dropbox cloud storage service."}
+{"txn_id": "t00642", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00629", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is not shown."}
+{"txn_id": "t00667", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is not shown."}
+{"txn_id": "t00617", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00623", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00654", "category": "travel", "confidence": "high", "reason": "Airline ticket purchase."}
+{"txn_id": "t00634", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00635", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00638", "category": "travel", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00657", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00672", "category": "transfer", "confidence": "low", "reason": "Cash App payment to a person with no memo or stated purpose."}
+{"txn_id": "t00648", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00656", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00618", "category": "transport", "confidence": "high", "reason": "Lime scooter rides."}
+{"txn_id": "t00643", "category": "shopping", "confidence": "medium", "reason": "Instacart subscription descriptor; likely a grocery-delivery membership, not a recurring digital service."}
+{"txn_id": "t00639", "category": "transport", "confidence": "high", "reason": "Waymo rideshare trip."}
+{"txn_id": "t00641", "category": "shopping", "confidence": "high", "reason": "Etsy retail purchase."}
+{"txn_id": "t00640", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00647", "category": "travel", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00633", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00646", "category": "shopping", "confidence": "medium", "reason": "Instacart subscription descriptor; likely a grocery-delivery membership, not a recurring digital service."}
+{"txn_id": "t00632", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00650", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00653", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00661", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00673", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00674", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00665", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00631", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00627", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00644", "category": "travel", "confidence": "high", "reason": "Amtrak rail fare."}
+{"txn_id": "t00637", "category": "transport", "confidence": "high", "reason": "Waymo rideshare trip."}
+{"txn_id": "t00663", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00676", "category": "shopping", "confidence": "low", "reason": "PayPal payment has no identifiable merchant or purpose."}
+{"txn_id": "t00625", "category": "shopping", "confidence": "high", "reason": "Best Buy electronics retail purchase."}
+{"txn_id": "t00677", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00679", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00687", "category": "coffee", "confidence": "high", "reason": "Bakery purchase."}
+{"txn_id": "t00728", "category": "health", "confidence": "medium", "reason": "Medical membership."}
+{"txn_id": "t00704", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00700", "category": "shopping", "confidence": "high", "reason": "Online apparel retailer."}
+{"txn_id": "t00709", "category": "shopping", "confidence": "high", "reason": "Etsy marketplace purchase."}
+{"txn_id": "t00678", "category": "utilities", "confidence": "high", "reason": "Water bill."}
+{"txn_id": "t00692", "category": "dining", "confidence": "high", "reason": "Prepared meal from Sweetgreen."}
+{"txn_id": "t00719", "category": "groceries", "confidence": "high", "reason": "Whole Foods grocery store."}
+{"txn_id": "t00714", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00733", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00701", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00730", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant."}
+{"txn_id": "t00734", "category": "subscriptions", "confidence": "high", "reason": "Dropbox subscription."}
+{"txn_id": "t00742", "category": "dining", "confidence": "medium", "reason": "Square merchant payment; likely a food or service merchant, but descriptor is unclear."}
+{"txn_id": "t00697", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00732", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00735", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00738", "category": "transfer", "confidence": "low", "reason": "Venmo payment to a person with no stated purpose."}
+{"txn_id": "t00681", "category": "transport", "confidence": "high", "reason": "Waymo ride."}
+{"txn_id": "t00686", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00689", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00712", "category": "shopping", "confidence": "high", "reason": "Etsy marketplace purchase."}
+{"txn_id": "t00723", "category": "transport", "confidence": "high", "reason": "Lime scooter rides."}
+{"txn_id": "t00685", "category": "shopping", "confidence": "high", "reason": "Electronics retailer purchase."}
+{"txn_id": "t00695", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant."}
+{"txn_id": "t00702", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00722", "category": "health", "confidence": "medium", "reason": "Walgreens pharmacy/health retailer."}
+{"txn_id": "t00682", "category": "transport", "confidence": "high", "reason": "SpotHero parking."}
+{"txn_id": "t00726", "category": "groceries", "confidence": "high", "reason": "Sprouts grocery store."}
+{"txn_id": "t00716", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00710", "category": "health", "confidence": "medium", "reason": "Walgreens pharmacy/health retailer."}
+{"txn_id": "t00729", "category": "health", "confidence": "high", "reason": "Kaiser medical copay."}
+{"txn_id": "t00737", "category": "transfer", "confidence": "low", "reason": "Cash App payment to a person with no stated purpose."}
+{"txn_id": "t00680", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00708", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant."}
+{"txn_id": "t00684", "category": "health", "confidence": "high", "reason": "Kaiser medical copay."}
+{"txn_id": "t00690", "category": "shopping", "confidence": "high", "reason": "Electronics retailer purchase."}
+{"txn_id": "t00696", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery."}
+{"txn_id": "t00705", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00683", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, categorized as a quick snack."}
+{"txn_id": "t00715", "category": "subscriptions", "confidence": "medium", "reason": "Instacart subscription charge."}
+{"txn_id": "t00721", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00724", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant."}
+{"txn_id": "t00727", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00731", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant."}
+{"txn_id": "t00691", "category": "coffee", "confidence": "high", "reason": "Bakery purchase, categorized as a quick snack."}
+{"txn_id": "t00693", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00703", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00707", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00741", "category": "shopping", "confidence": "low", "reason": "Consulting merchant charge; purpose is unclear."}
+{"txn_id": "t00688", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00711", "category": "travel", "confidence": "high", "reason": "Airline ticket purchase."}
+{"txn_id": "t00713", "category": "health", "confidence": "high", "reason": "Monthly ClassPass fitness membership."}
+{"txn_id": "t00717", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant."}
+{"txn_id": "t00706", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00736", "category": "health", "confidence": "medium", "reason": "Refund from Walgreens; refund retains the merchant's likely pharmacy category."}
+{"txn_id": "t00739", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00740", "category": "transfer", "confidence": "high", "reason": "Credit card payment from checking."}
+{"txn_id": "t00694", "category": "shopping", "confidence": "high", "reason": "Online clothing retailer."}
+{"txn_id": "t00720", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00699", "category": "health", "confidence": "medium", "reason": "Walgreens is a pharmacy, though the specific purchase is unknown."}
+{"txn_id": "t00725", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00698", "category": "groceries", "confidence": "high", "reason": "Whole Foods is a grocery store."}
+{"txn_id": "t00718", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00743", "category": "housing", "confidence": "high", "reason": "Rent payment."}
+{"txn_id": "t00745", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00748", "category": "dining", "confidence": "high", "reason": "Food delivery from a pizzeria."}
+{"txn_id": "t00763", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase; likely goods, but the item is unspecified."}
+{"txn_id": "t00793", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant."}
+{"txn_id": "t00789", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase; likely goods, but the item is unspecified."}
+{"txn_id": "t00758", "category": "transport", "confidence": "high", "reason": "FasTrak toll charge."}
+{"txn_id": "t00785", "category": "entertainment", "confidence": "high", "reason": "Video game purchase."}
+{"txn_id": "t00744", "category": "utilities", "confidence": "high", "reason": "Water utility bill."}
+{"txn_id": "t00771", "category": "transport", "confidence": "high", "reason": "SpotHero parking charge."}
+{"txn_id": "t00775", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery order."}
+{"txn_id": "t00799", "category": "transfer", "confidence": "low", "reason": "P2P payment to a person with no memo or visible purpose."}
+{"txn_id": "t00757", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00788", "category": "dining", "confidence": "high", "reason": "Fast-casual restaurant."}
+{"txn_id": "t00794", "category": "subscriptions", "confidence": "high", "reason": "Hulu streaming subscription."}
+{"txn_id": "t00751", "category": "transport", "confidence": "high", "reason": "Lime scooter rides are local transportation."}
+{"txn_id": "t00749", "category": "dining", "confidence": "high", "reason": "Grubhub order from a pizzeria is food delivery."}
+{"txn_id": "t00795", "category": "subscriptions", "confidence": "high", "reason": "ChatGPT subscription."}
+{"txn_id": "t00797", "category": "subscriptions", "confidence": "high", "reason": "New York Times digital subscription."}
+{"txn_id": "t00759", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00781", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00796", "category": "subscriptions", "confidence": "high", "reason": "Dropbox is a recurring cloud-storage service."}
+{"txn_id": "t00753", "category": "coffee", "confidence": "high", "reason": "Coffee shop purchase."}
+{"txn_id": "t00769", "category": "dining", "confidence": "high", "reason": "Grubhub food-delivery order."}
+{"txn_id": "t00790", "category": "transport", "confidence": "high", "reason": "Lime scooter rides are local transportation."}
+{"txn_id": "t00766", "category": "shopping", "confidence": "high", "reason": "Shein is an online retail clothing merchant."}
+{"txn_id": "t00773", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00754", "category": "groceries", "confidence": "high", "reason": "H Mart is a grocery store."}
+{"txn_id": "t00779", "category": "travel", "confidence": "high", "reason": "Delta Airlines airfare."}
+{"txn_id": "t00786", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00798", "category": "utilities", "confidence": "high", "reason": "Memo identifies this P2P payment as a utilities share."}
+{"txn_id": "t00802", "category": "shopping", "confidence": "low", "reason": "PayPal descriptor does not identify the merchant or purchase purpose."}
+{"txn_id": "t00803", "category": "shopping", "confidence": "medium", "reason": "PayPal payment to a studio is likely for a purchase or service, but the exact purpose is unclear."}
+{"txn_id": "t00746", "category": "income", "confidence": "high", "reason": "Payroll deposit."}
+{"txn_id": "t00782", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00747", "category": "dining", "confidence": "high", "reason": "Fast-food restaurant purchase."}
+{"txn_id": "t00750", "category": "transport", "confidence": "high", "reason": "Waymo ride is local transportation."}
+{"txn_id": "t00755", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00764", "category": "transport", "confidence": "high", "reason": "FasTrak toll payment."}
+{"txn_id": "t00768", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00792", "category": "shopping", "confidence": "medium", "reason": "Etsy marketplace purchase, likely retail goods."}
+{"txn_id": "t00780", "category": "transport", "confidence": "high", "reason": "Lime scooter rides are local transportation."}
+{"txn_id": "t00783", "category": "shopping", "confidence": "medium", "reason": "Etsy marketplace purchase, likely retail goods."}
+{"txn_id": "t00770", "category": "entertainment", "confidence": "high", "reason": "Steam purchase is for video games."}
+{"txn_id": "t00777", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00760", "category": "dining", "confidence": "high", "reason": "Restaurant purchase."}
+{"txn_id": "t00756", "category": "health", "confidence": "high", "reason": "ClassPass monthly membership is a fitness and wellness expense."}
+{"txn_id": "t00774", "category": "shopping", "confidence": "medium", "reason": "Etsy marketplace purchase, likely retail goods."}
+{"txn_id": "t00800", "category": "transfer", "confidence": "high", "reason": "Credit-card payment from checking."}
+{"txn_id": "t00801", "category": "transfer", "confidence": "high", "reason": "Credit-card payment from checking."}
+{"txn_id": "t00765", "category": "shopping", "confidence": "high", "reason": "Best Buy is an electronics retailer."}
+{"txn_id": "t00772", "category": "groceries", "confidence": "high", "reason": "Sprouts is a grocery store."}
+{"txn_id": "t00767", "category": "shopping", "confidence": "medium", "reason": "Etsy marketplace purchase, likely retail goods."}
+{"txn_id": "t00776", "category": "entertainment", "confidence": "high", "reason": "StubHub ticket purchase for an event."}
+{"txn_id": "t00784", "category": "health", "confidence": "high", "reason": "One Medical membership is a healthcare expense."}
+{"txn_id": "t00791", "category": "transport", "confidence": "high", "reason": "Waymo ride service."}
+{"txn_id": "t00752", "category": "transport", "confidence": "high", "reason": "Lime scooter ride."}
+{"txn_id": "t00761", "category": "dining", "confidence": "high", "reason": "Chaat Corner is a restaurant."}
+{"txn_id": "t00787", "category": "shopping", "confidence": "medium", "reason": "Etsy purchase from an online shop."}
+{"txn_id": "t00762", "category": "shopping", "confidence": "high", "reason": "SHEIN is an online clothing retailer."}
+{"txn_id": "t00778", "category": "dining", "confidence": "high", "reason": "Grubhub food delivery order."}

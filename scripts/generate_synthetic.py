@@ -1,6 +1,7 @@
 """Generate synthetic multi-account transactions with known ground-truth categories.
 
 Everything here is invented: personas, merchants' descriptors, amounts and cards.
+The BRL / cross-border code path is kept but off: cross-border is out of scope in the product brief.
 The point is to have realistic *messiness* (bank descriptor noise, Uber vs Uber Eats,
 P2P payments, refunds, foreign currency) while knowing the right answer for every row,
 so the categorizer and the card optimizer can be evaluated honestly.
@@ -85,37 +86,42 @@ MERCHANTS = {
     ],
 }
 
+# Both personas match the product brief's target user: employed, 3-7 years post-grad,
+# roughly $80k-$150k, several cards and accounts, little time.
 PERSONAS = {
     "persona_a": {
-        "description": "International MBA student, spends in USD and BRL, mostly uses one card out of habit",
+        "description": "Analyst, 4 years post-grad, ~$95k; three cards, mostly uses one out of habit",
         "accounts": [
-            ("a_checking", "US Checking", "checking", "USD"),
+            ("a_checking", "Checking", "checking", "USD"),
+            ("a_savings", "High-Yield Savings", "savings", "USD"),
             ("a_flat2", "Flat 2% Card", "credit", "USD"),
             ("a_foodie", "Dining & Grocery Card", "credit", "USD"),
             ("a_travel", "Travel Card", "credit", "USD"),
-            ("a_br", "Conta Corrente BR", "checking", "BRL"),
         ],
         "habit_card": "a_flat2",
         "habit_rate": 0.8,
-        "rent": 2150,
-        "income": [("STIPEND UC BERKELEY", 2400, 15)],
-        "weights": {"groceries": 8, "dining": 9, "coffee": 12, "transport": 7, "travel": 1,
-                    "shopping": 5, "health": 2, "entertainment": 2, "education": 1},
-        "brl": True,
+        "rent": 2300,
+        "savings_transfer": 600,
+        "income": [("NORTHWIND ANALYTICS PAYROLL", 2650, 1), ("NORTHWIND ANALYTICS PAYROLL", 2650, 15)],
+        "weights": {"groceries": 8, "dining": 10, "coffee": 10, "transport": 7, "travel": 1,
+                    "shopping": 6, "health": 2, "entertainment": 3, "education": 0},
+        "brl": False,
     },
     "persona_b": {
-        "description": "Employed young professional in SF, US only, two cards",
+        "description": "Product manager, 6 years post-grad, ~$140k; two cards",
         "accounts": [
-            ("b_checking", "US Checking", "checking", "USD"),
+            ("b_checking", "Checking", "checking", "USD"),
+            ("b_savings", "High-Yield Savings", "savings", "USD"),
             ("b_flat2", "Flat 2% Card", "credit", "USD"),
             ("b_travel", "Travel Card", "credit", "USD"),
         ],
         "habit_card": "b_flat2",
         "habit_rate": 0.7,
         "rent": 3100,
+        "savings_transfer": 1200,
         "income": [("ACME CORP PAYROLL PPD", 3650, 1), ("ACME CORP PAYROLL PPD", 3650, 15)],
         "weights": {"groceries": 7, "dining": 12, "coffee": 6, "transport": 9, "travel": 2,
-                    "shopping": 7, "health": 3, "entertainment": 3, "education": 0},
+                    "shopping": 7, "health": 3, "entertainment": 3, "education": 1},
         "brl": False,
     },
 }
@@ -160,6 +166,7 @@ class DevWorld:
     """The development world: what the rules baseline and the prompt were written against."""
     MERCHANTS, OPAQUE, BRL_ITEMS, P2P, ADVERSARIAL = MERCHANTS, [], BRL_ITEMS, P2P, ADVERSARIAL
     RENT_DESC, UTILITY_DESC, CARD_PAYMENT_PREFIX = "ONLINE PMT RENT PORTAL", "PG&E WEB ONLINE", "CARD AUTOPAY "
+    SAVINGS_DESC = "ONLINE TRANSFER TO SAVINGS"
 
 
 def generate(seed, world=DevWorld):
@@ -191,6 +198,11 @@ def generate(seed, world=DevWorld):
                 -money(rng, 45, 110), "USD", "utilities", "messy")
             for desc, amt, dom in p["income"]:
                 add(pid, checking, first + timedelta(days=dom - 1), desc, "", amt, "USD", "income", "clean")
+            savings = next(a[0] for a in p["accounts"] if a[2] == "savings")
+            add(pid, checking, first + timedelta(days=1), world.SAVINGS_DESC, "",
+                -p["savings_transfer"], "USD", "transfer", "messy")
+            add(pid, savings, first + timedelta(days=1), "TRANSFER FROM CHECKING", "",
+                p["savings_transfer"], "USD", "transfer", "clean")
 
             card_spend = {c: 0.0 for c in cards}
             for _ in range(rng.randint(38, 55)):

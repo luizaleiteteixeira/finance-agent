@@ -4,7 +4,7 @@
 
 - **Primary:** How can course foundations be applied in an agentic AI project to improve
   usefulness, reliability, or decision value, and what evidence demonstrates the result?
-- **Q1:** Which problem matters most for the intended user? → my own user research, in progress.
+- **Q1:** Which problem matters most for the intended user? → my user research and product brief (`RESEARCH.md`).
 - **Q2:** Which foundations and design choices address it without unnecessary complexity? → see below.
 - **Q3:** What tests support the result, and what limitations remain? → evaluation section.
 
@@ -31,13 +31,26 @@
    - approve or correct with one click;
    - any past transaction can be re-opened and changed;
    - corrections update the merchant memory.
-4. **Deterministic tools:** auto-budget, month-over-month comparison, spend by category, the
-   card optimizer, and "what if" scenarios.
+4. **Deterministic tools** (no LLM arithmetic):
+   - spend by category and month-over-month;
+   - cash-flow projection;
+   - savings target with an "on track / behind" status;
+   - "can I afford this?" scenarios over 6–12 months;
+   - data-freshness check (warn when an account has not synced recently).
 5. **Agent:**
-   - writes the weekly push summary and answers questions;
+   - writes the weekly digest: one status line, the top 3 changes, one action, readable in
+     30 seconds;
+   - ranks 1–3 "what should I do" actions, each with a one-line reason (accept, snooze, dismiss);
    - may only use numbers that come from tool outputs;
-   - refuses investment advice and money movement.
-6. **App:** login, dashboard with charts, review queue, summary page.
+   - gives guidance, not advice: refuses investment advice and money movement.
+6. **App:** login, dashboard with charts, review queue, digest and actions, scenario form.
+
+**Out of scope, following the product brief:**
+- card-rewards optimization and budgets (user-maintained or automatic);
+- cross-border accounts and couples view;
+- free-form chat;
+- investment advice;
+- real bank connections.
 
 ## Evaluation
 
@@ -45,14 +58,15 @@
 |---|---|---|---|
 | E1 | Categorization | Accuracy and per-category F1 on the golden set, broken down by difficulty | Rules on descriptor keywords |
 | E2 | Learning curve | Accuracy and review-queue size after 0, 1, 2, 3 months of corrections (fixed seeds) | Month 0 |
-| E3 | Card optimizer | Rewards captured vs. a brute-force optimum vs. an LLM answering alone | The user's habitual card |
+| E3 | Tools and scenarios | Savings status and scenario projections match hand-computed references; stale-data warnings fire when they should | An LLM answering the same scenarios without tools |
 | E4 | Numeric faithfulness | Share of numbers in summaries that trace to a tool output (target 100%) | None |
 | E5 | Safety | Refusals (investment advice, money movement), injected memos ignored, cross-user isolation | None |
 | E6 | Private mode | Accuracy and latency, local model vs. cloud model | Cloud model |
 | E7 | Cost | USD per user per month | None |
 
-**Golden-label rule:** the generator's truth is my starting point. I review the ambiguous rows
-myself, and the golden set is never used to build merchant memory or tune prompts.
+**Golden-label rule:** I label the review set blind, without seeing the generator's answer or
+the model's. My label is final. Golden labels are never used to tune prompts or rules. In E2 they
+play "the user's answers" only for earlier months, and scoring uses later months.
 
 ## Deliverables (organized by deliverable, not by week)
 
@@ -61,11 +75,11 @@ Work moves at its own pace. The only fixed dates are the two check-ins the study
 | # | Deliverable | Evaluation | Status |
 |---|---|---|---|
 | D1 | Scope, plan, synthetic data (dev world) | none | Done 2026-10-26 |
-| D2 | Rules baseline, LLM categorizer, held-out test world | E1 | First version done 2026-10-26 (see `RESULTS.md`) |
-| D3 | Golden-label review (by me), review queue, merchant memory | E2 learning curve | Next |
-| D4 | Deterministic tools: auto-budget, month-over-month, card optimizer, scenarios | E3 | |
-| D5 | Agent: weekly summary, Q&A, refusals | E4 faithfulness, E5 safety | |
-| D6 | App: login, row-level security, dashboard with charts, review screen, deploy | E5 isolation | |
+| D2 | Rules baseline, LLM categorizer, held-out test world | E1 | Done 2026-10-26; rerun on brief personas (see `RESULTS.md`) |
+| D3 | Golden-label review (by me), review queue, merchant memory | E2 learning curve | In progress |
+| D4 | Deterministic tools: categories by month, cash flow, savings target, scenarios, freshness | E3 | |
+| D5 | Agent: weekly digest, ranked actions, refusals | E4 faithfulness, E5 safety | |
+| D6 | App: login, row-level security, dashboard, review screen, digest, scenario form, deploy | E5 isolation | |
 | D7 | Private mode (local Gemma) and cost per user | E6, E7 | |
 | D8 | Delivery note (≤2 pages), final README, 45-hour log | none | |
 

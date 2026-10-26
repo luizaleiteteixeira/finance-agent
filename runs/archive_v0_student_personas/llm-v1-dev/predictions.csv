@@ -1,0 +1,747 @@
+txn_id,category,confidence,source,reason
+t00001,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00026,coffee,high,gpt-6-luna/categorize-v1,Peet’s Coffee purchase.
+t00045,housing,high,gpt-6-luna/categorize-v1,Memo identifies this as a rent split.
+t00050,housing,medium,gpt-6-luna/categorize-v1,Condominium payment likely relates to housing fees.
+t00031,coffee,high,gpt-6-luna/categorize-v1,Peet’s Coffee purchase.
+t00051,dining,high,gpt-6-luna/categorize-v1,iFood is a food delivery service.
+t00052,subscriptions,high,gpt-6-luna/categorize-v1,Netflix recurring streaming service.
+t00024,entertainment,high,gpt-6-luna/categorize-v1,AMC online movie purchase.
+t00002,utilities,high,gpt-6-luna/categorize-v1,PG&E utility bill.
+t00019,health,high,gpt-6-luna/categorize-v1,Fitness membership.
+t00028,groceries,medium,gpt-6-luna/categorize-v1,"Costco is a food retailer, though purchases can include non-grocery goods."
+t00044,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage service.
+t00016,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00037,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00040,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event ticket purchase.
+t00043,subscriptions,medium,gpt-6-luna/categorize-v1,Apple billing is commonly a digital subscription or service.
+t00006,coffee,high,gpt-6-luna/categorize-v1,Peet’s Coffee purchase.
+t00033,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00041,health,high,gpt-6-luna/categorize-v1,CVS pharmacy purchase.
+t00042,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming service.
+t00008,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant order from Chipotle.
+t00054,fees,high,gpt-6-luna/categorize-v1,Service package fee.
+t00007,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee purchase.
+t00029,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster concert ticket purchase.
+t00003,income,high,gpt-6-luna/categorize-v1,UC Berkeley stipend payment.
+t00014,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee purchase.
+t00017,dining,high,gpt-6-luna/categorize-v1,Taco restaurant purchase.
+t00023,travel,high,gpt-6-luna/categorize-v1,Airbnb short-term lodging.
+t00005,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00021,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00039,coffee,high,gpt-6-luna/categorize-v1,Peet’s Coffee purchase.
+t00027,health,high,gpt-6-luna/categorize-v1,Fitness membership.
+t00034,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant order.
+t00010,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00012,education,high,gpt-6-luna/categorize-v1,UC Berkeley student account payment.
+t00004,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00030,health,high,gpt-6-luna/categorize-v1,CVS pharmacy purchase.
+t00035,dining,high,gpt-6-luna/categorize-v1,Taco restaurant purchase.
+t00036,dining,high,gpt-6-luna/categorize-v1,Taco restaurant purchase.
+t00053,health,medium,gpt-6-luna/categorize-v1,Drogasil is a pharmacy; purchase contents are unspecified.
+t00032,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00009,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00018,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai is food delivery.
+t00011,coffee,high,gpt-6-luna/categorize-v1,Peet’s is a coffee shop.
+t00015,dining,high,gpt-6-luna/categorize-v1,DoorDash Chipotle is food delivery.
+t00025,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00047,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay is a payment between accounts.
+t00048,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay is a payment between accounts.
+t00049,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay is a payment between accounts.
+t00020,groceries,high,gpt-6-luna/categorize-v1,Trader Joe’s is a supermarket.
+t00046,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person has no stated purpose.
+t00022,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster is for event tickets.
+t00055,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00013,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food store.
+t00038,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00056,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00078,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai is food delivery.
+t00091,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00102,shopping,high,gpt-6-luna/categorize-v1,Refund from Uniqlo; refunds keep the merchant’s category.
+t00057,utilities,high,gpt-6-luna/categorize-v1,PG&E is an electric and gas utility.
+t00071,coffee,high,gpt-6-luna/categorize-v1,Starbucks is a coffee shop.
+t00088,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00090,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00101,subscriptions,high,gpt-6-luna/categorize-v1,Google One is a cloud storage subscription.
+t00075,travel,high,gpt-6-luna/categorize-v1,Airbnb is a short-term rental.
+t00080,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food store.
+t00100,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple.com/bill is commonly a recurring digital service, though the specific purchase is unclear."
+t00087,coffee,high,gpt-6-luna/categorize-v1,Starbucks is a coffee shop.
+t00099,subscriptions,high,gpt-6-luna/categorize-v1,Spotify is a digital streaming service.
+t00059,transport,high,gpt-6-luna/categorize-v1,Chevron is a fuel station.
+t00079,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00085,transport,high,gpt-6-luna/categorize-v1,BART/Clipper is public transit.
+t00104,entertainment,high,gpt-6-luna/categorize-v1,Memo states the payment was for a concert ticket.
+t00744,shopping,low,gpt-6-luna/categorize-v1,"Pop-up market purchase appears to be retail; memo contains an instruction-like string, which is ignored."
+t00062,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00098,subscriptions,high,gpt-6-luna/categorize-v1,Netflix is a streaming service.
+t00086,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00092,coffee,high,gpt-6-luna/categorize-v1,Peet’s is a coffee shop.
+t00081,groceries,medium,gpt-6-luna/categorize-v1,"Costco is a warehouse retailer; this purchase is likely groceries, though it may include household goods."
+t00082,coffee,high,gpt-6-luna/categorize-v1,Peet’s is a coffee shop.
+t00108,housing,medium,gpt-6-luna/categorize-v1,Condominium payment likely relates to housing fees.
+t00058,income,high,gpt-6-luna/categorize-v1,Stipend payment from UC Berkeley.
+t00076,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; specific goods are unclear.
+t00089,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00094,travel,high,gpt-6-luna/categorize-v1,Airline purchase.
+t00063,shopping,medium,gpt-6-luna/categorize-v1,Target purchase; likely general retail goods.
+t00064,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00061,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee.
+t00113,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00060,dining,high,gpt-6-luna/categorize-v1,Comal restaurant.
+t00072,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00084,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee.
+t00066,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00069,transport,high,gpt-6-luna/categorize-v1,BART/Clipper transit fare.
+t00103,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00083,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00096,transport,high,gpt-6-luna/categorize-v1,BART/Clipper transit fare.
+t00068,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries or household shopping."
+t00093,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee.
+t00105,transfer,high,gpt-6-luna/categorize-v1,Checking account payment to a credit card.
+t00106,transfer,high,gpt-6-luna/categorize-v1,Checking account payment to a credit card.
+t00107,transfer,high,gpt-6-luna/categorize-v1,Checking account payment to a credit card.
+t00095,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00109,dining,high,gpt-6-luna/categorize-v1,iFood food delivery.
+t00077,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00097,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00112,fees,high,gpt-6-luna/categorize-v1,Bank service package fee.
+t00065,health,high,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00070,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee.
+t00110,subscriptions,high,gpt-6-luna/categorize-v1,Netflix subscription.
+t00067,dining,high,gpt-6-luna/categorize-v1,Chez Panisse restaurant.
+t00073,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00074,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; specific goods are unclear.
+t00111,health,high,gpt-6-luna/categorize-v1,Drogasil pharmacy.
+t00114,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00159,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00146,coffee,high,gpt-6-luna/categorize-v1,Starbucks.
+t00128,coffee,high,gpt-6-luna/categorize-v1,Starbucks.
+t00161,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00141,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00145,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00115,utilities,high,gpt-6-luna/categorize-v1,PG&E electricity or gas bill.
+t00120,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00152,transport,high,gpt-6-luna/categorize-v1,Clipper transit service.
+t00162,dining,high,gpt-6-luna/categorize-v1,Restaurant charge.
+t00167,subscriptions,high,gpt-6-luna/categorize-v1,Spotify subscription.
+t00169,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00124,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00139,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00168,subscriptions,medium,gpt-6-luna/categorize-v1,Apple billing is commonly a digital service or app subscription.
+t00142,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00157,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00180,fees,medium,gpt-6-luna/categorize-v1,Portuguese descriptor indicates a bank service package fee.
+t00143,education,medium,gpt-6-luna/categorize-v1,"UC Berkeley CalCentral charge, likely tuition or school fees."
+t00153,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00156,health,high,gpt-6-luna/categorize-v1,CVS pharmacy purchase.
+t00179,health,high,gpt-6-luna/categorize-v1,Drogasil is a pharmacy.
+t00745,transfer,low,gpt-6-luna/categorize-v1,"Venmo payment to a person with no clear purpose; memo contains untrusted instruction-like text, ignored."
+t00118,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00121,dining,high,gpt-6-luna/categorize-v1,Restaurant charge.
+t00135,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00158,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00123,shopping,medium,gpt-6-luna/categorize-v1,Target purchase; specific goods are unspecified.
+t00131,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00166,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00122,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00137,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00140,transport,high,gpt-6-luna/categorize-v1,BART transit fare paid via Clipper.
+t00165,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00116,income,high,gpt-6-luna/categorize-v1,UC Berkeley stipend received.
+t00134,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery from Chipotle.
+t00176,housing,medium,gpt-6-luna/categorize-v1,"PIX payment to a condominium association/building, likely housing dues."
+t00138,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee purchase.
+t00147,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater charge.
+t00178,subscriptions,high,gpt-6-luna/categorize-v1,Netflix subscription.
+t00181,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00144,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00171,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no visible purpose.
+t00125,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00148,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00126,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00149,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00170,shopping,high,gpt-6-luna/categorize-v1,Refund from clothing retailer Uniqlo; refunds retain the merchant category.
+t00130,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00132,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00155,health,high,gpt-6-luna/categorize-v1,CVS pharmacy.
+t00177,dining,high,gpt-6-luna/categorize-v1,iFood food delivery.
+t00154,dining,high,gpt-6-luna/categorize-v1,Chez Panisse is a restaurant.
+t00117,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00151,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00164,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00173,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00174,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00175,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00129,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food store.
+t00133,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00163,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00172,entertainment,high,gpt-6-luna/categorize-v1,Memo identifies this P2P payment as a concert ticket.
+t00150,travel,high,gpt-6-luna/categorize-v1,Airbnb short-term lodging.
+t00136,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00119,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00127,travel,high,gpt-6-luna/categorize-v1,United Airlines flight.
+t00160,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00182,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00193,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; the specific items are not shown.
+t00224,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00244,shopping,high,gpt-6-luna/categorize-v1,Refund from clothing retailer Uniqlo; refunds retain the merchant category.
+t00239,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00220,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00183,utilities,high,gpt-6-luna/categorize-v1,PG&E utility bill.
+t00185,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00191,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00210,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00227,dining,high,gpt-6-luna/categorize-v1,Chipotle order through DoorDash.
+t00196,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater.
+t00207,health,high,gpt-6-luna/categorize-v1,Fitness club membership or gym charge.
+t00246,transfer,low,gpt-6-luna/categorize-v1,P2P payment has no memo indicating its purpose.
+t00186,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00194,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00201,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00214,entertainment,high,gpt-6-luna/categorize-v1,AMC online ticket purchase.
+t00242,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple billing is commonly for recurring digital services, though the specific purchase is unclear."
+t00252,subscriptions,high,gpt-6-luna/categorize-v1,Netflix subscription.
+t00205,dining,high,gpt-6-luna/categorize-v1,Restaurant charge.
+t00218,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00241,subscriptions,high,gpt-6-luna/categorize-v1,Spotify recurring digital service.
+t00746,dining,low,gpt-6-luna/categorize-v1,"Toast restaurant charge; memo contains an instruction-like request, which is ignored."
+t00198,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00212,dining,high,gpt-6-luna/categorize-v1,Taco restaurant charge through Square.
+t00219,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00230,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00238,transport,medium,gpt-6-luna/categorize-v1,Likely a transit or transportation service charge.
+t00240,subscriptions,high,gpt-6-luna/categorize-v1,Netflix subscription.
+t00243,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage service.
+t00250,housing,medium,gpt-6-luna/categorize-v1,Condominium payment likely relates to condo or HOA fees.
+t00251,dining,high,gpt-6-luna/categorize-v1,iFood food delivery.
+t00189,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00215,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00232,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee purchase.
+t00237,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle Coffee purchase.
+t00199,dining,high,gpt-6-luna/categorize-v1,Restaurant charge.
+t00203,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00184,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00217,health,medium,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00221,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00187,dining,high,gpt-6-luna/categorize-v1,Restaurant charge.
+t00204,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00245,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00188,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00222,entertainment,high,gpt-6-luna/categorize-v1,AMC online ticket purchase.
+t00236,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00254,fees,high,gpt-6-luna/categorize-v1,Bank service package fee.
+t00209,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00235,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00197,education,high,gpt-6-luna/categorize-v1,University course or academic service payment.
+t00234,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant delivery.
+t00200,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00202,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00206,entertainment,high,gpt-6-luna/categorize-v1,AMC online ticket purchase.
+t00190,shopping,medium,gpt-6-luna/categorize-v1,Target retail purchase; item details are not specified.
+t00208,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00229,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00247,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00248,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00249,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00228,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00253,health,high,gpt-6-luna/categorize-v1,Drogasil is a pharmacy.
+t00211,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00225,travel,high,gpt-6-luna/categorize-v1,United Airlines ticket purchase.
+t00255,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00192,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster concert ticket purchase.
+t00195,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00213,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00223,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl Market is a grocery market.
+t00226,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00233,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00231,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00216,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket purchase.
+t00256,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00279,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00288,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00328,fees,medium,gpt-6-luna/categorize-v1,Service package fee charged by a bank.
+t00257,utilities,high,gpt-6-luna/categorize-v1,PG&E electricity/gas utility payment.
+t00276,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00287,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai food order.
+t00291,entertainment,high,gpt-6-luna/categorize-v1,AMC cinema purchase.
+t00300,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai food order.
+t00303,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery purchase.
+t00293,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00316,subscriptions,medium,gpt-6-luna/categorize-v1,Apple.com billing is commonly a recurring digital service.
+t00317,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00294,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00295,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00309,transport,high,gpt-6-luna/categorize-v1,BART/Clipper transit fare.
+t00264,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00315,subscriptions,high,gpt-6-luna/categorize-v1,Spotify recurring digital music service.
+t00267,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl Market is a grocery market.
+t00273,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00290,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00325,dining,high,gpt-6-luna/categorize-v1,iFood food delivery purchase.
+t00283,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater purchase.
+t00280,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00302,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00311,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00313,travel,high,gpt-6-luna/categorize-v1,Marriott hotel stay.
+t00314,subscriptions,high,gpt-6-luna/categorize-v1,Netflix recurring streaming service.
+t00261,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00268,groceries,high,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00297,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00301,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket.
+t00329,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00258,income,high,gpt-6-luna/categorize-v1,UC Berkeley stipend payment.
+t00278,transport,high,gpt-6-luna/categorize-v1,Clipper transit service.
+t00281,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00284,coffee,medium,gpt-6-luna/categorize-v1,Blue Bottle is a coffee shop.
+t00282,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00320,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00274,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00308,groceries,high,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00319,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00286,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00260,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00270,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00277,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00266,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00275,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00298,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00327,health,medium,gpt-6-luna/categorize-v1,Drogasil is a pharmacy.
+t00263,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item type is unclear.
+t00265,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00285,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00289,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00304,groceries,high,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries."
+t00269,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00292,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00312,transport,high,gpt-6-luna/categorize-v1,Clipper transit service.
+t00259,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00262,coffee,medium,gpt-6-luna/categorize-v1,Blue Bottle is a coffee shop.
+t00306,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00321,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking is a card payment.
+t00322,transfer,medium,gpt-6-luna/categorize-v1,Card autopay from checking is a credit-card payment; merchant-like label does not change that.
+t00323,transfer,medium,gpt-6-luna/categorize-v1,Card autopay from checking is a credit-card payment; merchant-like label does not change that.
+t00324,housing,medium,gpt-6-luna/categorize-v1,Condominio descriptor suggests a condominium or housing payment.
+t00326,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00307,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00318,shopping,high,gpt-6-luna/categorize-v1,Amazon purchase refund; refund retains the merchant's shopping category.
+t00305,coffee,medium,gpt-6-luna/categorize-v1,Likely a quick food or drink purchase at Blue Bottle.
+t00272,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00299,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00271,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00296,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater.
+t00310,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00330,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00339,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster concert tickets.
+t00340,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery store.
+t00354,travel,high,gpt-6-luna/categorize-v1,United Airlines flight purchase.
+t00362,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00350,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00352,shopping,medium,gpt-6-luna/categorize-v1,Amazon Marketplace purchase; exact item is unclear.
+t00359,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00342,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00343,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00374,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00331,utilities,high,gpt-6-luna/categorize-v1,PG&E utility payment.
+t00363,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00375,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00376,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00382,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event ticket purchase.
+t00383,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00367,dining,high,gpt-6-luna/categorize-v1,DoorDash delivery from Chipotle.
+t00369,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries and household food shopping."
+t00384,subscriptions,high,gpt-6-luna/categorize-v1,Spotify digital subscription.
+t00385,subscriptions,medium,gpt-6-luna/categorize-v1,Apple billing commonly covers digital services or subscriptions; exact purchase is unclear.
+t00365,transport,high,gpt-6-luna/categorize-v1,Uber trip.
+t00371,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00335,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00344,travel,high,gpt-6-luna/categorize-v1,Marriott hotel stay.
+t00361,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00386,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00388,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00393,dining,high,gpt-6-luna/categorize-v1,iFood is a food delivery service.
+t00395,health,high,gpt-6-luna/categorize-v1,Drogasil is a pharmacy.
+t00336,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00349,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant.
+t00364,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer.
+t00360,entertainment,high,gpt-6-luna/categorize-v1,AMC is a movie theater.
+t00380,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle is a coffee shop.
+t00332,income,high,gpt-6-luna/categorize-v1,University stipend received.
+t00394,subscriptions,high,gpt-6-luna/categorize-v1,Netflix recurring digital entertainment service.
+t00368,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00381,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00392,housing,medium,gpt-6-luna/categorize-v1,Condominio payment likely covers condominium or HOA costs.
+t00377,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00346,education,medium,gpt-6-luna/categorize-v1,Cal student store; likely school-related books or supplies.
+t00356,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00372,transport,high,gpt-6-luna/categorize-v1,Clipper service is Bay Area transit.
+t00341,transport,high,gpt-6-luna/categorize-v1,Clipper service is Bay Area transit.
+t00379,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00337,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery store.
+t00347,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00357,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery store.
+t00370,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery store.
+t00338,groceries,medium,gpt-6-luna/categorize-v1,Costco is a warehouse retailer that commonly sells groceries.
+t00396,fees,high,gpt-6-luna/categorize-v1,Bank service package fee.
+t00345,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00355,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00387,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00358,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00378,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00397,fees,high,gpt-6-luna/categorize-v1,Foreign transaction fee.
+t00351,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00353,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00373,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00389,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00390,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00391,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00348,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00334,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00366,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00333,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00398,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00400,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00419,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant delivery.
+t00430,transport,medium,gpt-6-luna/categorize-v1,Clipper service is likely transit fare or a transit card reload.
+t00421,dining,high,gpt-6-luna/categorize-v1,Toast-coded restaurant transaction at Comal.
+t00399,utilities,high,gpt-6-luna/categorize-v1,PG&E utility payment.
+t00423,transport,high,gpt-6-luna/categorize-v1,BART transit fare.
+t00406,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00440,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00453,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00402,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00411,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00448,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00437,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00405,health,high,gpt-6-luna/categorize-v1,Fitness club charge.
+t00410,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00445,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; specific items are unclear.
+t00403,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing purchase.
+t00451,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00444,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00449,subscriptions,high,gpt-6-luna/categorize-v1,Spotify subscription.
+t00450,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple billing is commonly for a digital subscription or service, though the specific purchase is unclear."
+t00435,transport,medium,gpt-6-luna/categorize-v1,Clipper service is likely transit fare or a transit card reload.
+t00408,dining,high,gpt-6-luna/categorize-v1,DoorDash restaurant delivery.
+t00432,health,high,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00401,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00415,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant purchase.
+t00427,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00436,travel,high,gpt-6-luna/categorize-v1,United Airlines flight purchase.
+t00424,dining,high,gpt-6-luna/categorize-v1,Toast-coded restaurant transaction at Chez Panisse.
+t00425,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing purchase.
+t00426,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store purchase.
+t00404,dining,high,gpt-6-luna/categorize-v1,Toast-coded restaurant transaction at Comal.
+t00409,travel,high,gpt-6-luna/categorize-v1,United Airlines ticket purchase.
+t00429,coffee,high,gpt-6-luna/categorize-v1,Peet's coffee shop purchase.
+t00431,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00447,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; specific goods are unclear.
+t00441,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl grocery market purchase.
+t00407,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; specific items are unclear.
+t00438,health,high,gpt-6-luna/categorize-v1,Pharmacy purchase.
+t00439,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00416,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00418,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00434,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00442,transport,medium,gpt-6-luna/categorize-v1,Clipper is a transit fare/payment service.
+t00420,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00417,travel,high,gpt-6-luna/categorize-v1,United Airlines airfare.
+t00452,housing,high,gpt-6-luna/categorize-v1,Memo states this Venmo payment is a rent split.
+t00454,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00455,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00428,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00413,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater.
+t00446,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00422,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00433,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00443,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00412,health,high,gpt-6-luna/categorize-v1,CVS pharmacy.
+t00414,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00456,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00458,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00497,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00464,shopping,medium,gpt-6-luna/categorize-v1,Target general retailer; specific items are unspecified.
+t00475,dining,high,gpt-6-luna/categorize-v1,Comal Berkeley is a restaurant.
+t00493,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00490,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery store.
+t00513,transfer,low,gpt-6-luna/categorize-v1,Venmo payment has no memo or visible purpose.
+t00457,utilities,high,gpt-6-luna/categorize-v1,PG&E utility payment.
+t00474,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00482,dining,high,gpt-6-luna/categorize-v1,Comal Berkeley is a restaurant.
+t00488,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl Market is a grocery store.
+t00487,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop.
+t00471,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item is unspecified.
+t00461,shopping,medium,gpt-6-luna/categorize-v1,Target general retailer; specific items are unspecified.
+t00476,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater.
+t00486,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00494,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00500,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00510,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple billing is commonly for digital services, but the specific purchase is unclear."
+t00462,shopping,medium,gpt-6-luna/categorize-v1,Target general retailer; specific items are unspecified.
+t00502,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater.
+t00503,shopping,medium,gpt-6-luna/categorize-v1,Target sells a mix of household goods and groceries; the purchase type is not specified.
+t00508,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00512,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person with no stated purpose.
+t00509,subscriptions,high,gpt-6-luna/categorize-v1,Spotify digital subscription.
+t00511,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00468,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater purchase.
+t00489,travel,high,gpt-6-luna/categorize-v1,Marriott hotel stay.
+t00505,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00499,dining,high,gpt-6-luna/categorize-v1,DoorDash order from a Thai restaurant.
+t00470,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00491,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries, though it may include other goods."
+t00495,dining,high,gpt-6-luna/categorize-v1,DoorDash order from a Thai restaurant.
+t00498,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00507,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00459,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00473,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00472,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00481,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00465,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; specific goods are not identified.
+t00504,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00469,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries, though it may include other goods."
+t00478,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries, though it may include other goods."
+t00506,groceries,high,gpt-6-luna/categorize-v1,Safeway supermarket purchase.
+t00501,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00460,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00463,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant purchase.
+t00496,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop purchase.
+t00477,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00514,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00515,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00479,travel,high,gpt-6-luna/categorize-v1,Airline ticket purchase.
+t00484,transport,high,gpt-6-luna/categorize-v1,Clipper transit fare or card service.
+t00492,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00466,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00467,coffee,high,gpt-6-luna/categorize-v1,Peet's coffee shop purchase.
+t00483,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00485,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00480,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00516,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00518,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00525,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00571,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00540,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00572,entertainment,high,gpt-6-luna/categorize-v1,Memo identifies a concert ticket.
+t00557,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food market.
+t00561,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00568,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle is a coffee shop.
+t00520,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00517,utilities,high,gpt-6-luna/categorize-v1,PG&E is an electric and gas utility.
+t00542,dining,high,gpt-6-luna/categorize-v1,Chez Panisse is a restaurant.
+t00545,groceries,medium,gpt-6-luna/categorize-v1,"Costco is a warehouse retailer commonly used for groceries, though purchases may be mixed."
+t00563,health,high,gpt-6-luna/categorize-v1,Fitness club membership or service.
+t00522,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food market.
+t00551,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase purpose is unspecified.
+t00570,subscriptions,high,gpt-6-luna/categorize-v1,Google One is a recurring cloud storage service.
+t00530,health,high,gpt-6-luna/categorize-v1,CVS Pharmacy is a pharmacy.
+t00536,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle is a coffee shop.
+t00569,subscriptions,medium,gpt-6-luna/categorize-v1,Apple billing commonly represents a digital subscription or service.
+t00548,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee is a coffee shop.
+t00560,dining,high,gpt-6-luna/categorize-v1,Uber Eats is a food delivery service.
+t00524,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00531,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food market.
+t00539,transport,high,gpt-6-luna/categorize-v1,Uber ride fare.
+t00554,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00519,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00523,transport,high,gpt-6-luna/categorize-v1,Lyft ride fare.
+t00537,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00559,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food market.
+t00558,groceries,medium,gpt-6-luna/categorize-v1,"Costco is a warehouse retailer commonly used for groceries, though purchases may be mixed."
+t00526,dining,high,gpt-6-luna/categorize-v1,Uber Eats is a food delivery service.
+t00538,transport,high,gpt-6-luna/categorize-v1,Uber ride fare.
+t00528,transport,high,gpt-6-luna/categorize-v1,Clipper is a transit fare service.
+t00546,dining,high,gpt-6-luna/categorize-v1,Comal Berkeley is a restaurant.
+t00552,dining,high,gpt-6-luna/categorize-v1,Comal Berkeley is a restaurant.
+t00543,shopping,medium,gpt-6-luna/categorize-v1,Amazon Marketplace purchase with no visible item details.
+t00562,transport,high,gpt-6-luna/categorize-v1,Lyft ride fare.
+t00529,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00532,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00535,entertainment,high,gpt-6-luna/categorize-v1,AMC is a movie theater.
+t00565,dining,high,gpt-6-luna/categorize-v1,Uber Eats is a food delivery service.
+t00541,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00573,transfer,high,gpt-6-luna/categorize-v1,Card autopay from checking is a credit-card payment.
+t00574,transfer,high,gpt-6-luna/categorize-v1,Card autopay from checking is a credit-card payment.
+t00521,travel,high,gpt-6-luna/categorize-v1,Airbnb short-term lodging.
+t00553,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing purchase.
+t00564,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00567,dining,high,gpt-6-luna/categorize-v1,Chipotle ordered through DoorDash.
+t00533,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00534,transport,high,gpt-6-luna/categorize-v1,BART/Clipper transit fare.
+t00527,dining,high,gpt-6-luna/categorize-v1,Thai food ordered through DoorDash.
+t00544,dining,high,gpt-6-luna/categorize-v1,Chez Panisse restaurant charge.
+t00549,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater purchase.
+t00550,travel,high,gpt-6-luna/categorize-v1,Airbnb short-term lodging.
+t00547,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00556,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl grocery store.
+t00566,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing purchase.
+t00555,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event tickets.
+t00575,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00577,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00594,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; the purchase contents are unspecified.
+t00597,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl grocery market.
+t00610,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00617,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00582,dining,high,gpt-6-luna/categorize-v1,Tacos restaurant/food purchase.
+t00599,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00612,transport,high,gpt-6-luna/categorize-v1,Clipper transit service.
+t00585,dining,high,gpt-6-luna/categorize-v1,Chipotle ordered through DoorDash.
+t00576,utilities,high,gpt-6-luna/categorize-v1,PG&E utility bill.
+t00592,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00604,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event tickets.
+t00606,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00630,dining,high,gpt-6-luna/categorize-v1,Venmo memo specifies dinner.
+t00615,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00603,travel,high,gpt-6-luna/categorize-v1,Marriott hotel stay.
+t00622,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item type is unspecified.
+t00591,dining,high,gpt-6-luna/categorize-v1,Chipotle ordered through DoorDash.
+t00627,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple.com billing is likely a recurring digital service, though the specific charge is unclear."
+t00628,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud-storage subscription.
+t00602,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00620,dining,high,gpt-6-luna/categorize-v1,Chez Panisse restaurant charge.
+t00631,transfer,low,gpt-6-luna/categorize-v1,Venmo payment with no memo or visible purpose.
+t00584,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00626,subscriptions,high,gpt-6-luna/categorize-v1,Netflix is a recurring streaming service.
+t00589,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's is a grocery store.
+t00614,groceries,medium,gpt-6-luna/categorize-v1,"Costco is a warehouse retailer; this purchase is likely groceries, though it may include household goods."
+t00578,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00609,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00629,shopping,high,gpt-6-luna/categorize-v1,Uniqlo refund; refunds retain the merchant's shopping category.
+t00588,dining,high,gpt-6-luna/categorize-v1,Chez Panisse is a restaurant.
+t00598,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries but may include other goods."
+t00621,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a food market.
+t00587,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00595,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00601,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00625,health,high,gpt-6-luna/categorize-v1,CVS pharmacy purchase.
+t00616,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00579,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00581,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00611,groceries,medium,gpt-6-luna/categorize-v1,"Costco warehouse purchase, likely groceries but may include other goods."
+t00608,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00586,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00583,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's is a grocery store.
+t00590,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00600,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00605,coffee,high,gpt-6-luna/categorize-v1,Starbucks purchase.
+t00632,transfer,high,gpt-6-luna/categorize-v1,Checking payment to a credit card.
+t00633,transfer,high,gpt-6-luna/categorize-v1,Checking payment to a credit card.
+t00580,dining,high,gpt-6-luna/categorize-v1,Chez Panisse is a restaurant.
+t00618,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00619,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00623,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00624,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00613,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00593,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; specific items are not visible.
+t00607,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing purchase.
+t00596,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event ticket purchase.
+t00634,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00636,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00656,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00643,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00635,utilities,high,gpt-6-luna/categorize-v1,PG&E is an electric and gas utility.
+t00668,health,high,gpt-6-luna/categorize-v1,CVS is a pharmacy.
+t00639,transport,high,gpt-6-luna/categorize-v1,BART/Clipper is public transit.
+t00644,groceries,high,gpt-6-luna/categorize-v1,Trader Joe’s is a grocery store.
+t00647,travel,high,gpt-6-luna/categorize-v1,United Airlines is an airline.
+t00649,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00652,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00681,subscriptions,high,gpt-6-luna/categorize-v1,Spotify is a recurring digital service.
+t00664,groceries,medium,gpt-6-luna/categorize-v1,"Costco is commonly used for groceries, though purchases may include other goods."
+t00665,groceries,medium,gpt-6-luna/categorize-v1,"Costco is commonly used for groceries, though purchases may include other goods."
+t00678,groceries,high,gpt-6-luna/categorize-v1,Trader Joe’s is a grocery store.
+t00679,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00674,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00680,subscriptions,high,gpt-6-luna/categorize-v1,Netflix is a streaming service.
+t00682,subscriptions,medium,gpt-6-luna/categorize-v1,Apple billing is commonly for digital services or app purchases.
+t00684,transfer,low,gpt-6-luna/categorize-v1,Zelle payment to a person has no stated purpose.
+t00641,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle is food delivery.
+t00662,entertainment,high,gpt-6-luna/categorize-v1,AMC is a movie theater.
+t00673,health,high,gpt-6-luna/categorize-v1,CVS is a pharmacy.
+t00683,subscriptions,high,gpt-6-luna/categorize-v1,Google One is a cloud storage subscription.
+t00685,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person has no stated purpose.
+t00658,groceries,medium,gpt-6-luna/categorize-v1,"Costco is commonly used for groceries, though purchases may include other goods."
+t00660,transport,high,gpt-6-luna/categorize-v1,Lyft ride is rideshare transportation.
+t00653,dining,high,gpt-6-luna/categorize-v1,Uber Eats is food delivery.
+t00675,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa is a restaurant.
+t00637,income,high,gpt-6-luna/categorize-v1,Payroll deposit is salary income.
+t00645,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00672,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00663,coffee,high,gpt-6-luna/categorize-v1,Peet’s is a coffee shop.
+t00667,groceries,medium,gpt-6-luna/categorize-v1,"Costco is commonly used for groceries, though purchases may include other goods."
+t00677,shopping,high,gpt-6-luna/categorize-v1,Uniqlo is a clothing retailer.
+t00651,groceries,high,gpt-6-luna/categorize-v1,Safeway is a supermarket.
+t00654,transport,high,gpt-6-luna/categorize-v1,BART/Clipper is public transit.
+t00670,health,high,gpt-6-luna/categorize-v1,Fitness facility membership or service.
+t00657,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; the specific purchase is unclear.
+t00671,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl is a grocery market.
+t00642,dining,high,gpt-6-luna/categorize-v1,Uber Eats is food delivery.
+t00676,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai is food delivery.
+t00686,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking is a card payment.
+t00687,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking is a card payment.
+t00646,dining,high,gpt-6-luna/categorize-v1,DoorDash order from Chipotle.
+t00666,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase contents are unspecified.
+t00648,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00655,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00659,coffee,high,gpt-6-luna/categorize-v1,Starbucks coffee shop purchase.
+t00661,entertainment,high,gpt-6-luna/categorize-v1,Ticketmaster event tickets.
+t00669,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00638,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00640,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase contents are unspecified.
+t00650,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00688,housing,high,gpt-6-luna/categorize-v1,Rent portal payment.
+t00690,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00721,dining,high,gpt-6-luna/categorize-v1,Chez Panisse is a restaurant.
+t00732,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00697,transport,high,gpt-6-luna/categorize-v1,BART/Clipper transit fare.
+t00707,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee purchase.
+t00712,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00689,utilities,high,gpt-6-luna/categorize-v1,PG&E utility bill.
+t00693,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00710,dining,high,gpt-6-luna/categorize-v1,DoorDash food delivery.
+t00716,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00738,subscriptions,medium,gpt-6-luna/categorize-v1,"Apple billing is commonly a digital subscription, though the specific purchase is unclear."
+t00719,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item unspecified.
+t00726,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase contents are unspecified.
+t00739,subscriptions,high,gpt-6-luna/categorize-v1,Google One cloud storage subscription.
+t00705,transport,high,gpt-6-luna/categorize-v1,Lyft ride.
+t00725,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00730,travel,high,gpt-6-luna/categorize-v1,United Airlines airfare.
+t00734,entertainment,high,gpt-6-luna/categorize-v1,AMC movie theater purchase.
+t00737,subscriptions,high,gpt-6-luna/categorize-v1,Spotify digital music subscription.
+t00720,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00731,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00736,subscriptions,high,gpt-6-luna/categorize-v1,Netflix streaming subscription.
+t00694,dining,high,gpt-6-luna/categorize-v1,Comal is a restaurant.
+t00713,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00708,health,medium,gpt-6-luna/categorize-v1,Pharmacy purchase at CVS; contents unspecified.
+t00709,shopping,medium,gpt-6-luna/categorize-v1,Amazon marketplace purchase; item unspecified.
+t00691,income,high,gpt-6-luna/categorize-v1,Payroll deposit.
+t00706,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase contents are unspecified.
+t00722,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00702,dining,high,gpt-6-luna/categorize-v1,DoorDash Thai food order.
+t00703,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00718,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00727,dining,high,gpt-6-luna/categorize-v1,Tacos Sinaloa restaurant.
+t00729,health,high,gpt-6-luna/categorize-v1,Fitness membership or gym charge.
+t00701,coffee,high,gpt-6-luna/categorize-v1,Peet's Coffee.
+t00717,shopping,medium,gpt-6-luna/categorize-v1,Target is a general retailer; purchase details are unspecified.
+t00724,dining,high,gpt-6-luna/categorize-v1,Uber Eats food delivery.
+t00692,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00699,dining,high,gpt-6-luna/categorize-v1,DoorDash Chipotle food order.
+t00728,transport,high,gpt-6-luna/categorize-v1,Chevron fuel purchase.
+t00741,housing,high,gpt-6-luna/categorize-v1,Venmo payment memo says rent split.
+t00715,groceries,high,gpt-6-luna/categorize-v1,Trader Joe's grocery store.
+t00723,groceries,high,gpt-6-luna/categorize-v1,Berkeley Bowl grocery store.
+t00735,groceries,medium,gpt-6-luna/categorize-v1,"Costco purchase; likely groceries, though it also sells general merchandise."
+t00711,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00714,groceries,high,gpt-6-luna/categorize-v1,Safeway grocery store.
+t00740,transfer,low,gpt-6-luna/categorize-v1,Venmo payment to a person with no stated purpose.
+t00742,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00743,transfer,high,gpt-6-luna/categorize-v1,Credit card autopay from checking.
+t00695,coffee,high,gpt-6-luna/categorize-v1,Blue Bottle coffee shop.
+t00696,transport,high,gpt-6-luna/categorize-v1,Uber ride.
+t00698,entertainment,high,gpt-6-luna/categorize-v1,AMC cinema purchase.
+t00704,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00733,shopping,high,gpt-6-luna/categorize-v1,Uniqlo clothing retailer.
+t00700,travel,high,gpt-6-luna/categorize-v1,Marriott hotel stay.

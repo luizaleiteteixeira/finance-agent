@@ -107,6 +107,8 @@ def call(cli, batch, run_id):
                 parse_note = "trailing_text_ignored"
         except json.JSONDecodeError:
             parse_note = "unparseable"   # every item counts as missing and gets the retry
+            with (RUNS / run_id / "parse_failures.jsonl").open("a") as f:
+                f.write(json.dumps({"ts": now(), "request_id": resp.id, "output_text": resp.output_text}) + "\n")
     append_ledger({"ts": now(), "run_id": run_id, "stage": "categorize", "model": MODEL,
                    "prompt_version": PROMPT_VERSION, "request_id": resp.id, "n_txns": len(batch),
                    "tokens": items, "cost_usd": round(cost, 6), "latency_s": round(time.time() - t0, 2),
@@ -159,13 +161,18 @@ def main():
     def work(batch):
         items, cost = call(cli, batch, args.run_id)
         good, missing = validate(batch, items)
-        if missing:   # one retry, only for what was missing or invalid
-            items2, cost2 = call(cli, missing, args.run_id)
-            good2, still = validate(missing, items2)
-            good.update(good2)
-            cost += cost2
-            for t in still:
-                good[t["txn_id"]] = {"category": "transfer", "confidence": "low",
+        if missing:   # one retry, only for what was missing or invalid, in two smaller halves
+            half = (len(missing) + 1) // 2
+            still = []
+            for part in (missing[:half], missing[half:]):
+                if part:
+                    items2, cost2 = call(cli, part, args.run_id)
+                    good2, left = validate(part, items2)
+                    good.update(good2)
+                    still += left
+                    cost += cost2
+            for t in still:   # no guess: leave uncategorized and let the user decide
+                good[t["txn_id"]] = {"category": "", "confidence": "low",
                                      "reason": "model returned no valid answer; sent to review"}
         return good, cost
 
