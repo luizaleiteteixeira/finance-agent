@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "categories": [
+    {"id": "housing", "label": "Housing", "description": "Rent, mortgage, renters insurance, HOA"},
+    {"id": "utilities", "label": "Utilities & Phone", "description": "Electricity, gas, water, internet, mobile plan"},
+    {"id": "groceries", "label": "Groceries", "description": "Supermarkets and food stores for cooking at home"},
+    {"id": "dining", "label": "Dining & Bars", "description": "Restaurants, bars, food delivery"},
+    {"id": "coffee", "label": "Coffee & Snacks", "description": "Coffee shops, bakeries, quick snacks"},
+    {"id": "transport", "label": "Transportation", "description": "Rideshare, transit, fuel, parking, tolls"},
+    {"id": "travel", "label": "Travel", "description": "Flights, hotels, short-term rentals, travel agencies"},
+    {"id": "shopping", "label": "Shopping", "description": "Clothing, electronics, household goods, online retail"},
+    {"id": "subscriptions", "label": "Subscriptions", "description": "Recurring digital services: streaming, software, cloud storage"},
+    {"id": "health", "label": "Health & Fitness", "description": "Pharmacy, doctors, gym, wellness"},
+    {"id": "entertainment", "label": "Entertainment", "description": "Concerts, events, movies, games"},
+    {"id": "education", "label": "Education", "description": "Tuition, books, courses, school fees"},
+    {"id": "income", "label": "Income", "description": "Salary, stipends, refunds of reimbursable expenses, interest"},
+    {"id": "transfer", "label": "Transfers", "description": "Moves between own accounts, card payments, P2P with no clear purpose"},
+    {"id": "fees", "label": "Fees & Interest", "description": "Bank fees, foreign transaction fees, card interest"}
+  ]
+}

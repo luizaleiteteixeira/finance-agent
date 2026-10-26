@@ -1,0 +1,9 @@
+user,account_id,name,type,currency
+persona_a,a_checking,US Checking,checking,USD
+persona_a,a_flat2,Flat 2% Card,credit,USD
+persona_a,a_foodie,Dining & Grocery Card,credit,USD
+persona_a,a_travel,Travel Card,credit,USD
+persona_a,a_br,Conta Corrente BR,checking,BRL
+persona_b,b_checking,US Checking,checking,USD
+persona_b,b_flat2,Flat 2% Card,credit,USD
+persona_b,b_travel,Travel Card,credit,USD
