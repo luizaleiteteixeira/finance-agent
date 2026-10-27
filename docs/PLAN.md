@@ -80,17 +80,16 @@ extension if time allows. I'm new to the area and want to promise only what I'll
 | D1 | Scope, plan, synthetic data | none | Done 2026-10-26 |
 | D2 | AI categorizer vs. rules baseline, held-out test world | E1 | Done 2026-10-26 (see `RESULTS.md`) |
 | D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | In progress |
-| D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | |
+| D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); savings goal with "on track / behind"; the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | |
 | D5 | Simple web app for D3–D4 at a shareable link | none | |
 | D6 | Delivery note (≤2 pages), README, 45-hour log | none | |
 
 **Extensions (only if time allows, in this order):**
 1. Weekly 30-second digest.
 2. Ranked next actions (accept, snooze, dismiss).
-3. Savings target with an "on track / behind" status.
-4. Login with per-user isolation (row-level security).
-5. Private mode with a local model (E6).
-6. Cost per user (E7).
+3. Login with per-user isolation (row-level security).
+4. Private mode with a local model (E6).
+5. Cost per user (E7).
 
 **Required check-ins:**
 - **Week 1 scope confirmation** (`SCOPE.md`): send now.
