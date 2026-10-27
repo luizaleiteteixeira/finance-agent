@@ -1,5 +1,8 @@
 # Week 1 scope confirmation
 
+> The version actually sent is the simpler one in `emails/01_description_and_plan.md`
+> (core plus extensions if time allows). This file keeps the fuller design for reference.
+
 **Student:** Luiza Leite Teixeira · **Study:** Applied Agentic AI Independent Study (1 unit) · **Sponsor:** Alexandre Mas
 
 - **Path and starting point:** A new project, built from scratch for this study. It reuses

@@ -70,23 +70,32 @@ play "the user's answers" only for earlier months, and scoring uses later months
 
 ## Deliverables (organized by deliverable, not by week)
 
-Work moves at its own pace. The only fixed dates are the two check-ins the study requires.
+Scope decision (2026-10-27): commit to a small **core** and treat everything else as an
+extension if time allows. I'm new to the area and want to promise only what I'll deliver.
+
+**Core (committed):**
 
 | # | Deliverable | Evaluation | Status |
 |---|---|---|---|
-| D1 | Scope, plan, synthetic data (dev world) | none | Done 2026-10-26 |
-| D2 | Rules baseline, LLM categorizer, held-out test world | E1 | Done 2026-10-26; rerun on brief personas (see `RESULTS.md`) |
-| D3 | Golden-label review (by me), review queue, merchant memory | E2 learning curve | In progress |
-| D4 | Deterministic tools: categories by month, cash flow, savings target, scenarios, freshness | E3 | |
-| D5 | Agent: weekly digest, ranked actions, refusals | E4 faithfulness, E5 safety | |
-| D6 | App: login, row-level security, dashboard, review screen, digest, scenario form, deploy | E5 isolation | |
-| D7 | Private mode (local Gemma) and cost per user | E6, E7 | |
-| D8 | Delivery note (≤2 pages), final README, 45-hour log | none | |
+| D1 | Scope, plan, synthetic data | none | Done 2026-10-26 |
+| D2 | AI categorizer vs. rules baseline, held-out test world | E1 | Done 2026-10-26 (see `RESULTS.md`) |
+| D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | In progress |
+| D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | |
+| D5 | Simple web app for D3–D4 at a shareable link | none | |
+| D6 | Delivery note (≤2 pages), README, 45-hour log | none | |
+
+**Extensions (only if time allows, in this order):**
+1. Weekly 30-second digest.
+2. Ranked next actions (accept, snooze, dismiss).
+3. Savings target with an "on track / behind" status.
+4. Login with per-user isolation (row-level security).
+5. Private mode with a local model (E6).
+6. Cost per user (E7).
 
 **Required check-ins:**
 - **Week 1 scope confirmation** (`SCOPE.md`): send now.
 - **Asynchronous midpoint update:** around week 4, sent with whatever is done by then. Ideally
-  D3–D5 with their evidence.
+  D3–D4 with their evidence.
 - **Final submission:** around week 5.
 
 **Credit note:** the OpenAI credits last until 2026-10-30, so LLM-heavy runs (E1 iterations,
