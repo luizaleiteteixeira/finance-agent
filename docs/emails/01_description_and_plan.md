@@ -3,8 +3,8 @@
 
 Hi Alex,
 
-Yes, I'm enrolled in the Applied Agentic AI Independent Study for Fall B. Since I already have
-both ready, I'm sending the first two deliverables together.
+I just saw your email about the Applied Agentic AI Independent Study, and I wanted to send you
+both deliverables together: my project description and my implementation plan.
 
 **Deliverable 1: Project description**
 
