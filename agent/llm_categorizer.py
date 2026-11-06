@@ -86,7 +86,7 @@ def user_prompt(batch):
     return "Transactions (JSON, one per line):\n" + "\n".join(json.dumps(x, ensure_ascii=False) for x in lines)
 
 
-def call(cli, batch, run_id):
+def call(cli, batch, run_id, run_dir):
     t0 = time.time()
     resp = cli.responses.create(
         model=MODEL, reasoning={"effort": "none"}, max_output_tokens=60 * len(batch) + 200,
@@ -107,7 +107,7 @@ def call(cli, batch, run_id):
                 parse_note = "trailing_text_ignored"
         except json.JSONDecodeError:
             parse_note = "unparseable"   # every item counts as missing and gets the retry
-            with (RUNS / run_id / "parse_failures.jsonl").open("a") as f:
+            with (run_dir / "parse_failures.jsonl").open("a") as f:
                 f.write(json.dumps({"ts": now(), "request_id": resp.id, "output_text": resp.output_text}) + "\n")
     append_ledger({"ts": now(), "run_id": run_id, "stage": "categorize", "model": MODEL,
                    "prompt_version": PROMPT_VERSION, "request_id": resp.id, "n_txns": len(batch),
@@ -133,9 +133,11 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--data", type=Path, default=DATA)
+    ap.add_argument("--runs-dir", type=Path, default=RUNS,
+                    help="where outputs go; use data/private/runs for real data so it is never committed")
     args = ap.parse_args()
 
-    run_dir = RUNS / args.run_id
+    run_dir = ROOT / args.runs_dir / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     saved_path = run_dir / "raw.jsonl"
     done = {}
@@ -159,14 +161,14 @@ def main():
     spent = 0.0
 
     def work(batch):
-        items, cost = call(cli, batch, args.run_id)
+        items, cost = call(cli, batch, args.run_id, run_dir)
         good, missing = validate(batch, items)
         if missing:   # one retry, only for what was missing or invalid, in two smaller halves
             half = (len(missing) + 1) // 2
             still = []
             for part in (missing[:half], missing[half:]):
                 if part:
-                    items2, cost2 = call(cli, part, args.run_id)
+                    items2, cost2 = call(cli, part, args.run_id, run_dir)
                     good2, left = validate(part, items2)
                     good.update(good2)
                     still += left
