@@ -99,7 +99,8 @@ def upload(db, uid, data, filename):
             "category": answers[r["txn_id"]]["category"], "confidence": answers[r["txn_id"]]["confidence"],
             "reason": answers[r["txn_id"]]["reason"][:1000]} for r in new], "user_id,txn_id", ignore=True)
     db.insert("usage", {"user_id": uid, "kind": "upload", "cost_usd": round(cost, 6)})
-    unsure = sum(1 for a in answers.values() if a["confidence"] != "high")
+    from agent.guardrails import needs_context
+    unsure = sum(1 for r in new if answers[r["txn_id"]]["confidence"] != "high" or needs_context(r))
     return {"kind": kind, "period": check["period"], "transactions": len(rows), "new": len(new),
             "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5)}
 

@@ -129,7 +129,7 @@ class GuestStore(Store):
     def decide(self, *a):
         raise AuthError(self.NEEDS_ACCOUNT)
 
-    undo = save_memory = save_action_state = decide
+    undo = save_memory = save_action_state = save_decision = remove_decision = decide
 
     def summary(self):
         return self.last_summary() or {}
@@ -242,12 +242,12 @@ class CloudStore(Store):
     def decisions(self):
         return dict(self._decisions)
 
-    def decide(self, txn_id, category):
+    def save_decision(self, txn_id, category):
         self.db.upsert("decisions", {"user_id": self.uid, "dataset": self.dataset, "txn_id": txn_id,
                                      "category": category, "decided_at": now()}, "user_id,dataset,txn_id")
         self._decisions[txn_id] = {"category": category, "decided_at": now()}
 
-    def undo(self, txn_id):
+    def remove_decision(self, txn_id):
         self.db.delete("decisions", f"dataset=eq.{self.dataset}&txn_id=eq.{q(txn_id)}")
         self._decisions.pop(txn_id, None)
 

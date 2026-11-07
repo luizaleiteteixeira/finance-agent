@@ -56,12 +56,17 @@ class AppSmoke(unittest.TestCase):
     def test_decide_rule_trip_action_roundtrip(self):
         _, s = self.call("/api/state")
         t = s["txns"][0]
-        self.assertEqual(self.call("/api/decide", {"txn_id": t["txn_id"], "category": "other"})[0], 200)
+        code, d = self.call("/api/decide", {"txn_id": t["txn_id"], "category": "other"})
+        self.assertEqual(code, 200)
+        self.assertTrue(d["learned"]["rule"].startswith("auto_"))   # the answer became memory
         code, prev = self.call("/api/rule/preview", {"pattern": "^NETFLIX", "category": "subscriptions"})
         self.assertEqual(code, 200)
         self.assertEqual(self.call("/api/rule/save", {"pattern": "^NETFLIX", "category": "subscriptions"})[0], 200)
         _, s2 = self.call("/api/state")
-        self.assertEqual(len(s2["rules"]), 1)
+        self.assertEqual(sorted(r["id"][:5] for r in s2["rules"]), ["auto_", "user_"])
+        self.assertEqual(self.call("/api/undo", {"txn_id": t["txn_id"]})[0], 200)   # undo removes its rule
+        _, s3 = self.call("/api/state")
+        self.assertEqual([r["id"] for r in s3["rules"]], ["user_1"])
         self.assertEqual(self.call("/api/rule/delete", {"id": "user_1"})[0], 200)
         code, tr = self.call("/api/trip", {"cost": 1500, "month": "2026-12"})
         self.assertEqual(code, 200); self.assertIn("fits", tr)

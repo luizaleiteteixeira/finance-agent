@@ -359,3 +359,33 @@ counts leave it.
   next change to try.
 - Same model, same prompt, different day: 91% identical answers. Run-to-run variation is real, so a single
   accuracy number on one run should be read as approximate.
+
+## Guardrail and learning from every review answer (2026-11-07)
+
+Two changes made from the real-data finding above:
+1. **Context guardrail** (`agent/guardrails.py`): without a memory rule or a decision, the AI may not file payments
+   between people (Zelle, Venmo, …) or airline charges on its own; they go to review with the AI's suggestion.
+2. **Learning from every answer** (`Store.learn` in `review/app.py`): each ✓ or correction becomes a memory rule
+   for similar transactions (same merchant key; never a processor prefix alone). The page shows what it learned,
+   with **Undo** and **Approve all N similar**. A rule is *suggest-only* when the category depends on context
+   (people, airlines) or when it would change answers that were already confident; a suggest-only rule starts
+   filing on its own after I confirm it twice. "Only this one" saves an answer without learning.
+
+**Replay on my real statements** (`evals/eval_learning_real.py`; 225 transactions, Aug–Oct 2026; online AI answers
+with no prior memory; truth = my local app; I answer oldest first and use "approve all" only when every suggestion
+is right):
+
+| Version | Clicks to finish | Silent errors left |
+|---|---|---|
+| Before (no guardrail, no learning) | 86 | 16 |
+| Guardrail only | 112 | **0** |
+| Guardrail + learning | 71 | 0 |
+| Guardrail + learning + approve all similar | **68** | **0** |
+
+The guardrail alone costs 26 more answers but removes every silent error. Learning more than pays that back:
+fewer clicks than before *and* no silent errors. 64 rules were learned, 39 of them suggest-only (mostly people),
+which is why "approve all" saves only 3 clicks in the first three months; it should matter more as suggestions
+are confirmed and harden. Over three months the benefit is understated: the next month starts with these 64 rules.
+
+On my local app, where my memory already covers most merchants, the guardrail sent only 6 more transactions to
+review (3 payments between people, 3 airline charges). Tests: `tests/test_learning.py` (7).

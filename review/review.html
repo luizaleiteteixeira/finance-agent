@@ -115,6 +115,8 @@
   .acct-table th { color: var(--muted); font-weight: 500; border-top: 0; }
   .acct-table td:first-child, .acct-table th:first-child { text-align: left; }
   ul.how { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+  .learned { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--accent-soft);
+             border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 13.5px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
            padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -143,6 +145,7 @@
     <select id="fCat"><option value="">All categories</option></select>
   </div>
   <p class="hint" id="hint"></p>
+  <div id="learned"></div>
   <div class="list" id="list"></div>
 </main>
 <div class="toast" id="toast"></div>
@@ -447,12 +450,36 @@ function drawerHtml(t) {
   }
   return `<div class="drawer">Change to <b>${esc(catLabel(d.category))}</b>:
     <div class="opts">
-      <button class="act primary" data-act="justThis">Only this transaction</button>
-      <span class="why">or remember for similar ones:</span>
+      <button class="act primary" data-act="justThis">Save and learn for similar</button>
+      <button class="act" data-act="onlyThis">Only this one</button>
+      <span class="why">or write your own rule:</span>
       <input id="pattern" value="${esc(d.pattern)}" title="Regular expression matched against the description">
       <button class="act" data-act="preview">Preview</button>
       <button class="act" data-act="cancel">Cancel</button>
     </div>${prev}</div>`;
+}
+
+// After each answer: what the app learned, and a one-click approval for similar transactions.
+let learned = null;
+function showLearned(L, t, category) {
+  if (!L) { learned = null; renderLearned(); return toast("Saved"); }
+  learned = {...L, txn_id: t.txn_id, desc: t.description, category: L.category || category};
+  renderLearned();
+}
+function renderLearned() {
+  const L = learned, el = $("learned");
+  if (!L || !window.S) { el.innerHTML = ""; return; }
+  const cat = esc(catLabel(L.category)), n = (L.to_approve || []).length;
+  let msg;
+  if (L.confirmed) msg = L.soft ? `Confirmed the suggestion (${esc(L.rule)}). One more confirmation and these are filed for you.`
+                                : `Confirmed memory rule ${esc(L.rule)}.`;
+  else if (L.soft) msg = `Learned <b>${cat}</b> for similar transactions, as a suggestion only (${L.why_soft === "p2p" ? "payments between people depend on context"
+       : L.why_soft === "airline" ? "airline charges depend on who the ticket was for" : "it would change answers that were already confident"}).`;
+  else msg = `Learned <b>${cat}</b> for similar transactions${L.filed ? `: <b>${L.filed}</b> filed for you right away` : ""}. You won't be asked about these again.`;
+  el.innerHTML = `<div class="learned">${msg}
+    ${n ? `<button class="act primary" data-act="approveSimilar">Approve all ${n} similar as ${cat}</button>` : ""}
+    ${L.confirmed ? "" : `<button class="act" data-act="undoLearn">Undo</button>`}
+    <button class="act" data-act="closeLearned" aria-label="Close">✕</button></div>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -781,19 +808,33 @@ document.addEventListener("click", async e => {
   try {
     if (act === "approve") {
       if (!t.category) return toast("Pick a category first");
-      await api("/api/decide", {txn_id: id, category: t.category}); toast("Approved"); await load();
+      const r = await api("/api/decide", {txn_id: id, category: t.category}); await load(); showLearned(r.learned, t, t.category);
     } else if (act === "undo") {
       await api("/api/undo", {txn_id: id}); toast("Undone"); await load();
     } else if (act === "justThis") {
-      await api("/api/decide", {txn_id: id, category: openDrawer.category}); openDrawer = null; toast("Saved for this transaction"); await load();
+      const cat = openDrawer.category;
+      const r = await api("/api/decide", {txn_id: id, category: cat}); openDrawer = null; await load(); showLearned(r.learned, t, cat);
+    } else if (act === "onlyThis") {
+      await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false}); openDrawer = null;
+      learned = null; renderLearned(); toast("Saved for this transaction only"); await load();
     } else if (act === "preview") {
       openDrawer.pattern = $("pattern").value;
       openDrawer.preview = await api("/api/rule/preview", {pattern: openDrawer.pattern, category: openDrawer.category}); render();
     } else if (act === "saveRule") {
       const r = await api("/api/rule/save", {pattern: openDrawer.pattern, category: openDrawer.category,
                                              note: `${catLabel(openDrawer.category)} (from ${t.description.slice(0, 40)})`});
-      await api("/api/decide", {txn_id: id, category: openDrawer.category});
+      await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false});
       openDrawer = null; toast(`Rule ${r.id} saved`); await load();
+    } else if (act === "approveSimilar") {
+      const L = learned; learned = null; renderLearned();
+      const r = await api("/api/decide-many", {txn_ids: L.to_approve, category: L.category});
+      toast(`Approved ${r.approved} similar` + (r.learned && r.learned.confirmed && !r.learned.soft ? " · rule now files automatically" : ""));
+      await load();
+    } else if (act === "undoLearn") {
+      const L = learned; learned = null; renderLearned();
+      await api("/api/undo", {txn_id: L.txn_id}); toast("Undone: answer and what it learned"); await load();
+    } else if (act === "closeLearned") {
+      learned = null; renderLearned();
     } else if (act === "summarize") {
       b.disabled = true; b.textContent = "Writing…";
       await api("/api/summary", {}); await renderSpending();

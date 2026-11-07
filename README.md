@@ -97,6 +97,10 @@ the transactions I had to decide, and was confidently wrong on 16, all about con
 for me or for a friend who paid me back?). With my memory rules, the review queue for the same three months is 7
 transactions instead of 86. Details: [Real-data accuracy](docs/RESULTS.md).
 
+That led to two changes: a **guardrail** (no auto-filing of payments between people or airline charges without memory)
+and **learning from every answer**, with "approve all similar". Replaying the same three months: 68 clicks and
+**0 silent errors**, against 86 clicks and 16 silent errors before.
+
 ## Screens (synthetic demo persona; nothing real)
 
 | Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |
@@ -117,7 +121,8 @@ transactions after previewing every change:
 | Categorizer: OpenAI `gpt-6-luna` with strict JSON schema and confidence; batches; retries; cost ledger | `agent/llm_categorizer.py` | Spotify pipeline: LLM classifier + ledger |
 | Rules baseline | `agent/rules.py` | Compare against a baseline |
 | Held-out test world (unseen merchants, injected memos) | `scripts/world_test.py` | Custom LLM: fixed test set, never tuned on |
-| Merchant memory: my answers become rules; newest wins; previewed before saving | `agent/memory.py`, `review/app.py` | Human in the loop |
+| Merchant memory: every review answer becomes a rule for similar transactions (suggest-only when context-dependent; hardens after two confirmations); "approve all similar"; newest wins | `agent/memory.py`, `review/app.py` | Human in the loop; learning from experience |
+| Guardrail: no auto-filing of payments between people or airline charges without memory | `agent/guardrails.py` | Guardrails, from real-data errors |
 | Deterministic money tools: spending by month, travel, does it fit, savings goal | `agent/tools.py` | Tools do the math |
 | AI summary and number verifier | `agent/explain.py` | Verifier / guardrails |
 | Tool-calling agent (Responses API function calling, 5 tools) | `agent/agent.py` | Agents that use tools |

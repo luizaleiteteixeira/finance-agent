@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
+from agent.guardrails import WHY as CONTEXT_WHY, needs_context  # noqa: E402
 from agent.memory import compile_rules, load as load_rules, lookup  # noqa: E402
 from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status  # noqa: E402
 
@@ -270,10 +271,16 @@ class Store:
             r = lookup(rules, t)
             if d:
                 cat, src, why = canonical(d["category"]), "you", "You decided this"
+            elif r and r.get("soft"):   # learned from one answer, but context-dependent: suggest, don't file
+                cat, src, why = r["category"], "ai_medium", (f"Suggested from your earlier answer (rule “{r['id']}”). "
+                                                             "✓ to confirm; after two confirmations it is filed for you.")
             elif r:
                 cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
             else:
                 cat, src, why = p["category"], f"ai_{p['confidence']}", p["reason"]
+                ctx = needs_context(t) if src == "ai_high" else None
+                if ctx:   # guardrail: the AI may not file these on its own (docs/RESULTS.md, real-data accuracy)
+                    src, why = "ai_medium", f"{CONTEXT_WHY[ctx]} The AI suggests: {p['reason']}"
             month = counts_for_month(t["date"], r.get("month_rule") if r else None)
             out.append({**t, "category": cat, "src": src, "why": why, "month": month,
                         "rule": r["id"] if r and not d else "",
@@ -282,15 +289,84 @@ class Store:
                         "pattern": suggest_pattern(t["description"])})
         return out
 
-    def decide(self, txn_id, category):
+    def decide(self, txn_id, category, learn=True):
+        """Save my answer for this transaction, then learn from it so similar ones need no answer."""
+        self.save_decision(txn_id, category)
+        return self.learn(txn_id, category) if learn else None
+
+    def undo(self, txn_id):
+        self.remove_decision(txn_id)
+        self.unlearn(txn_id)
+
+    def save_decision(self, txn_id, category):
         d = self.decisions()
         d[txn_id] = {"category": category, "decided_at": now()}
         atomic_write(self.decisions_path, d)
 
-    def undo(self, txn_id):
+    def remove_decision(self, txn_id):
         d = self.decisions()
         d.pop(txn_id, None)
         atomic_write(self.decisions_path, d)
+
+    def learn(self, txn_id, category):
+        """Turn one review answer into memory for similar transactions.
+
+        - Same merchant key as the review screen suggests (never a processor prefix alone).
+        - If a rule already gives this category, count a confirmation instead; a suggestion-only rule
+          becomes a filing rule after two confirmations.
+        - Suggestion-only ("soft") when the category depends on context (payments between people,
+          airline charges), or when the new rule would change any answer that was already confident
+          (an older rule or a sure AI answer): those then show up in review, pre-filled, instead of
+          being silently re-filed. This is the guard against the over-broad rules found earlier.
+        Returns what was learned, for the page to show."""
+        t = next(x for x in self.txns if x["txn_id"] == txn_id)
+        mem = self.memory()
+        current = lookup(compile_rules(mem["rules"]), t)
+        if current and current["category"] == category:
+            for r in mem["rules"]:
+                if r["id"] == current["id"]:
+                    r["confirmations"] = r.get("confirmations", 0) + 1
+                    if r.get("soft") and r["confirmations"] >= 2:
+                        r["soft"] = False
+                        r["note"] = r.get("note", "") + "; confirmed twice, now filed automatically"
+            self.save_memory(mem)
+            return {"rule": current["id"], "confirmed": True, "soft": bool(current.get("soft"))
+                    and current.get("confirmations", 0) + 1 < 2}
+        pattern = suggest_pattern(t["description"])
+        if len(pattern) < 6:
+            return None
+        preview = self.preview_rule(pattern, category)
+        soft = bool(needs_context(t)) or bool(preview["risky"])
+        n = 1 + sum(1 for r in mem["rules"] if r["id"].startswith("auto_"))
+        rule = {"id": f"auto_{n}", "match": pattern, "category": category, "auto": True, "soft": soft,
+                "from_txn": txn_id, "confirmations": 0, "added_at": now(),
+                "note": f"Learned from your review on {now()[:10]}" + (" (suggests only)" if soft else "")}
+        mem["rules"].insert(0, rule)
+        self.save_memory(mem)
+        return {"rule": rule["id"], "soft": soft, "category": category,
+                "why_soft": needs_context(t) or ("would change confident answers" if soft else None),
+                **self.similar(rule["id"], txn_id)}
+
+    def similar(self, rule_id, except_txn=None):
+        """What a learned rule did right away: filed similar transactions, or pre-filled them for one-click approval."""
+        rows = [t for t in self.resolve() if t["rule"] == rule_id and t["txn_id"] != except_txn]
+        return {"filed": sum(1 for t in rows if t["src"] == "memory"),
+                "to_approve": [t["txn_id"] for t in rows if t["src"] == "ai_medium"]}
+
+    def decide_many(self, txn_ids, category):
+        """Approve several similar transactions at once; each one confirms the learned rule."""
+        last = None
+        for tid in txn_ids:
+            last = self.decide(tid, category)
+        return last
+
+    def unlearn(self, txn_id):
+        """Undoing an answer also removes the rule it created, unless later answers confirmed it."""
+        mem = self.memory()
+        keep = [r for r in mem["rules"] if not (r.get("from_txn") == txn_id and not r.get("confirmations"))]
+        if len(keep) != len(mem["rules"]):
+            mem["rules"] = keep
+            self.save_memory(mem)
 
     def preview_rule(self, pattern, category):
         rx = re.compile(pattern, re.I)
@@ -342,8 +418,13 @@ def handle(store, method, path, body, dataset_note=None):
         if path == "/api/decide":
             if body.get("txn_id") not in known or cat not in store.cat_ids:
                 return 400, {"error": "unknown transaction or category"}
-            store.decide(body["txn_id"], cat)
-            return 200, {"ok": True}
+            learned = store.decide(body["txn_id"], cat, learn=body.get("learn", True) is not False)
+            return 200, {"ok": True, "learned": learned}
+        if path == "/api/decide-many":
+            ids = body.get("txn_ids")
+            if not isinstance(ids, list) or not 0 < len(ids) <= 500 or not set(ids) <= known or cat not in store.cat_ids:
+                return 400, {"error": "txn_ids (1-500 known transactions) and a valid category are required"}
+            return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat)}
         if path == "/api/undo":
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
