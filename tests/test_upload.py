@@ -85,6 +85,21 @@ class TestUpload(unittest.TestCase):
         code, sp = handle(st, "GET", "/api/spending", None)
         self.assertEqual(code, 200)
 
+    def test_every_screen_works_before_a_full_month(self):
+        """One statement covers no complete month, so there are no averages yet; nothing may crash."""
+        partial = (STATEMENT.replace("September 1, 2026 to September 30, 2026", "September 29, 2026 to October 28, 2026")
+                   .replace("on September 1, 2026", "on September 29, 2026").replace("on September 30, 2026", "on October 28, 2026")
+                   .replace("09/02/26", "09/30/26").replace("09/15/26", "10/15/26").replace("09/20/26", "10/20/26"))
+        with mock.patch.object(up, "pdf_text_bytes", return_value=partial):
+            up.upload(Db("user-a"), "user-a", PDF, "oct.pdf")
+        st = CloudStore.for_user(Db("user-a"), "mine")
+        for method, path, body in [("GET", "/api/spending?view=paid", None), ("GET", "/api/spending?view=trip", None),
+                                   ("GET", "/api/goal", None), ("GET", "/api/actions", None),
+                                   ("GET", "/api/summary", None), ("POST", "/api/trip", {"cost": 500, "month": "2026-12"})]:
+            code, out = handle(st, method, path, body)
+            self.assertEqual(code, 200, (path, out))
+        st.facts()
+
     def test_other_user_sees_nothing(self):
         up.upload(Db("user-a"), "user-a", PDF, "sept.pdf")
         self.assertEqual(CloudStore.for_user(Db("user-b"), "mine").txns, [])

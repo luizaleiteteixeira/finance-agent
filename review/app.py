@@ -50,6 +50,13 @@ def suggest_pattern(desc):
     return "^" + re.escape(key)
 
 
+def usual_spending(sp):
+    """Average spending per full month without travel; 0 until there is a full month of data."""
+    if sp["avg_total_net"] is None:
+        return 0
+    return sp["avg_total_net"] - (sp["avg_net"].get("travel") or 0)
+
+
 class Store:
     def __init__(self, data, preds, memory, decisions, home=PRIVATE, today=None):
         """home holds my own inputs and outputs (balances.json, plan.json, AI logs);
@@ -90,7 +97,7 @@ class Store:
     def trip(self, cost, month):
         plan = self.plan()
         sp = spending_by_month(apply_splits(self.resolve(), self.memory()["rules"])[0], *self.coverage)
-        usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
+        usual = usual_spending(sp)
         b = self.balances()
         today = self.today()[:7]
         r = trip_fit(checking=b["checking"]["balance"], savings=b["savings"]["balance"],
@@ -174,7 +181,7 @@ class Store:
         plan = self.plan()
         rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
         sp = spending_by_month(rows, *self.coverage)
-        usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
+        usual = usual_spending(sp)
         return plan, usual
 
     def goal(self):
@@ -192,7 +199,7 @@ class Store:
         g, b = self.goal(), self.balances()
         plan, _ = self.plan_inputs()
         full = trip["complete_months"]
-        avg_trip = {k: float(v) for k, v in trip["avg_net"].items()}
+        avg_trip = {k: float(v) for k, v in trip["avg_net"].items() if v is not None}
         top = sorted(avg_trip.items(), key=lambda kv: -kv[1])[:5]
         rules = {r["id"]: r for r in self.memory()["rules"]}
         pending = [{"what": rules[t["rule"]]["note"], "amount": money(-float(t["amount"]))}
@@ -200,9 +207,9 @@ class Store:
         upcoming = [f for f in trip["travel"]["flights"] if f["upcoming"]]
         return {
             "period": f"{full[0]} to {full[-1]} ({len(full)} full months)" if full else "",
-            "average_spending_per_month": money(trip["avg_total_net"]),
-            "average_spending_per_month_counting_travel_when_paid": money(paid["avg_total_net"]),
-            "average_spending_per_month_without_travel": money(float(trip["avg_total_net"]) - avg_trip.get("travel", 0)),
+            "average_spending_per_month": money(trip["avg_total_net"]) if full else "no full month yet",
+            "average_spending_per_month_counting_travel_when_paid": money(paid["avg_total_net"]) if full else "no full month yet",
+            "average_spending_per_month_without_travel": money(float(trip["avg_total_net"]) - avg_trip.get("travel", 0)) if full else "no full month yet",
             "top_categories_average_per_month": [{"category": cats.get(c, c), "average": money(v)} for c, v in top],
             "travel": {"already_paid_for_upcoming_trips": money(trip["travel"]["prepaid_upcoming"]),
                        "upcoming_trips": [{"travel_date": f.get("travel_date"), "route": f.get("route"),

@@ -105,7 +105,8 @@ class Tools:
         months = {m["month"]: {"amount": money(pick(m)), "partial_month": m["partial"]} for m in sp["months"]}
         out = {"view": view, "full_months": f"{full[0]} to {full[-1]} ({len(full)} months)" if full else "",
                "category": self.cats.get(category, "all spending") if category else "all spending",
-               "average_per_full_month": money(sp["avg_net"][category] if category else sp["avg_total_net"])}
+               "average_per_full_month": (lambda v: money(v) if v is not None else "no full month of data yet")(
+                   sp["avg_net"][category] if category else sp["avg_total_net"])}
         if month:
             out["month"] = month
             out["amount_in_month"] = months.get(month, {"amount": "no data"})["amount"]
