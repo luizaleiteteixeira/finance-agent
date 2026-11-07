@@ -457,7 +457,7 @@ function drawerHtml(t) {
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const mlabel = (m, partial, est) => (est ? "~" : "") + MON[+m.slice(5) - 1] + (partial ? "*" : "");
-const usd0 = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const usd0 = v => (v == null || Number.isNaN(+v)) ? "—" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
 function niceStep(range) {
   const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
@@ -484,7 +484,10 @@ async function renderSpending() {
   const last = full[full.length - 1], prev = full[full.length - 2];
   const delta = last && prev ? last.total_net - prev.total_net : null;
   const fmtRange = d => { const [y, m, dd] = d.split("-"); return `${MON[+m - 1]} ${+dd}`; };
-  const kpis = [
+  const kpis = D.avg_total_net == null ? [
+    ["—", "average per month: needs one full calendar month of statements"],
+    ["—", "tip: upload checking and card statements that together cover a whole month"],
+  ] : [
     [usd0(parseFloat(D.avg_total_net)), `average per month (${full.length} full months)`],
     [usd0(parseFloat(D.avg_total_net) - (avg.travel || 0)), `average without travel`],
     last ? [usd0(last.total_net), `${mlabel(last.month)} total` + (delta === null ? "" : ` · ${delta >= 0 ? "▲" : "▼"} ${usd0(Math.abs(delta))} vs ${mlabel(prev.month)}`)] : null,
@@ -531,7 +534,7 @@ async function renderSpending() {
   };
   const table = `<table class="heat"><thead><tr><th>Category</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial, m.estimated)}</th>`).join("")}<th>Avg / month</th></tr></thead><tbody>
     ${D.categories.map(c => `<tr><td>${esc(catLabel(c))}</td>${months.map(m => cell(m.net[c], m.partial)).join("")}<td class="avg">${usd0(avg[c])}</td></tr>`).join("")}
-    <tr class="total"><td>Total</td>${months.map(m => `<td class="${m.partial ? "partial" : ""}">${usd0(m.total_net)}</td>`).join("")}<td class="avg">${usd0(parseFloat(D.avg_total_net))}</td></tr>
+    <tr class="total"><td>Total</td>${months.map(m => `<td class="${m.partial ? "partial" : ""}">${usd0(m.total_net)}</td>`).join("")}<td class="avg">${D.avg_total_net == null ? "—" : usd0(parseFloat(D.avg_total_net))}</td></tr>
   </tbody></table>`;
 
   const cov = D.coverage ? `${fmtRange(D.coverage[0])} – ${fmtRange(D.coverage[1])}` : "";
