@@ -36,10 +36,17 @@ def atomic_write(path, obj):
     tmp.replace(path)
 
 
+PROCESSOR = r"(PAYPAL|PP|SQ|TST|SP|STRIPE|VENMO|CASH ?APP|GOOGLE|GOOGLE PAY|AMZN|POS|ACH|CHECKCARD|PURCHASE)\s*\*?"
+
+
 def suggest_pattern(desc):
     """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers)."""
     key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
     key = key.rstrip(" *-#.")
+    # A payment processor or P2P prefix alone ("PAYPAL", "SQ", "VENMO") is not a merchant: a rule on
+    # it would re-file every merchant behind that processor. Keep the next token too.
+    if len(key) < 4 or re.fullmatch(PROCESSOR, key, re.I):
+        key = " ".join(desc.split()[:2]).rstrip(" *-#.")
     return "^" + re.escape(key)
 
 

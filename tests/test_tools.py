@@ -223,5 +223,17 @@ class Goal(unittest.TestCase):
         self.assertIsNone(r["months_to_cushion"])
 
 
+
+class MerchantKey(unittest.TestCase):
+    def test_processor_prefix_is_never_a_whole_key(self):
+        import re
+        from review.app import suggest_pattern
+        k = suggest_pattern("PAYPAL *8HJ2KD")
+        self.assertTrue(re.search(k, "PAYPAL *8HJ2KD"))
+        self.assertFalse(re.search(k, "PAYPAL *JMSTUDIO"))      # a different PayPal merchant
+        self.assertEqual(suggest_pattern("AMAZON MKTPL*BY9FK5B10 Amzn.com/billWA"), "^AMAZON\\ MKTPL")
+        self.assertFalse(re.search(suggest_pattern("SQ *ARTIS COFFEE"), "SQ *1951 COFFEE COMPA"))
+
+
 if __name__ == "__main__":
     unittest.main()
