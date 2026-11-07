@@ -83,11 +83,16 @@ def replay(txns, preds, truth, policy):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--preds", type=Path, default=PREDS)
+    ap.add_argument("--out", default="learning_curve.json")
+    a = ap.parse_args()
     truth, source = truths()
-    preds = {p["txn_id"]: p for p in read_csv(PREDS)}
+    preds = {p["txn_id"]: p for p in read_csv(ROOT / a.preds)}
     txns = read_csv(DATA / "transactions.csv")
     users = sorted({t["user"] for t in txns})
-    result = {"run_at": now(), "world": "test (held-out, seed 2026)", "predictions": str(PREDS.relative_to(ROOT)),
+    result = {"run_at": now(), "world": "test (held-out, seed 2026)", "predictions": str(a.preds),
               "user_answers": source, "policies": {}}
     for policy in ("review-only", "full-audit"):
         per_user = {u: replay([t for t in txns if t["user"] == u], preds, truth, policy) for u in users}
@@ -111,7 +116,7 @@ def main():
             print(f"{c['month']:8} {c['months_of_memory']:>6} {c['transactions']:>5} {c['review_queue']:>7} "
                   f"{c['review_share']:>6.1%} {c['silent_error_rate']:>10.1%} {c['memory_hits']:>8} {c['memory_hit_wrong']:>9} {c['rules']:>5}")
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "learning_curve.json").write_text(json.dumps(result, indent=2) + "\n")
+    (OUT / a.out).write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":

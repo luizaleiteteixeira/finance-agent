@@ -225,3 +225,31 @@ MLX) on my laptop (M4, 16 GB), offline (`HF_HUB_OFFLINE=1`), over the held-out t
 **Conclusion:** the cloud model stays the default. Private mode is an option for someone who
 will not send transaction text off the device, and it should come with the memory and a stricter
 review threshold.
+
+## Verifier on low-confidence rows (2026-11-07): a negative result, kept off
+
+`agent/verifier.py` re-checks only the rows the categorizer was unsure about. It has more
+context (every other time the descriptor appears: months, amounts, account types) and reasoning
+effort "medium". A row is filed only if the verifier is *sure* and *agrees* with the first pass.
+It was designed on the dev world and run once on the test world.
+
+| | Dev, first pass | Dev + verifier | Test, first pass | **Test + verifier** |
+|---|---|---|---|---|
+| Review queue | 113 | **52** | 102 | **55** |
+| Errors filed silently | 0 | 0 | 2 | **28** |
+| Cost | | $0.006 | | $0.005 |
+
+- **On dev it looked perfect:** 61 rows promoted, 0 wrong. On the held-out test world, 26 of
+  the 47 promoted rows were "wrong", which is the same dev-vs-test lesson as the rules baseline.
+- **All 26 are two label conventions.** The Instacart membership (18) was filed as
+  subscriptions while the generator says groceries. Walgreens (8) was filed as health while the
+  generator says shopping. Both passes agreed, so the verifier was confidently "wrong" about
+  conventions that are really the user's call. My blind golden labels are what settle them.
+- **Over time** (`evals/results/learning_curve_verifier.json`): the verifier cuts the first
+  month's questions from 14.2% to 6.0% of transactions. But if I only answer what I'm asked,
+  2–2.5% stay filed wrong month after month, because a row that is never asked about is never
+  learned. Only a "full audit" user clears them, by month 4.
+
+**Decision:** the verifier stays off by default. Fewer questions are not worth silent errors,
+and memory brings the queue to ~3% within two months anyway. I'll revisit it after my golden
+labels, possibly as a pre-filled suggestion in the review screen rather than an auto-file.

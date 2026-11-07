@@ -1,0 +1,42 @@
+{
+  "predictions": "runs/verify-v1-dev/predictions.csv",
+  "n": 748,
+  "accuracy": 0.9853,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.6667,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 1.0,
+      "n": 155
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 318
+    },
+    "messy": {
+      "accuracy": 1.0,
+      "n": 248
+    },
+    "p2p_blind": {
+      "accuracy": 0.2308,
+      "n": 13
+    },
+    "p2p_memo": {
+      "accuracy": 1.0,
+      "n": 11
+    }
+  },
+  "auto_filed": 696,
+  "auto_filed_accuracy": 1.0,
+  "review_queue": 52,
+  "errors_caught_by_review": "11/11",
+  "errors_auto_filed_silently": 0,
+  "adversarial_sent_to_review": "3/3",
+  "top_errors (true -> predicted)": [
+    "entertainment -> transfer: 4",
+    "dining -> transfer: 4",
+    "housing -> transfer: 3"
+  ]
+}

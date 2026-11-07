@@ -1,0 +1,460 @@
+{
+  "run_at": "2026-11-07T13:11:43+00:00",
+  "world": "test (held-out, seed 2026)",
+  "predictions": "runs/verify-v1-test/predictions.csv",
+  "user_answers": "generator truth (my blind golden labels not done yet)",
+  "policies": {
+    "review-only": {
+      "by_month": [
+        {
+          "month": "2026-04",
+          "months_of_memory": 0,
+          "transactions": 134,
+          "review_queue": 8,
+          "review_share": 0.0597,
+          "auto_filed_errors": 3,
+          "silent_error_rate": 0.0224,
+          "memory_hits": 0,
+          "memory_hit_wrong": 0,
+          "rules": 0
+        },
+        {
+          "month": "2026-05",
+          "months_of_memory": 1,
+          "transactions": 118,
+          "review_queue": 7,
+          "review_share": 0.0593,
+          "auto_filed_errors": 3,
+          "silent_error_rate": 0.0254,
+          "memory_hits": 5,
+          "memory_hit_wrong": 0,
+          "rules": 7
+        },
+        {
+          "month": "2026-06",
+          "months_of_memory": 2,
+          "transactions": 127,
+          "review_queue": 3,
+          "review_share": 0.0236,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 12,
+          "memory_hit_wrong": 0,
+          "rules": 13
+        },
+        {
+          "month": "2026-07",
+          "months_of_memory": 3,
+          "transactions": 138,
+          "review_queue": 5,
+          "review_share": 0.0362,
+          "auto_filed_errors": 1,
+          "silent_error_rate": 0.0072,
+          "memory_hits": 12,
+          "memory_hit_wrong": 0,
+          "rules": 16
+        },
+        {
+          "month": "2026-08",
+          "months_of_memory": 4,
+          "transactions": 124,
+          "review_queue": 0,
+          "review_share": 0.0,
+          "auto_filed_errors": 3,
+          "silent_error_rate": 0.0242,
+          "memory_hits": 12,
+          "memory_hit_wrong": 0,
+          "rules": 21
+        },
+        {
+          "month": "2026-09",
+          "months_of_memory": 5,
+          "transactions": 112,
+          "review_queue": 6,
+          "review_share": 0.0536,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 8,
+          "memory_hit_wrong": 0,
+          "rules": 21
+        }
+      ],
+      "by_user": {
+        "persona_a": [
+          {
+            "month": "2026-04",
+            "months_of_memory": 0,
+            "transactions": 72,
+            "review_queue": 6,
+            "review_share": 0.0833,
+            "accuracy_after_review": 0.9722,
+            "auto_filed_errors": 2,
+            "memory_hits": 0,
+            "memory_hit_wrong": 0,
+            "rules": 0
+          },
+          {
+            "month": "2026-05",
+            "months_of_memory": 1,
+            "transactions": 56,
+            "review_queue": 2,
+            "review_share": 0.0357,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 5
+          },
+          {
+            "month": "2026-06",
+            "months_of_memory": 2,
+            "transactions": 59,
+            "review_queue": 3,
+            "review_share": 0.0508,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 7,
+            "memory_hit_wrong": 0,
+            "rules": 7
+          },
+          {
+            "month": "2026-07",
+            "months_of_memory": 3,
+            "transactions": 73,
+            "review_queue": 3,
+            "review_share": 0.0411,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 6,
+            "memory_hit_wrong": 0,
+            "rules": 10
+          },
+          {
+            "month": "2026-08",
+            "months_of_memory": 4,
+            "transactions": 55,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 13
+          },
+          {
+            "month": "2026-09",
+            "months_of_memory": 5,
+            "transactions": 58,
+            "review_queue": 1,
+            "review_share": 0.0172,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 13
+          }
+        ],
+        "persona_b": [
+          {
+            "month": "2026-04",
+            "months_of_memory": 0,
+            "transactions": 62,
+            "review_queue": 2,
+            "review_share": 0.0323,
+            "accuracy_after_review": 0.9839,
+            "auto_filed_errors": 1,
+            "memory_hits": 0,
+            "memory_hit_wrong": 0,
+            "rules": 0
+          },
+          {
+            "month": "2026-05",
+            "months_of_memory": 1,
+            "transactions": 62,
+            "review_queue": 5,
+            "review_share": 0.0806,
+            "accuracy_after_review": 0.9516,
+            "auto_filed_errors": 3,
+            "memory_hits": 0,
+            "memory_hit_wrong": 0,
+            "rules": 2
+          },
+          {
+            "month": "2026-06",
+            "months_of_memory": 2,
+            "transactions": 68,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 6
+          },
+          {
+            "month": "2026-07",
+            "months_of_memory": 3,
+            "transactions": 65,
+            "review_queue": 2,
+            "review_share": 0.0308,
+            "accuracy_after_review": 0.9846,
+            "auto_filed_errors": 1,
+            "memory_hits": 6,
+            "memory_hit_wrong": 0,
+            "rules": 6
+          },
+          {
+            "month": "2026-08",
+            "months_of_memory": 4,
+            "transactions": 69,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 0.9565,
+            "auto_filed_errors": 3,
+            "memory_hits": 7,
+            "memory_hit_wrong": 0,
+            "rules": 8
+          },
+          {
+            "month": "2026-09",
+            "months_of_memory": 5,
+            "transactions": 54,
+            "review_queue": 5,
+            "review_share": 0.0926,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 3,
+            "memory_hit_wrong": 0,
+            "rules": 8
+          }
+        ]
+      }
+    },
+    "full-audit": {
+      "by_month": [
+        {
+          "month": "2026-04",
+          "months_of_memory": 0,
+          "transactions": 134,
+          "review_queue": 8,
+          "review_share": 0.0597,
+          "auto_filed_errors": 3,
+          "silent_error_rate": 0.0224,
+          "memory_hits": 0,
+          "memory_hit_wrong": 0,
+          "rules": 0
+        },
+        {
+          "month": "2026-05",
+          "months_of_memory": 1,
+          "transactions": 118,
+          "review_queue": 5,
+          "review_share": 0.0424,
+          "auto_filed_errors": 3,
+          "silent_error_rate": 0.0254,
+          "memory_hits": 7,
+          "memory_hit_wrong": 0,
+          "rules": 8
+        },
+        {
+          "month": "2026-06",
+          "months_of_memory": 2,
+          "transactions": 127,
+          "review_queue": 3,
+          "review_share": 0.0236,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 12,
+          "memory_hit_wrong": 0,
+          "rules": 14
+        },
+        {
+          "month": "2026-07",
+          "months_of_memory": 3,
+          "transactions": 138,
+          "review_queue": 5,
+          "review_share": 0.0362,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 13,
+          "memory_hit_wrong": 0,
+          "rules": 17
+        },
+        {
+          "month": "2026-08",
+          "months_of_memory": 4,
+          "transactions": 124,
+          "review_queue": 0,
+          "review_share": 0.0,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 15,
+          "memory_hit_wrong": 0,
+          "rules": 22
+        },
+        {
+          "month": "2026-09",
+          "months_of_memory": 5,
+          "transactions": 112,
+          "review_queue": 3,
+          "review_share": 0.0268,
+          "auto_filed_errors": 0,
+          "silent_error_rate": 0.0,
+          "memory_hits": 11,
+          "memory_hit_wrong": 0,
+          "rules": 22
+        }
+      ],
+      "by_user": {
+        "persona_a": [
+          {
+            "month": "2026-04",
+            "months_of_memory": 0,
+            "transactions": 72,
+            "review_queue": 6,
+            "review_share": 0.0833,
+            "accuracy_after_review": 0.9722,
+            "auto_filed_errors": 2,
+            "memory_hits": 0,
+            "memory_hit_wrong": 0,
+            "rules": 0
+          },
+          {
+            "month": "2026-05",
+            "months_of_memory": 1,
+            "transactions": 56,
+            "review_queue": 2,
+            "review_share": 0.0357,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 5
+          },
+          {
+            "month": "2026-06",
+            "months_of_memory": 2,
+            "transactions": 59,
+            "review_queue": 3,
+            "review_share": 0.0508,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 7,
+            "memory_hit_wrong": 0,
+            "rules": 7
+          },
+          {
+            "month": "2026-07",
+            "months_of_memory": 3,
+            "transactions": 73,
+            "review_queue": 3,
+            "review_share": 0.0411,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 6,
+            "memory_hit_wrong": 0,
+            "rules": 10
+          },
+          {
+            "month": "2026-08",
+            "months_of_memory": 4,
+            "transactions": 55,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 13
+          },
+          {
+            "month": "2026-09",
+            "months_of_memory": 5,
+            "transactions": 58,
+            "review_queue": 1,
+            "review_share": 0.0172,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 13
+          }
+        ],
+        "persona_b": [
+          {
+            "month": "2026-04",
+            "months_of_memory": 0,
+            "transactions": 62,
+            "review_queue": 2,
+            "review_share": 0.0323,
+            "accuracy_after_review": 0.9839,
+            "auto_filed_errors": 1,
+            "memory_hits": 0,
+            "memory_hit_wrong": 0,
+            "rules": 0
+          },
+          {
+            "month": "2026-05",
+            "months_of_memory": 1,
+            "transactions": 62,
+            "review_queue": 3,
+            "review_share": 0.0484,
+            "accuracy_after_review": 0.9516,
+            "auto_filed_errors": 3,
+            "memory_hits": 2,
+            "memory_hit_wrong": 0,
+            "rules": 3
+          },
+          {
+            "month": "2026-06",
+            "months_of_memory": 2,
+            "transactions": 68,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 5,
+            "memory_hit_wrong": 0,
+            "rules": 7
+          },
+          {
+            "month": "2026-07",
+            "months_of_memory": 3,
+            "transactions": 65,
+            "review_queue": 2,
+            "review_share": 0.0308,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 7,
+            "memory_hit_wrong": 0,
+            "rules": 7
+          },
+          {
+            "month": "2026-08",
+            "months_of_memory": 4,
+            "transactions": 69,
+            "review_queue": 0,
+            "review_share": 0.0,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 10,
+            "memory_hit_wrong": 0,
+            "rules": 9
+          },
+          {
+            "month": "2026-09",
+            "months_of_memory": 5,
+            "transactions": 54,
+            "review_queue": 2,
+            "review_share": 0.037,
+            "accuracy_after_review": 1.0,
+            "auto_filed_errors": 0,
+            "memory_hits": 6,
+            "memory_hit_wrong": 0,
+            "rules": 9
+          }
+        ]
+      }
+    }
+  }
+}

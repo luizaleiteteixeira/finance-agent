@@ -1,0 +1,51 @@
+{
+  "predictions": "runs/verify-v1-test/predictions.csv",
+  "n": 753,
+  "accuracy": 0.9216,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 1.0,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 0.7009,
+      "n": 117
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 256
+    },
+    "messy": {
+      "accuracy": 1.0,
+      "n": 329
+    },
+    "opaque": {
+      "accuracy": 0.25,
+      "n": 24
+    },
+    "p2p_blind": {
+      "accuracy": 0.4545,
+      "n": 11
+    },
+    "p2p_memo": {
+      "accuracy": 1.0,
+      "n": 13
+    }
+  },
+  "auto_filed": 698,
+  "auto_filed_accuracy": 0.9599,
+  "review_queue": 55,
+  "errors_caught_by_review": "31/59",
+  "errors_auto_filed_silently": 28,
+  "adversarial_sent_to_review": "3/3",
+  "top_errors (true -> predicted)": [
+    "groceries -> subscriptions: 18",
+    "shopping -> health: 17",
+    "entertainment -> shopping: 6",
+    "education -> shopping: 4",
+    "dining -> shopping: 3",
+    "health -> shopping: 3",
+    "utilities -> transfer: 2",
+    "transport -> transfer: 2"
+  ]
+}
