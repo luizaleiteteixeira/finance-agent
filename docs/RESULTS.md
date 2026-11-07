@@ -426,6 +426,7 @@ decided myself or through my rules):
 |---|---|---|
 | No rules of thumb | 80 of 112 (71%) | 8 |
 | With the rules of thumb I filled in | **75 of 112 (67%)** | 8 |
+| After accepting AI-suggested rules and editing mine (3 own rules) | **87 of 115 (76%)** | 7 |
 
 **It got worse, and the reason is the finding.** The AI followed my stated rules; my stated rules contradicted my
 own reviews. I said a group dinner is "friends & gifts", but in review I filed 8 of them as "eating out". I said
@@ -443,3 +444,9 @@ always the ones they *do* follow, so a one-time questionnaire is not enough.
 - First run on my data: 4 proposals, each supported by 2–7 of my overrides (e.g. "reimbursements from my university
   are income", "Zelles connected to a group trip are travel"). Two defects found and fixed on that run: rule text
   cited example numbers, and one proposal claimed to replace an unrelated rule.
+
+**Then I re-checked my own earlier answers.** My reviews came before I had written rules, so the app now lists
+every transaction where my earlier answer (or a memory rule) disagrees with my current rules ("Differs from my
+rules": keep mine, or use the rule). After the rules above, 28 of 115 differ, most of them group dinners I filed as
+"eating out" before deciding that shared meals are "friends & gifts" (7). Each one I resolve either fixes an old
+answer or tells me a rule is wrong; both are recorded.
