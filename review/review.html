@@ -9,12 +9,16 @@
     --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
     --accent: #2f6f4f; --accent-soft: #e5f0ea; --warn: #8a5a00; --warn-soft: #fbf1dc;
     --bad: #a3322a; --bad-soft: #f8e4e1; --info: #2c5d8f; --info-soft: #e3edf7; --in: #2f7a46;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s-other: #b5b4ad;
+    --grid: #e1e0d9; --axis: #c3c2b7; --axis-text: #898781; --seq-rgb: 42, 120, 214;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #161615; --panel: #1f1f1d; --text: #ecebe6; --muted: #9b9a94; --line: #34332f;
       --accent: #7cc39b; --accent-soft: #23362b; --warn: #e6b65c; --warn-soft: #3a2f1a;
       --bad: #ef8a80; --bad-soft: #3d2220; --info: #8ab8e6; --info-soft: #1d2b3a; --in: #7cc39b;
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s-other: #5c5b56;
+      --grid: #2c2c2a; --axis: #383835; --axis-text: #898781; --seq-rgb: 57, 135, 229;
     }
   }
   * { box-sizing: border-box; }
@@ -72,6 +76,29 @@
   .warn { color: var(--bad); font-weight: 600; }
   .empty { padding: 30px; text-align: center; color: var(--muted); }
   .rules .row { grid-template-columns: 120px 1fr 140px 1fr 70px; }
+  .spend .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  .spend h2 { font-size: 15px; margin: 0 0 2px; }
+  .spend .note { color: var(--muted); font-size: 12.5px; margin: 0 0 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin: 0 0 8px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .chartwrap { position: relative; }
+  .chartwrap svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chartwrap text { font-size: 11px; fill: var(--axis-text); font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+         padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); min-width: 220px; display: none; z-index: 5; }
+  .tip table { border-collapse: collapse; width: 100%; }
+  .tip td { padding: 1px 4px; font-variant-numeric: tabular-nums; }
+  .tip td:not(:first-child) { text-align: right; }
+  .tip th { font-weight: 500; color: var(--muted); text-align: right; padding: 0 4px; font-size: 11px; }
+  .heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .heat th { font-weight: 500; color: var(--muted); padding: 4px 6px; text-align: right; white-space: nowrap; }
+  .heat th:first-child, .heat td:first-child { text-align: left; }
+  .heat td { padding: 6px 8px; text-align: right; border-radius: 4px; white-space: nowrap; }
+  .heat td.neg { color: var(--in); }
+  .heat .partial { opacity: .55; font-style: italic; }
+  .heat tr.total td { font-weight: 600; border-top: 1px solid var(--line); }
+  .heat td.avg { font-weight: 600; }
+  .scroll { overflow-x: auto; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
            padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -110,6 +137,7 @@ const TABS = [
   {id: "memory", label: "From my memory", hint: "Filed by a rule made from my earlier answers. Change one if a rule got it wrong."},
   {id: "you", label: "Decided by me", hint: "Transactions I approved or corrected one by one. Undo puts them back to memory or AI."},
   {id: "all", label: "All", hint: "Every transaction."},
+  {id: "spending", label: "Spending", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
 ];
 let S = null, tab = "review", openDrawer = null;
@@ -154,11 +182,13 @@ function render() {
     [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("bar").style.width = (100 * (n - review) / n) + "%";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length};
-  $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}<span class="n">${counts[x.id]}</span></button>`).join("");
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: ""};
+  $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = tab === "rules" ? "none" : "";
+  $("filtersWrap").style.display = (tab === "rules" || tab === "spending") ? "none" : "";
+  $("list").className = tab === "spending" ? "spend" : "list";
   if (tab === "rules") return renderRules();
+  if (tab === "spending") return renderSpending();
 
   const q = $("q").value.toLowerCase(), m = $("fMonth").value, a = $("fAcct").value, c = $("fCat").value;
   const rows = T.filter(t => inTab(t)
@@ -208,6 +238,113 @@ function drawerHtml(t) {
       <button class="act" data-act="preview">Preview</button>
       <button class="act" data-act="cancel">Cancel</button>
     </div>${prev}</div>`;
+}
+
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mlabel = (m, partial) => MON[+m.slice(5) - 1] + (partial ? "*" : "");
+const usd0 = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+function niceStep(range) {
+  const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+
+async function renderSpending() {
+  $("list").innerHTML = `<div class="empty">Loading…</div>`;
+  const D = await api("/api/spending");
+  if (tab !== "spending") return;
+  const num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
+  const months = D.months.map(m => ({...m, gross: num(m.gross), paidback: num(m.paidback), net: num(m.net),
+                                      total_net: parseFloat(m.total_net)}));
+  const avg = num(D.avg_net), full = months.filter(m => !m.partial);
+  // Fixed identity: the six categories that cost the most on average get slots 1-6; the rest fold into Other.
+  const top = D.categories.filter(c => avg[c] > 0).slice(0, 6);
+  const series = [...top.map((c, i) => ({id: c, label: catLabel(c), color: `var(--s${i + 1})`})),
+                  {id: "_other", label: "Other categories", color: "var(--s-other)"}];
+  const val = (m, sid) => sid === "_other"
+    ? D.categories.filter(c => !top.includes(c)).reduce((a, c) => a + m.net[c], 0) : m.net[sid];
+
+  const last = full[full.length - 1], prev = full[full.length - 2];
+  const delta = last && prev ? last.total_net - prev.total_net : null;
+  const fmtRange = d => { const [y, m, dd] = d.split("-"); return `${MON[+m - 1]} ${+dd}`; };
+  const kpis = [
+    [usd0(parseFloat(D.avg_total_net)), `average per month (${full.length} full months)`],
+    last ? [usd0(last.total_net), `${mlabel(last.month)} total` + (delta === null ? "" : ` · ${delta >= 0 ? "▲" : "▼"} ${usd0(Math.abs(delta))} vs ${mlabel(prev.month)}`)] : null,
+    top[0] ? [usd0(avg[top[0]]), `${catLabel(top[0])}: biggest category per month`] : null,
+  ].filter(Boolean);
+
+  // ---- stacked columns (positives up, negatives down) + net-total line ----
+  const W = 760, H = 300, L = 56, R = 12, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
+  let hi = 0, lo = 0;
+  months.forEach(m => {
+    let up = 0, dn = 0;
+    series.forEach(s => { const v = val(m, s.id); v > 0 ? up += v : dn += v; });
+    hi = Math.max(hi, up, m.total_net); lo = Math.min(lo, dn, m.total_net);
+  });
+  const step = niceStep(hi - lo); hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+  const y = v => T + (hi - v) / (hi - lo) * ih, band = iw / months.length, bw = Math.min(56, band * 0.56);
+  let svg = "";
+  for (let t = lo; t <= hi + 1e-6; t += step)
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(${t === 0 ? "--axis" : "--grid"})" stroke-width="1"/>
+            <text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${usd0(t)}</text>`;
+  months.forEach((m, i) => {
+    const x = L + band * i + (band - bw) / 2;
+    let up = 0, dn = 0;
+    series.forEach(s => {
+      const v = val(m, s.id); if (Math.abs(v) < 0.5) return;
+      const a = v > 0 ? up : dn, b = a + v; v > 0 ? up = b : dn = b;
+      const y1 = y(Math.max(a, b)), h = Math.max(1, Math.abs(y(a) - y(b)) - 2);
+      svg += `<rect x="${x}" y="${y1 + (v > 0 ? 2 : 0)}" width="${bw}" height="${h}" rx="3" fill="${s.color}" opacity="${m.partial ? .4 : 1}"/>`;
+    });
+    svg += `<text x="${L + band * i + band / 2}" y="${H - 8}" text-anchor="middle">${mlabel(m.month, m.partial)}</text>`;
+  });
+  const pts = months.map((m, i) => [L + band * i + band / 2, y(m.total_net)]);
+  svg += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="var(--text)" stroke-width="2"/>`;
+  pts.forEach(([px, py], i) => svg += `<circle cx="${px}" cy="${py}" r="4.5" fill="var(--text)" stroke="var(--panel)" stroke-width="2" opacity="${months[i].partial ? .5 : 1}"/>`);
+  months.forEach((m, i) => svg += `<rect class="hit" data-i="${i}" x="${L + band * i}" y="${T}" width="${band}" height="${ih}" fill="transparent"/>`);
+
+  // ---- heatmap table: every category, net per month, average of full months ----
+  const maxPos = Math.max(1, ...D.categories.flatMap(c => full.map(m => m.net[c])));
+  const cell = (v, partial) => {
+    if (Math.abs(v) < 0.5) return `<td class="${partial ? "partial" : ""}" style="color:var(--axis-text)">–</td>`;
+    if (v < 0) return `<td class="neg ${partial ? "partial" : ""}" title="More was paid back than spent this month">${usd0(v)}</td>`;
+    const a = Math.min(1, v / maxPos) * .85 + .06;
+    return `<td class="${partial ? "partial" : ""}" style="background:rgba(var(--seq-rgb),${a.toFixed(2)});${a > .5 ? "color:#fff" : ""}">${usd0(v)}</td>`;
+  };
+  const table = `<table class="heat"><thead><tr><th>Category</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial)}</th>`).join("")}<th>Avg / month</th></tr></thead><tbody>
+    ${D.categories.map(c => `<tr><td>${esc(catLabel(c))}</td>${months.map(m => cell(m.net[c], m.partial)).join("")}<td class="avg">${usd0(avg[c])}</td></tr>`).join("")}
+    <tr class="total"><td>Total</td>${months.map(m => `<td class="${m.partial ? "partial" : ""}">${usd0(m.total_net)}</td>`).join("")}<td class="avg">${usd0(parseFloat(D.avg_total_net))}</td></tr>
+  </tbody></table>`;
+
+  const cov = D.coverage ? `${fmtRange(D.coverage[0])} – ${fmtRange(D.coverage[1])}` : "";
+  $("list").className = "spend";
+  $("list").innerHTML = `
+    <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    <div class="card">
+      <h2>What I really spent each month</h2>
+      <p class="note">Net by category: money out minus what came back in the same category (my roommate's half of the rent, friends paying their share, refunds). Salary, family support, transfers, investing and reimbursable expenses are not spending. * Partial month (statements cover ${cov}): faded and left out of averages.</p>
+      <div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")}<span><i style="background:var(--text);border-radius:50%"></i>Net total</span></div>
+      <div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly spending by category">${svg}</svg><div class="tip" id="tip"></div></div>
+    </div>
+    <div class="card"><h2>By category</h2>
+      <p class="note">Darker = more spent. Green with a minus sign: more came back than went out that month (a payback arrived after the expense).</p>
+      <div class="scroll">${table}</div></div>`;
+  $("hint").textContent = "";
+
+  const wrap = document.querySelector(".chartwrap"), tip = $("tip");
+  wrap.addEventListener("mousemove", e => {
+    const h = e.target.closest(".hit"); if (!h) { tip.style.display = "none"; return; }
+    const m = months[+h.dataset.i];
+    const rows = D.categories.filter(c => Math.abs(m.gross[c]) + Math.abs(m.paidback[c]) >= 0.5)
+      .sort((a, b) => m.net[b] - m.net[a])
+      .map(c => `<tr><td>${esc(catLabel(c))}</td><td>${usd0(m.gross[c])}</td><td>${m.paidback[c] ? "−" + usd0(m.paidback[c]) : ""}</td><td><b>${usd0(m.net[c])}</b></td></tr>`).join("");
+    tip.innerHTML = `<b>${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}${m.partial ? " (partial)" : ""}</b>
+      <table><tr><th></th><th>out</th><th>back</th><th>net</th></tr>${rows}
+      <tr><td><b>Total</b></td><td></td><td></td><td><b>${usd0(m.total_net)}</b></td></tr></table>`;
+    const r = wrap.getBoundingClientRect(), tw = tip.offsetWidth || 240;
+    let x = e.clientX - r.left + 14; if (x + tw > r.width) x = e.clientX - r.left - tw - 14;
+    tip.style.left = Math.max(0, x) + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 20) + "px"; tip.style.display = "block";
+  });
+  wrap.addEventListener("mouseleave", () => tip.style.display = "none");
 }
 
 function renderRules() {

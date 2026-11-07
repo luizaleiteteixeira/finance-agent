@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
+from agent.tools import counts_for_month, coverage, spending_by_month, to_json  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -49,6 +50,11 @@ class Store:
         self.preds = {p["txn_id"]: {**p, "category": canonical(p["category"])} for p in read_csv(preds)}
         self.memory_path, self.decisions_path = memory, decisions
         self.cat_ids = {c["id"] for c in categories()}
+        rec = data / "reconciliation.csv"
+        self.coverage = coverage(read_csv(rec)) if rec.exists() else (None, None)
+
+    def spending(self):
+        return to_json(spending_by_month(self.resolve(), *self.coverage))
 
     def memory(self):
         return json.loads(self.memory_path.read_text())
@@ -70,7 +76,8 @@ class Store:
                 cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
             else:
                 cat, src, why = p["category"], f"ai_{p['confidence']}", p["reason"]
-            out.append({**t, "category": cat, "src": src, "why": why,
+            month = counts_for_month(t["date"], r.get("month_rule") if r else None)
+            out.append({**t, "category": cat, "src": src, "why": why, "month": month,
                         "rule": r["id"] if r and not d else "",
                         "ai_category": p["category"], "ai_confidence": p["confidence"],
                         "account_name": self.accounts[t["account_id"]]["name"],
@@ -146,6 +153,8 @@ def make_handler(store, port):
                         for c in categories()]
                 rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
                 self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules})
+            elif self.path == "/api/spending":
+                self._json(200, store.spending())
             else:
                 self._json(404, {"error": "not found"})
 
