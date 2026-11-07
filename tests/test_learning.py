@@ -106,6 +106,23 @@ class TestLearning(unittest.TestCase):
         handle(st, "POST", "/api/action", {"id": f"keep:{t['txn_id']}:dining", "status": "dismissed"})
         self.assertIn(f"keep:{t['txn_id']}:dining", handle(store(), "GET", "/api/state", None)[1]["kept"])
 
+    def test_audit_groups_by_merchant_and_checks_in_one_go(self):
+        st = store()
+        groups = handle(st, "GET", "/api/audit", None)[1]["groups"]
+        self.assertTrue(groups)
+        total = sum(g["n"] for g in groups)
+        self.assertEqual(total, sum(1 for t in st.resolve() if t["src"] == "ai_high"))
+        self.assertEqual([g["n"] for g in groups], sorted((g["n"] for g in groups), reverse=True))
+        g = groups[0]
+        code, out = handle(st, "POST", "/api/decide-many", {"txn_ids": g["txn_ids"], "category": "other", "learn": "once"})
+        self.assertEqual((code, out["approved"]), (200, g["n"]))
+        after = {t["txn_id"]: t for t in store().resolve()}
+        self.assertTrue(all(after[x]["src"] == "you" and after[x]["category"] == "other" for x in g["txn_ids"]))
+        rules = [r for r in store().memory()["rules"] if r.get("auto")]
+        self.assertEqual(len(rules), 1)          # one rule for the merchant, not one per transaction
+        left = handle(store(), "GET", "/api/audit", None)[1]["groups"]
+        self.assertEqual(sum(x["n"] for x in left), total - g["n"])
+
     def test_decide_many_validates(self):
         st = store()
         self.assertEqual(handle(st, "POST", "/api/decide-many", {"txn_ids": ["nope"], "category": "other"})[0], 400)

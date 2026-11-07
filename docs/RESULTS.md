@@ -500,3 +500,11 @@ With my own labels, answering only what the AI asks keeps the queue small but le
 month: memory can only learn from what I see. If I also check the AI's confident answers once (full audit), memory
 learns my conventions and silent errors fall to about 1%. On my real data I did exactly that (the "AI filed" tab),
 so the app should ask a new user to skim "AI filed" once. Wrong memory hits stay rare (0–3 a month).
+
+### From that finding: "Check the AI's work, once" (2026-11-07)
+
+A tab that lists the AI's confident, unchecked answers grouped by merchant key and category, biggest group first,
+with "✓ All N right", "Change all to …" and "Look one by one". One answer per merchant becomes memory (one rule,
+not one per transaction), so later months are filed with my conventions. After an upload the app opens this tab.
+On my local data: 215 unchecked transactions become 63 merchant groups. Tests: `tests/test_learning.py`
+(grouping, one rule per group, remaining count).

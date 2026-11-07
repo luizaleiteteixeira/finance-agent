@@ -27,7 +27,11 @@ class FakeDb:
     def select(self, table, query=""):
         return [dict(r) for r in self._rows(table)]
 
-    def upsert(self, table, row, on_conflict):
+    def upsert(self, table, row, on_conflict, ignore=False):
+        if isinstance(row, list):
+            for r in row:
+                self.upsert(table, r, on_conflict)
+            return
         keys = on_conflict.split(",")
         rows = self.tables.setdefault(table, [])
         rows[:] = [r for r in rows if any(r[k] != row[k] for k in keys)]

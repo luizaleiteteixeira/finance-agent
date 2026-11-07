@@ -154,6 +154,7 @@
 const TABS = [
   {id: "ask", label: "Ask", hint: ""},
   {id: "review", label: "Needs review", hint: "The AI was unsure about these. Approve or correct each one."},
+  {id: "audit", label: "Check the AI's work", hint: ""},
   {id: "auto", label: "AI filed, not checked", hint: "The AI filed these on its own with high confidence. Skim them: every ✓ or correction here measures how often its confident answers are right."},
   {id: "memory", label: "From my memory", hint: "Filed by a rule made from my earlier answers. Change one if a rule got it wrong."},
   {id: "you", label: "Decided by me", hint: "Transactions I approved or corrected one by one. Undo puts them back to memory or AI."},
@@ -420,7 +421,8 @@ document.addEventListener("submit", async e => {
     mineInfo = null;
     if (uploading.some(u => !u.error)) {
       DATASET = "mine"; try { localStorage.setItem("dataset", "mine"); } catch (err) {}
-      toast("Uploaded. Your data is under My statements."); await start(); tab = "mine"; render();
+      toast("Uploaded. Next: check the AI's work once, by merchant."); await start();
+      tab = S.txns.some(t => t.src === "ai_high") ? "audit" : "mine"; render();
     } else renderMine();
   } else if (e.target.id === "rubricForm") {
     e.preventDefault();
@@ -480,13 +482,14 @@ function render() {
   $("bar").style.width = n ? (100 * (n - review) / n) + "%" : "0";
   if (!visibleTabs().some(x => x.id === tab)) tab = "spending";
   if (window.CLOUD && DATASET === "mine" && !n) tab = "mine";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: "",
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: "", audit: auto,
                   differs: T.filter(differs).length};
   $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask", "mine"].includes(tab) ? "none" : "";
-  $("list").className = ["spending", "trip", "ask", "mine"].includes(tab) ? "spend" : "list";
+  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask", "mine", "audit"].includes(tab) ? "none" : "";
+  $("list").className = ["spending", "trip", "ask", "mine", "audit"].includes(tab) ? "spend" : "list";
   if (tab === "mine") return renderMine();
+  if (tab === "audit") return renderAudit();
   if (tab === "ask") return renderAsk();
   if (tab === "trip") return renderTrip();
   if (tab === "rules") return renderRules();
@@ -569,6 +572,49 @@ function renderLearned() {
     ${L.confirmed ? "" : `<button class="act" data-act="undoLearn">Undo</button>`}
     <button class="act" data-act="closeLearned" aria-label="Close">✕</button></div>`;
 }
+
+// One-time check of the AI's work: its confident answers grouped by merchant, approved or fixed in blocks.
+// Why: with only the review queue, memory never learns my conventions where the AI was confidently "right"
+// by the generic definition (E2 with my golden labels: 3-7% silent errors a month vs ~1% after one audit).
+let auditGroups = null;
+async function renderAudit() {
+  $("hint").textContent = "";
+  try { auditGroups = (await api("/api/audit")).groups; } catch (err) { $("list").innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
+  const left = auditGroups.reduce((a, g) => a + g.n, 0), checked = S.txns.filter(t => t.src === "you" || t.src === "memory").length;
+  const keyLabel = k => k.replace(/^\^/, "").replace(/\\(.)/g, "$1");
+  const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("");
+  $("list").innerHTML = `<div class="card"><h2>Check the AI's work, once</h2>
+      <p class="note">The AI filed these on its own because it was sure. Sure by the general definition is not always right for you
+      (is grocery delivery "groceries" or a "subscription"?). Check each merchant once: your answer becomes memory, so next month is filed your way.
+      Testing with my own labels showed this one-time check cuts silent errors from 3–7% a month to about 1%.</p>
+      <div class="bar" style="margin:8px 0 4px"><div style="width:${(100 * checked / Math.max(1, checked + left)).toFixed(0)}%"></div></div>
+      <p class="why">${left ? `${left} transactions in ${auditGroups.length} merchant groups left` : "All checked 🎉"}</p></div>
+    ${auditGroups.map((g, i) => `<div class="card audit" data-g="${i}">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div><b>${esc(keyLabel(g.key))}</b> <span class="why">· ${g.n} transaction${g.n > 1 ? "s" : ""} · $${parseFloat(g.total).toLocaleString("en-US", {minimumFractionDigits: 2})}</span></div>
+        <div>AI filed as <b>${esc(catLabel(g.category))}</b></div></div>
+      <div class="why" style="margin:6px 0">${g.examples.map(x => `${x.date} · ${esc(x.description.slice(0, 60))}${x.memo ? ` · ${esc(x.memo.slice(0, 40))}` : ""} · ${money(parseFloat(x.amount))}`).join("<br>")}${g.n > 3 ? "<br>…" : ""}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="act primary" data-audit-ok="${i}">✓ All ${g.n} right</button>
+        <span class="why">or change all to</span><select data-audit-cat="${i}">${opts(g.category)}</select>
+        <button class="act" data-audit-fix="${i}">Change all</button>
+        <button class="act" data-audit-one="${i}">Look one by one</button></div></div>`).join("")}`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-audit-ok],[data-audit-fix],[data-audit-one]");
+  if (!b || !auditGroups) return;
+  const g = auditGroups[+(b.dataset.auditOk ?? b.dataset.auditFix ?? b.dataset.auditOne)];
+  if (b.dataset.auditOne !== undefined) {
+    tab = "auto"; $("q").value = g.examples[0].description.split(/\s+/).slice(0, 2).join(" "); return render();
+  }
+  const cat = b.dataset.auditFix !== undefined ? document.querySelector(`[data-audit-cat="${b.dataset.auditFix}"]`).value : g.category;
+  b.disabled = true;
+  try {
+    await api("/api/decide-many", {txn_ids: g.txn_ids, category: cat, learn: "once"});
+    toast(cat === g.category ? `Confirmed ${g.n}` : `Changed ${g.n} to ${catLabel(cat)} and remembered it`);
+    await load();
+  } catch (err) { toast("Error: " + err.message); b.disabled = false; }
+});
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const mlabel = (m, partial, est) => (est ? "~" : "") + MON[+m.slice(5) - 1] + (partial ? "*" : "");

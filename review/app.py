@@ -353,12 +353,41 @@ class Store:
         return {"filed": sum(1 for t in rows if t["src"] == "memory"),
                 "to_approve": [t["txn_id"] for t in rows if t["src"] == "ai_medium"]}
 
-    def decide_many(self, txn_ids, category):
-        """Approve several similar transactions at once; each one confirms the learned rule."""
+    def decide_many(self, txn_ids, category, learn="each"):
+        """Answer several transactions at once.
+        learn="each": every answer confirms the learned rule (approve-all-similar after a suggestion).
+        learn="once": one rule from the first, then the rest are saved in one write (checking a whole
+        merchant group of the AI's work)."""
+        if learn == "once":
+            last = self.decide(txn_ids[0], category)
+            self.save_decisions(txn_ids[1:], category)
+            return last
         last = None
         for tid in txn_ids:
             last = self.decide(tid, category)
         return last
+
+    def save_decisions(self, txn_ids, category):
+        if not txn_ids:
+            return
+        d = self.decisions()
+        for tid in txn_ids:
+            d[tid] = {"category": category, "decided_at": now()}
+        atomic_write(self.decisions_path, d)
+
+    def audit_groups(self):
+        """The AI's unchecked confident answers, grouped by merchant key and category, biggest first:
+        one look per merchant instead of one per transaction."""
+        groups = {}
+        for t in self.resolve():
+            if t["src"] == "ai_high":
+                groups.setdefault((t["pattern"], t["category"]), []).append(t)
+        out = [{"key": k[0], "category": k[1], "n": len(ts), "txn_ids": [t["txn_id"] for t in ts],
+                "total": f"{sum(abs(float(t['amount'])) for t in ts):.2f}",
+                "examples": [{"date": t["date"], "description": t["description"], "memo": t["memo"],
+                              "amount": t["amount"], "account": t["account_name"]} for t in ts[:3]],
+                "reason": ts[0]["why"]} for k, ts in groups.items()]
+        return sorted(out, key=lambda g: (-g["n"], -float(g["total"])))
 
     def unlearn(self, txn_id):
         """Undoing an answer also removes the rule it created, unless later answers confirmed it."""
@@ -405,6 +434,8 @@ def handle(store, method, path, body, dataset_note=None):
                          "kept": kept}
         if path == "/api/actions":
             return 200, store.actions()
+        if path == "/api/audit":
+            return 200, {"groups": store.audit_groups()}
         if path == "/api/goal":
             return 200, to_json(store.goal())
         if path == "/api/summary":
@@ -426,7 +457,8 @@ def handle(store, method, path, body, dataset_note=None):
             ids = body.get("txn_ids")
             if not isinstance(ids, list) or not 0 < len(ids) <= 500 or not set(ids) <= known or cat not in store.cat_ids:
                 return 400, {"error": "txn_ids (1-500 known transactions) and a valid category are required"}
-            return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat)}
+            how = "once" if body.get("learn") == "once" else "each"
+            return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat, how)}
         if path == "/api/undo":
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
