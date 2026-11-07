@@ -306,3 +306,18 @@ The first run showed the question log was not truly append-only: Supabase grants
 new tables by default, so an UPDATE was allowed (it changed 0 rows, because no policy matched). The
 schema now revokes everything first and grants only what each table needs; the rerun is above.
 Supabase's security advisor reports no issues. The live API rejects a missing or forged token (401).
+
+### Uploads (v2, 2026-11-07)
+
+- **PDF parsing without pdftotext.** The online version reads PDFs with pypdf's layout mode. On all 18 of my real
+  statements it produced the same 459 transactions (same dates, amounts and descriptions) as `pdftotext -layout`,
+  and every statement reconciled. The local importer now uses the same `parse_statement` / `to_rows` code, and its
+  output on my data is byte-identical to before.
+- **New tables** (`cloud/schema_v2.sql`): `my_statements` (with a CHECK that begin + transactions = end),
+  `my_transactions`, `usage`; all with forced RLS and own-rows policies. Decisions and memory are kept per dataset
+  ('demo' or 'mine'), so practising on the demo never touches real data.
+- **Accepted advisor warning:** `app_spend_today()` is SECURITY DEFINER and callable by signed-in users. It is
+  intentional: it returns one number (today's total model spend across users) so the app can enforce a daily cap,
+  and no rows.
+- **Tests:** `tests/test_upload.py` (refuses non-PDFs, other banks, duplicates and statements that don't reconcile;
+  another user sees nothing; delete removes only the caller's data).

@@ -39,15 +39,27 @@ Each assignment from *From Zero to AI Agents* gave this project one idea.
 
 ## Online version
 
-**https://finance-agent-luiza.vercel.app** — create an account with any email and a password. It runs on the synthetic persona only.
+**https://finance-agent-luiza.vercel.app**
+- **Anyone:** explore the synthetic persona, read-only.
+- **With an account:** your approvals and rules on the demo are saved, and under **My statements** you can upload
+  Bank of America PDF statements (checking, savings, Visa). Each must reconcile to the cent; the PDF is read in
+  memory and not stored; the transactions are private to you (RLS); "Delete my data" removes them.
+- **[My real-data story](https://finance-agent-luiza.vercel.app/story):** what the agent found on my own six months
+  of statements, with redacted screenshots.
+
+Upload limits: 20 statements per user per day; AI categorization only when `OPENAI_API_KEY` is set in Vercel, and the
+whole app stops calling the model for the day at `DAILY_APP_CAP_USD` (default $1). Without a key, keyword rules make a
+first guess and every row goes to review.
 
 | Part | File |
 |---|---|
 | Tables, constraints and RLS policies (forced; one per operation; signed-out users revoked) | `cloud/schema.sql` |
+| Uploaded statements and transactions, usage limits, whole-app spend function | `cloud/schema_v2.sql` |
+| Upload: parse in memory, reconcile, categorize, save as the user | `cloud/upload.py` |
 | Proof in the real database: two throwaway users in a rolled-back transaction | `cloud/rls_proof.sql` |
 | Per-user storage, queried with the user's own token (no service key) | `cloud/store.py` |
 | Vercel function: the same JSON API as the local app (`review.app.handle`) | `api/index.py` |
-| Tests: state is kept per user; a forged session is rejected | `tests/test_cloud.py` |
+| Tests: state is kept per user; a forged session is rejected; uploads refuse what they should | `tests/test_cloud.py`, `tests/test_upload.py` |
 
 The Ask tab online replays the 30 recorded evaluation questions. Live questions run only if an
 `OPENAI_API_KEY` is set in Vercel, capped at 10 per user per day (logged in `ask_log`).
