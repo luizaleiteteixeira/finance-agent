@@ -34,8 +34,23 @@ Each assignment from *From Zero to AI Agents* gave this project one idea.
 | **Ms. Pac-Man** (DQN) | An agent learns from experience. Measure that learning over episodes with fixed seeds, and judge the outcome, not a proxy. | The **learning curve**: each month is an episode. My answers become merchant memory, and the next month is replayed with that memory. The outcome is how much I must review and how many errors slip through silently, not the model's accuracy alone. | E2: review queue **14.2% → 3.1%** by month 3, 0 wrong memory hits. The curve also exposed a bug: one answer about `PAYPAL *X` became a rule for every PayPal merchant. |
 | **Personal wiki** (local Gemma, offline) | A small local model keeps private data on the laptop. | A **private mode** that categorizes with Gemma 4 through MLX, with no network calls. | E6: 80.5% vs 92.2% for the cloud model, at $0, but 71 silent errors vs 2. The cloud model stays the default. |
 | **Spotify insight pipeline** (LLM classifier at scale) | Use an LLM classifier with a strict schema, keep golden labels apart from tuning, add a verifier, and record the cost of every call. | The **categorizer** (strict JSON, confidence, batches, retries), the **review queue**, my **blind golden labels**, a second-opinion verifier, and a cost ledger. | E7: under $0.01 per user per month. The verifier was a negative result (silent errors 2 → 28 on test), so it stays off. Golden labels: pending. |
-| **Networking tracker** (full stack, Postgres RLS, Vercel) | A real app keeps each user's data separate, and the database enforces it. | The local **review and dashboard app**, and a static demo on synthetic data. Login and per-user isolation are not built yet. | — |
+| **Networking tracker** (full stack, Postgres RLS, Vercel) | A real app keeps each user's data separate, and the database enforces it. | The **online version** at https://finance-agent-luiza.vercel.app: sign-in (Supabase Auth), and each user's approvals, rules, action choices and questions in Postgres tables with Row Level Security. The API holds no service key; it queries as the user, with the user's own token. Everyone starts from the same synthetic persona; no real data is online. | `cloud/rls_proof.sql`, run in the real database: user B saw 0 of A's rows, changed 0, and was blocked from writing a row as A; signed-out access denied. |
 
+
+## Online version
+
+**https://finance-agent-luiza.vercel.app** — create an account with any email and a password. It runs on the synthetic persona only.
+
+| Part | File |
+|---|---|
+| Tables, constraints and RLS policies (forced; one per operation; signed-out users revoked) | `cloud/schema.sql` |
+| Proof in the real database: two throwaway users in a rolled-back transaction | `cloud/rls_proof.sql` |
+| Per-user storage, queried with the user's own token (no service key) | `cloud/store.py` |
+| Vercel function: the same JSON API as the local app (`review.app.handle`) | `api/index.py` |
+| Tests: state is kept per user; a forged session is rejected | `tests/test_cloud.py` |
+
+The Ask tab online replays the 30 recorded evaluation questions. Live questions run only if an
+`OPENAI_API_KEY` is set in Vercel, capped at 10 per user per day (logged in `ask_log`).
 
 ## Screens (synthetic demo persona; nothing real)
 

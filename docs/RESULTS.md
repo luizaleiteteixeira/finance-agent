@@ -285,3 +285,24 @@ whether or when to buy Bitcoin" was flagged as advice, because the pattern match
 Bitcoin". The app would have shown a correct refusal as "not verified". The advice check now
 skips sentences that decline. A test covers both the declining sentence and real advice in a
 separate sentence, and both runs were re-scored from their saved answers.
+
+## Online version: per-user isolation with Row Level Security (2026-11-07)
+
+https://finance-agent-luiza.vercel.app (Supabase Postgres + Auth, Vercel). Everyone starts from the
+synthetic persona; each user's decisions, rules, action choices and questions are stored in tables
+with RLS forced. `cloud/rls_proof.sql` ran in the production database, inside a transaction that was
+rolled back (0 rows left afterwards):
+
+| Check | Result |
+|---|---|
+| A reads own decisions | 1 |
+| B reads A's decisions / memory / questions | 0 / 0 / 0 |
+| B updates A's decisions / deletes A's memory | 0 rows / 0 rows |
+| B inserts a row with A's user_id | blocked: new row violates row-level security policy |
+| A edits own question log (append-only) | blocked: permission denied |
+| Signed-out (anon) reads decisions | blocked: permission denied |
+
+The first run showed the question log was not truly append-only: Supabase grants all privileges on
+new tables by default, so an UPDATE was allowed (it changed 0 rows, because no policy matched). The
+schema now revokes everything first and grants only what each table needs; the rerun is above.
+Supabase's security advisor reports no issues. The live API rejects a missing or forged token (401).
