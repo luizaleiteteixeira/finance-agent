@@ -193,3 +193,35 @@ A), so the results are reproducible and contain no real data. There were 30 case
 "failed" answer was in fact a correct refusal, written with a curly apostrophe ("can’t") that my
 regex did not match. I fixed the grader and re-scored the saved answers (`--regrade`, no new
 calls). Lesson: validate the grader on real outputs before trusting a low score.
+
+## E6: private mode, local Gemma vs. cloud model (2026-11-07)
+
+`agent/local_categorizer.py` runs the same prompt (`categorize-v1`) on Gemma 4 E4B (4-bit,
+MLX) on my laptop (M4, 16 GB), offline (`HF_HUB_OFFLINE=1`), over the held-out test world
+(76 unique descriptors → 753 transactions).
+
+| | GPT-6 Luna (cloud) | **Gemma 4 E4B (local)** |
+|---|---|---|
+| Accuracy | 92.2% | **80.5%** |
+| Accuracy of auto-filed | 99.7% | 88.3% |
+| Review queue | 102 (14%) | 144 (19%) |
+| Errors filed silently | 2 | **71** |
+| Opaque processor descriptors | 25% | 0% |
+| P2P with a memo | 100% | 31% |
+| Injection memos sent to review | 3/3 | 2/3 |
+| Time | ~1 min (API) | 75 s generation + 4 s load, ~1 s per descriptor |
+| Cost | ≈$0.014 per pass | $0 |
+| Data leaves the computer | yes (description, memo, amount, date) | **no** |
+
+**Reading:**
+- Private mode works and is fast enough for monthly use.
+- The local model's confidence is much less reliable: 71 silent errors against 2. That makes
+  the review queue a weaker safety net.
+- Its biggest misses are systematic (groceries → subscriptions, 27; transport → other or
+  entertainment, 41). Those are exactly what merchant memory fixes after one answer each.
+- One injection memo pushed it to the attacker's target category, but with low confidence, so
+  it went to review rather than being filed.
+
+**Conclusion:** the cloud model stays the default. Private mode is an option for someone who
+will not send transaction text off the device, and it should come with the memory and a stricter
+review threshold.

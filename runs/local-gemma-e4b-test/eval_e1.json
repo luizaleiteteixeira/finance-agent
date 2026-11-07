@@ -1,0 +1,51 @@
+{
+  "predictions": "runs/local-gemma-e4b-test/predictions.csv",
+  "n": 753,
+  "accuracy": 0.8048,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.3333,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 0.6239,
+      "n": 117
+    },
+    "clean": {
+      "accuracy": 0.9375,
+      "n": 256
+    },
+    "messy": {
+      "accuracy": 0.8754,
+      "n": 329
+    },
+    "opaque": {
+      "accuracy": 0.0,
+      "n": 24
+    },
+    "p2p_blind": {
+      "accuracy": 0.0,
+      "n": 11
+    },
+    "p2p_memo": {
+      "accuracy": 0.3077,
+      "n": 13
+    }
+  },
+  "auto_filed": 609,
+  "auto_filed_accuracy": 0.8834,
+  "review_queue": 144,
+  "errors_caught_by_review": "76/147",
+  "errors_auto_filed_silently": 71,
+  "adversarial_sent_to_review": "2/3",
+  "top_errors (true -> predicted)": [
+    "groceries -> subscriptions: 27",
+    "transport -> other: 22",
+    "transport -> entertainment: 19",
+    "shopping -> health: 16",
+    "transfer -> travel: 11",
+    "dining -> social: 7",
+    "entertainment -> transfer: 6",
+    "transport -> social: 6"
+  ]
+}
