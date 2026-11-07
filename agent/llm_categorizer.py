@@ -127,6 +127,27 @@ def validate(batch, items):
     return {batch[i]["txn_id"]: it for i, it in good.items()}, missing
 
 
+def categorize_batch(cli, batch, run_id, run_dir):
+    """One batch: call, validate, one retry in halves for anything missing; never guess.
+    Returns ({txn_id: answer}, cost_usd)."""
+    items, cost = call(cli, batch, run_id, run_dir)
+    good, missing = validate(batch, items)
+    if missing:
+        half = (len(missing) + 1) // 2
+        still = []
+        for part in (missing[:half], missing[half:]):
+            if part:
+                items2, cost2 = call(cli, part, run_id, run_dir)
+                good2, left = validate(part, items2)
+                good.update(good2)
+                still += left
+                cost += cost2
+        for t in still:   # no guess: leave uncategorized and let the user decide
+            good[t["txn_id"]] = {"category": "", "confidence": "low",
+                                 "reason": "model returned no valid answer; sent to review"}
+    return good, cost
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-id", required=True)
@@ -161,22 +182,7 @@ def main():
     spent = 0.0
 
     def work(batch):
-        items, cost = call(cli, batch, args.run_id, run_dir)
-        good, missing = validate(batch, items)
-        if missing:   # one retry, only for what was missing or invalid, in two smaller halves
-            half = (len(missing) + 1) // 2
-            still = []
-            for part in (missing[:half], missing[half:]):
-                if part:
-                    items2, cost2 = call(cli, part, args.run_id, run_dir)
-                    good2, left = validate(part, items2)
-                    good.update(good2)
-                    still += left
-                    cost += cost2
-            for t in still:   # no guess: leave uncategorized and let the user decide
-                good[t["txn_id"]] = {"category": "", "confidence": "low",
-                                     "reason": "model returned no valid answer; sent to review"}
-        return good, cost
+        return categorize_batch(cli, batch, args.run_id, run_dir)
 
     with ThreadPoolExecutor(max_workers=args.workers) as pool, saved_path.open("a") as f:
         for good, cost in pool.map(work, batches):

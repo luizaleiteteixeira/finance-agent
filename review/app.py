@@ -71,7 +71,7 @@ class Store:
         """Latest statement balances (checking, savings, all cards summed) plus balances I entered
         (investments)."""
         last = {}
-        for r in read_csv(self.data / "reconciliation.csv"):
+        for r in self.reconciliation():
             last[(r["kind"], r.get("account") or r["kind"])] = r   # statements are in date order
         bal = {}
         for (kind, _), v in last.items():
@@ -81,14 +81,14 @@ class Store:
                              "as_of": min(bal[kind]["as_of"], as_of)}
             else:
                 bal[kind] = {"balance": v["end"], "as_of": as_of}
-        extra = self.home / "balances.json"
-        if extra.exists():
-            for a in json.loads(extra.read_text())["accounts"]:
-                bal[a["type"]] = {"balance": f"{a['balance']:.2f}", "as_of": a["as_of"], "name": a["name"]}
+        for a in self.extra_balances():
+            bal[a["type"]] = {"balance": f"{a['balance']:.2f}", "as_of": a["as_of"], "name": a["name"]}
+        for kind in ("checking", "savings", "card"):   # an account with no statement counts as zero
+            bal.setdefault(kind, {"balance": "0.00", "as_of": None, "missing": True})
         return bal
 
     def trip(self, cost, month):
-        plan = json.loads((self.home / "plan.json").read_text())
+        plan = self.plan()
         sp = spending_by_month(apply_splits(self.resolve(), self.memory()["rules"])[0], *self.coverage)
         usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
         b = self.balances()
@@ -111,7 +111,7 @@ class Store:
                    for t in rows if t["rule"] and rules[t["rule"]].get("pending_refund")]
         paid, trip = self.spending("paid"), self.spending("trip")
         b = self.balances()
-        ends = [v["as_of"] for k, v in b.items() if k != "investments"]
+        ends = [v["as_of"] for k, v in b.items() if k != "investments" and v.get("as_of")]
         acts = candidates(goal=to_json(self.goal()), spending=trip, pending_refunds=pending,
                           unchecked_ai=sum(1 for t in rows if t["src"] == "ai_high"),
                           estimated_months=[m["month"] for m in paid["months"] if m.get("estimated")],
@@ -133,6 +133,17 @@ class Store:
         self.save_action_state(state)
 
     # Storage hooks: files here; the online version (cloud/store.py) keeps them in Postgres per user.
+    def reconciliation(self):
+        rec = self.data / "reconciliation.csv"
+        return read_csv(rec) if rec.exists() else []
+
+    def plan(self):
+        return json.loads((self.home / "plan.json").read_text())
+
+    def extra_balances(self):
+        extra = self.home / "balances.json"
+        return json.loads(extra.read_text())["accounts"] if extra.exists() else []
+
     def action_state(self):
         p = self.home / "actions.json"
         return json.loads(p.read_text()) if p.exists() else {}
@@ -160,7 +171,7 @@ class Store:
         return r
 
     def plan_inputs(self):
-        plan = json.loads((self.home / "plan.json").read_text())
+        plan = self.plan()
         rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
         sp = spending_by_month(rows, *self.coverage)
         usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)

@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "outputDirectory": "public",
+  "functions": { "api/index.py": { "maxDuration": 120 } },
+  "rewrites": [
+    { "source": "/story", "destination": "/story/index.html" },
+    { "source": "/((?!story/).*)", "destination": "/api/index" }
+  ]
 }

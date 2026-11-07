@@ -18,20 +18,25 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("FINANCE_LEDGER", "/tmp/ledger.jsonl")
 
-from cloud.store import ASKS_PER_DAY, AuthError, CloudStore, Supabase  # noqa: E402
+from cloud.store import ASKS_PER_DAY, AuthError, CloudStore, GuestStore, Supabase  # noqa: E402
+from cloud.upload import MAX_BYTES, UPLOADS_PER_DAY, delete_all, statements, upload  # noqa: E402
 from review.app import PAGE, handle  # noqa: E402
 
 URL = os.environ.get("SUPABASE_URL", "")
 KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
-NOTE = ("Demo with synthetic data (a made-up analyst, ~$95k). Nothing here is real. "
-        "Your approvals, rules and questions are saved to your account only.")
+NOTES = {
+    "guest": "Demo with synthetic data (a made-up analyst, ~$95k). Nothing here is real. "
+             "Create a free account to save your reviews or analyze your own statements.",
+    "demo": "Demo with synthetic data (a made-up analyst, ~$95k). Your approvals and rules are saved to your account only.",
+    "mine": "Your own statements. Only you can see them: the database refuses everyone else (Row Level Security).",
+}
 UMD = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
 
 
 def page():
     examples = [r["q"] for r in json.loads((ROOT / "evals" / "results" / "agent_eval.json").read_text())["results"]]
     cfg = {"url": URL, "key": KEY, "examples": examples, "live": bool(os.environ.get("OPENAI_API_KEY")),
-           "perDay": ASKS_PER_DAY}
+           "perDay": ASKS_PER_DAY, "uploadsPerDay": UPLOADS_PER_DAY}
     blob = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
     html = PAGE.read_text()
     marker = "<script>\nconst TABS"
@@ -56,26 +61,49 @@ class handler(BaseHTTPRequestHandler):
 
     def _api(self, method):
         auth = self.headers.get("Authorization", "")
-        if not auth.startswith("Bearer ") or len(auth) > 4096:
+        if len(auth) > 4096:
             return self._json(401, {"error": "Sign in to continue."})
-        body = None
-        if method == "POST":
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > 20000:
-                return self._json(413, {"error": "request too large"})
-            try:
-                body = json.loads(self.rfile.read(n) or b"{}")
-            except json.JSONDecodeError:
-                return self._json(400, {"error": "bad json"})
+        token = auth[7:].strip() if auth.startswith("Bearer ") else ""
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > MAX_BYTES + 1024:
+            return self._json(413, {"error": "Upload a PDF statement up to 4 MB."})
+        raw = self.rfile.read(n) if n else b""
+        path = self.path
         try:
-            store = CloudStore.for_user(Supabase(URL, KEY, auth[7:].strip()))
-            self._json(*handle(store, method, self.path, body, NOTE))
+            if not token:   # visitors: the synthetic persona, read-only
+                if path.startswith("/api/my/"):
+                    raise AuthError("Sign in to upload your statements.")
+                body = json.loads(raw or b"{}") if method == "POST" else None
+                return self._json(*handle(GuestStore.create(), method, path, body, NOTES["guest"]))
+            db = Supabase(URL, KEY, token)
+            dataset = self.headers.get("X-Dataset", "demo")
+            if path == "/api/my/upload" and method == "POST":
+                uid = db.user_id()
+                return self._json(200, upload(db, uid, raw, self.headers.get("X-Filename", "statement.pdf")))
+            if path == "/api/my/statements":
+                db.user_id()
+                return self._json(200, {"statements": statements(db)})
+            if path == "/api/my/delete" and method == "POST":
+                db.user_id()
+                delete_all(db)
+                return self._json(200, {"ok": True})
+            store = CloudStore.for_user(db, dataset)
+            body = json.loads(raw or b"{}") if method == "POST" else None
+            if path == "/api/my/plan" and method == "POST":
+                vals = [float(body.get(k)) for k in ("inflow", "checking_min", "savings_min")]
+                if not all(0 <= v < 1e7 for v in vals) or dataset != "mine":
+                    raise ValueError("Numbers between 0 and 10,000,000, for your own statements.")
+                store.save_plan(*vals)
+                return self._json(200, {"ok": True})
+            if dataset == "mine" and not store.txns and path != "/api/state":
+                return self._json(409, {"error": "Upload a statement first."})
+            self._json(*handle(store, method, path, body, NOTES[dataset]))
         except AuthError as e:
             self._json(401, {"error": str(e)})
-        except ValueError as e:
-            self._json(400, {"error": str(e)})
+        except (ValueError, TypeError, json.JSONDecodeError) as e:
+            self._json(400, {"error": str(e) or "bad request"})
         except Exception as e:  # never leak internals
-            print(f"error on {method} {self.path}: {type(e).__name__}: {e}", flush=True)
+            print(f"error on {method} {path}: {type(e).__name__}: {e}", flush=True)
             self._json(500, {"error": "Something went wrong. Please try again."})
 
     def do_GET(self):
@@ -83,6 +111,13 @@ class handler(BaseHTTPRequestHandler):
             return self._api("GET")
         if self.path.split("?")[0] in ("/", "/index.html"):
             return self._send(200, page(), "text/html; charset=utf-8")
+        # On Vercel, public/ is served statically; this is for running the function locally.
+        rel = self.path.split("?")[0].lstrip("/")
+        rel = "story/index.html" if rel in ("story", "story/") else rel
+        f = (ROOT / "public" / rel).resolve()
+        if rel.startswith("story/") and f.is_file() and (ROOT / "public") in f.parents:
+            ctype = "image/jpeg" if f.suffix == ".jpg" else "text/html; charset=utf-8"
+            return self._send(200, f.read_bytes(), ctype)
         self._json(404, {"error": "not found"})
 
     def do_POST(self):

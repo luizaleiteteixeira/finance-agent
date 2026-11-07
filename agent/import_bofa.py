@@ -43,6 +43,47 @@ def pdf_text(path):
                           capture_output=True, text=True, check=True).stdout
 
 
+def pdf_text_bytes(data):
+    """Text of a PDF given as bytes, without the pdftotext binary (for the online version).
+    pypdf's layout mode reproduces pdftotext -layout closely enough that all 18 of my real
+    statements parse to the same transactions and reconcile (checked 2026-11-07)."""
+    import io
+    from pypdf import PdfReader
+    reader = PdfReader(io.BytesIO(data))
+    if len(reader.pages) > 40:
+        raise ValueError("statement has too many pages")
+    return "\n\f".join(page.extract_text(extraction_mode="layout") for page in reader.pages)
+
+
+ACCOUNTS = {
+    "checking": ("bofa_checking", "BofA Adv Plus Checking", "checking"),
+    "savings": ("bofa_savings", "BofA Advantage Savings", "savings"),
+    "card": ("bofa_visa", "BofA Visa Signature", "credit_card"),
+}
+
+
+def parse_statement(text, source):
+    """(kind, transactions with stable ids, reconciliation check) for one statement's text,
+    or (None, [], None) if it is not a recognized BofA statement."""
+    kind = kind_of(text)
+    if kind is None:
+        return None, [], None
+    rows, check = parse_card(text, source) if kind == "card" else parse_bank(text, kind, source)
+    for r in rows:
+        r["account_id"] = ACCOUNTS[kind][0]
+        r["source"] = source
+    return kind, rows, check
+
+
+def to_rows(txns):
+    """Sorted output rows with stable ids."""
+    txns = sorted(txns, key=lambda r: (r["date"], r["account_id"], str(r["amount"]), r["description"]))
+    seen = {}
+    return [{"txn_id": stable_id(r, seen), "user": "me", "account_id": r["account_id"], "date": r["date"],
+             "description": r["description"], "memo": r["memo"], "amount": f"{r['amount']:.2f}",
+             "currency": "USD", "source": r["source"]} for r in txns]
+
+
 def long_date(s):
     m = re.match(r"([A-Z][a-z]+) (\d{1,2}), (\d{4})", s)
     return date(int(m[3]), MONTHS[m[1]], int(m[2]))
@@ -144,33 +185,16 @@ def main():
     ap.add_argument("--out", default=PRIVATE / "bofa")
     args = ap.parse_args()
 
-    accounts = {
-        "checking": ("bofa_checking", "BofA Adv Plus Checking", "checking"),
-        "savings": ("bofa_savings", "BofA Advantage Savings", "savings"),
-        "card": ("bofa_visa", "BofA Visa Signature", "credit_card"),
-    }
+    accounts = ACCOUNTS
     txns, checks = [], []
     for pdf in sorted(Path(args.inbox).glob("*.pdf")):
-        text = pdf_text(pdf)
-        kind = kind_of(text)
+        kind, rows, check = parse_statement(pdf_text(pdf), pdf.name)
         if kind is None:
             print(f"skip (not a recognized BofA statement): {pdf.name}")
             continue
-        rows, check = parse_card(text, pdf.name) if kind == "card" else parse_bank(text, kind, pdf.name)
-        for r in rows:
-            r["account_id"] = accounts[kind][0]
-            r["source"] = pdf.name
         txns += rows
         checks.append(check)
-
-    txns.sort(key=lambda r: (r["date"], r["account_id"], str(r["amount"]), r["description"]))
-    seen = {}
-    out_rows = []
-    for r in txns:
-        out_rows.append({
-            "txn_id": stable_id(r, seen), "user": "me", "account_id": r["account_id"], "date": r["date"],
-            "description": r["description"], "memo": r["memo"], "amount": f"{r['amount']:.2f}",
-            "currency": "USD", "source": r["source"]})
+    out_rows = to_rows(txns)
 
     out = Path(args.out)
     write_csv(out / "transactions.csv", out_rows)

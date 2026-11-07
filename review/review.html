@@ -90,6 +90,10 @@
   .tip td { padding: 1px 4px; font-variant-numeric: tabular-nums; }
   .tip td:not(:first-child) { text-align: right; }
   .tip th { font-weight: 500; color: var(--muted); text-align: right; padding: 0 4px; font-size: 11px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .tbl th { color: var(--muted); font-weight: 500; }
+  .tripform label { display: inline-flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
   .heat { width: 100%; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 12.5px; }
   .heat th { font-weight: 500; color: var(--muted); padding: 4px 6px; text-align: right; white-space: nowrap; }
   .heat th:first-child, .heat td:first-child { text-align: left; }
@@ -154,7 +158,11 @@ const TABS = [
   {id: "spending", label: "Spending", hint: ""},
   {id: "trip", label: "Does it fit?", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
+  {id: "mine", label: "My statements", hint: ""},
 ];
+let SESSION = null, DATASET = "demo";
+try { DATASET = localStorage.getItem("dataset") === "mine" ? "mine" : "demo"; } catch (e) {}
+const visibleTabs = () => TABS.filter(x => x.id !== "mine" || (window.CLOUD && SESSION));
 let S = null, tab = (window.STATIC || window.CLOUD) ? "spending" : "review", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -217,10 +225,13 @@ async function api(path, body) {
     return path === "/api/state" ? out : JSON.parse(JSON.stringify(out));
   }
   const headers = {"Content-Type": "application/json"};
-  if (window.CLOUD) headers.Authorization = "Bearer " + await cloudToken();
+  if (window.CLOUD && SESSION) { headers.Authorization = "Bearer " + await cloudToken(); headers["X-Dataset"] = DATASET; }
   const r = await fetch(path, body ? {method: "POST", headers, body: JSON.stringify(body)} : {headers});
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && window.CLOUD) { showSignIn(j.error); throw new Error(j.error || "Please sign in"); }
+  if (r.status === 401 && window.CLOUD) {
+    if (SESSION) { const {data} = await SB.auth.getSession(); if (!data.session) { SESSION = null; showSignIn(j.error); } }
+    throw new Error(j.error || "Please sign in");
+  }
   if (!r.ok) throw new Error(j.error || r.status);
   return j;
 }
@@ -229,7 +240,7 @@ async function api(path, body) {
 let SB = null;
 async function cloudToken() {
   const {data} = await SB.auth.getSession();
-  if (!data.session) { showSignIn(); throw new Error("Please sign in"); }
+  if (!data.session) { SESSION = null; showSignIn("Your session ended. Please sign in again."); throw new Error("Please sign in"); }
   return data.session.access_token;
 }
 function showSignIn(msg, mode = "in") {
@@ -244,14 +255,19 @@ function showSignIn(msg, mode = "in") {
       <input id="authPass" type="password" placeholder="Password (8+ characters)" minlength="8" autocomplete="${mode === "in" ? "current-password" : "new-password"}" required>
       <button class="act primary" type="submit">${mode === "in" ? "Sign in" : "Create account"}</button>
     </form>
-    <p class="note" style="margin-top:10px">${mode === "in" ? `New here? <a href="#" data-auth="up">Create an account</a>` : `Already have one? <a href="#" data-auth="in">Sign in</a>`}</p>
+    <p class="note" style="margin-top:10px">${mode === "in" ? `New here? <a href="#" data-auth="up">Create an account</a>` : `Already have one? <a href="#" data-auth="in">Sign in</a>`} · <a href="#" data-auth="guest">Back to the demo</a></p>
   </div>`;
   $("authForm").dataset.mode = mode;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-auth]"); if (!a) return;
   e.preventDefault();
-  if (a.dataset.auth === "out") SB.auth.signOut().then(() => showSignIn("Signed out."));
+  if (a.dataset.auth === "out") SB.auth.signOut().then(() => { SESSION = null; DATASET = "demo"; start(); toast("Signed out"); });
+  else if (a.dataset.auth === "guest") start();
+  else if (a.dataset.auth === "demo" || a.dataset.auth === "mine") {
+    DATASET = a.dataset.auth; try { localStorage.setItem("dataset", DATASET); } catch (err) {}
+    tab = DATASET === "mine" ? "mine" : "spending"; start();
+  }
   else showSignIn("", a.dataset.auth);
 });
 document.addEventListener("submit", async e => {
@@ -264,17 +280,90 @@ document.addEventListener("submit", async e => {
   btn.disabled = false;
   if (error) return showSignIn(error.message, mode);
   if (!data.session) return showSignIn("Check your email to confirm the account, then sign in.", "in");
-  start();
+  DATASET = "mine"; try { localStorage.setItem("dataset", DATASET); } catch (err) {}
+  tab = "mine"; start();
 });
 async function start() {
   if (window.CLOUD) {
     const {data} = await SB.auth.getSession();
-    if (!data.session) return showSignIn();
+    SESSION = data.session;
     $("filtersWrap").style.display = "";
-    $("who").innerHTML = `${esc(data.session.user.email)} · <a href="#" data-auth="out">Sign out</a>`;
+    const story = `<a href="/story">My real-data story</a>`;
+    if (!SESSION) {
+      DATASET = "demo";
+      $("who").innerHTML = `${story} · <a href="#" data-auth="in">Sign in</a> · <a href="#" data-auth="up"><b>Create an account</b></a> to analyze your own statements`;
+    } else {
+      const pill = (id, label) => DATASET === id ? `<b>${label}</b>` : `<a href="#" data-auth="${id}">${label}</a>`;
+      $("who").innerHTML = `${story} · Viewing: ${pill("demo", "Demo persona")} | ${pill("mine", "My statements")} · ${esc(SESSION.user.email)} · <a href="#" data-auth="out">Sign out</a>`;
+    }
   }
+  S = null; $("fMonth").length = 1; $("fAcct").length = 1; $("fCat").length = 1;
   await load();
 }
+
+// "My statements" (online, signed in): upload BofA PDFs, set my plan, delete everything.
+let mineInfo = null, uploading = [];
+async function renderMine() {
+  $("hint").textContent = "";
+  if (!mineInfo) { try { mineInfo = await api("/api/my/statements"); } catch (err) { mineInfo = {statements: [], error: err.message}; } }
+  const st = mineInfo.statements || [];
+  const live = window.CLOUD.live;
+  $("list").innerHTML = `<div class="card"><h2>My statements</h2>
+      <p class="note">Upload Bank of America PDF statements (checking, savings or Visa). Each statement must reconcile to the cent before anything is saved, and the PDF itself is not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} statements a day.</p>
+      <p class="note"><b>Private:</b> only you can see these rows. Every table has Row Level Security, so the database refuses anyone else's request, including the app's own if it asked for someone else's data.</p>
+      <form id="upForm" class="tripform"><input id="upFiles" type="file" accept="application/pdf,.pdf" multiple required style="flex:1;min-width:220px;width:auto">
+        <button class="act primary" type="submit">Upload</button></form>
+      ${uploading.map(u => `<p class="${u.error ? "warn" : "note"}">${esc(u.name)}: ${u.pending ? "reading and categorizing…" : u.error ? esc(u.error)
+        : `${u.kind} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review`}</p>`).join("")}
+    </div>
+    <div class="card"><h2>Uploaded (${st.length})</h2>${st.length ? `<table class="tbl"><tr><th>Account</th><th>Period</th><th>File</th><th>Transactions</th></tr>${st.map(x =>
+      `<tr><td>${esc(x.kind)}</td><td>${esc(x.period)}</td><td>${esc(x.source)}</td><td>${x.n}</td></tr>`).join("")}</table>` : `<p class="note">Nothing yet.</p>`}
+      ${st.length && DATASET !== "mine" ? `<p><a href="#" data-auth="mine">Switch to My statements</a> to review them and see your charts.</p>` : ""}</div>
+    <div class="card"><h2>My plan</h2><p class="note">Used by "Does it fit?" and the savings goal for your own data. Leave the defaults to use your average income and no minimums.</p>
+      <form id="planForm" class="tripform">
+        <label>Monthly income <input id="pInflow" type="number" min="0" step="50" placeholder="e.g. 5000"></label>
+        <label>Checking minimum <input id="pChk" type="number" min="0" step="100" value="0"></label>
+        <label>Savings minimum <input id="pSav" type="number" min="0" step="100" value="0"></label>
+        <button class="act" type="submit">Save plan</button></form></div>
+    <div class="card"><h2>Delete my data</h2><p class="note">Removes every uploaded transaction, statement, decision and rule for your own data. The demo practice stays. This cannot be undone.</p>
+      <button class="act" id="delMine" style="color:var(--bad)">Delete all my uploaded data</button></div>`;
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id === "upForm") {
+    e.preventDefault();
+    const files = [...$("upFiles").files];
+    uploading = files.map(f => ({name: f.name, pending: true}));
+    renderMine();
+    for (const [i, f] of files.entries()) {
+      try {
+        const token = await cloudToken();
+        const r = await fetch("/api/my/upload", {method: "POST", body: f, headers: {
+          "Authorization": "Bearer " + token, "Content-Type": "application/pdf", "X-Filename": encodeURIComponent(f.name)}});
+        const j = await r.json().catch(() => ({error: "Upload failed"}));
+        uploading[i] = r.ok ? {name: f.name, ...j} : {name: f.name, error: j.error || "Upload failed"};
+      } catch (err) { uploading[i] = {name: f.name, error: err.message}; }
+      renderMine();
+    }
+    mineInfo = null;
+    if (uploading.some(u => !u.error)) {
+      DATASET = "mine"; try { localStorage.setItem("dataset", "mine"); } catch (err) {}
+      toast("Uploaded. Your data is under My statements."); await start(); tab = "mine"; render();
+    } else renderMine();
+  } else if (e.target.id === "planForm") {
+    e.preventDefault();
+    if (DATASET !== "mine") return toast("Switch to My statements first");
+    try {
+      await api("/api/my/plan", {inflow: $("pInflow").value || 0, checking_min: $("pChk").value || 0, savings_min: $("pSav").value || 0});
+      toast("Plan saved");
+    } catch (err) { toast("Error: " + err.message); }
+  }
+});
+document.addEventListener("click", async e => {
+  if (e.target.id !== "delMine") return;
+  if (!confirm("Delete every statement, transaction, decision and rule you uploaded? This cannot be undone.")) return;
+  try { await api("/api/my/delete", {}); mineInfo = null; uploading = []; toast("Deleted"); await start(); }
+  catch (err) { toast("Error: " + err.message); }
+});
 
 async function load() {
   S = await api("/api/state");
@@ -302,12 +391,15 @@ function render() {
   $("stats").innerHTML = [
     [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("bar").style.width = (100 * (n - review) / n) + "%";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: ""};
-  $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
+  $("bar").style.width = n ? (100 * (n - review) / n) + "%" : "0";
+  if (!visibleTabs().some(x => x.id === tab)) tab = "spending";
+  if (window.CLOUD && DATASET === "mine" && !n) tab = "mine";
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: ""};
+  $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask"].includes(tab) ? "none" : "";
-  $("list").className = ["spending", "trip", "ask"].includes(tab) ? "spend" : "list";
+  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask", "mine"].includes(tab) ? "none" : "";
+  $("list").className = ["spending", "trip", "ask", "mine"].includes(tab) ? "spend" : "list";
+  if (tab === "mine") return renderMine();
   if (tab === "ask") return renderAsk();
   if (tab === "trip") return renderTrip();
   if (tab === "rules") return renderRules();
@@ -625,7 +717,7 @@ const TOOL_LABEL = {get_spending: "spending", check_affordability: "does it fit?
                     get_travel: "travel", find_transactions: "transaction search"};
 function renderAsk() {
   $("hint").textContent = "";
-  const examples = window.STATIC ? window.STATIC.ask.map(a => a.q) : window.CLOUD ? window.CLOUD.examples
+  const examples = window.STATIC ? window.STATIC.ask.map(a => a.q) : window.CLOUD ? (DATASET === "mine" ? (window.CLOUD.live ? ["How much do I spend on groceries per month?", "Am I on track with my savings minimums?", "Can I afford a $1,500 trip next month?"] : []) : window.CLOUD.examples)
     : ["Can I afford a $1,500 trip in February?", "How much do I spend on groceries per month?",
        "Am I on track with my savings minimums?", "How much did I spend at Trader Joe's?"];
   const items = askLog.map(a => {

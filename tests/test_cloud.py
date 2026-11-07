@@ -37,7 +37,8 @@ class FakeDb:
         self.tables.setdefault(table, []).append(dict(row))
 
     def delete(self, table, query):
-        txn = query.split("eq.")[1]
+        import urllib.parse
+        txn = urllib.parse.unquote(query.split("txn_id=eq.")[1].split("&")[0])
         self.tables[table] = [r for r in self.tables.get(table, []) if not (r["user_id"] == self.token and r["txn_id"] == txn)]
 
 

@@ -1,12 +1,14 @@
-"""The online version's per-user storage: Supabase Postgres, reached as the signed-in user.
+"""The online version's storage: Supabase Postgres, always reached as the signed-in user.
 
-Everyone starts from the same synthetic persona (data/demo, bundled read-only). What a person
-does is theirs alone and is stored in Postgres with Row Level Security (cloud/schema.sql):
-decisions, memory rules, next-action choices, and questions asked.
+Three ways to use the online app:
+  - guest: anyone, no account. The shared synthetic persona (data/demo), read-only.
+  - demo:  signed in, same persona; your approvals, rules and action choices are saved.
+  - mine:  signed in, your own uploaded Bank of America statements.
 
-This module never holds a privileged key. Every request carries the user's own access token, which
-is checked with Supabase Auth and then forwarded to the Data API (PostgREST), so Postgres applies
-the RLS policies as that user.
+Everything a signed-in person does lives in tables with Row Level Security (cloud/schema.sql,
+cloud/schema_v2.sql). This module never holds a privileged key: each request carries the user's own
+access token, Supabase Auth checks it, and every query runs as that user, so Postgres itself keeps
+users apart.
 """
 
 import copy
@@ -15,15 +17,19 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 
-from agent.common import ROOT, now
+from agent.common import ROOT, canonical, categories, now
 from agent.explain import numbers_in
+from agent.import_bofa import ACCOUNTS
 from agent.memory import compile_rules
+from agent.tools import coverage
 from review.app import Store
 
 DEMO = ROOT / "data" / "demo"
 ASKS_PER_DAY = 10
+DATASETS = ("demo", "mine")
 
 
 class AuthError(Exception):
@@ -43,12 +49,13 @@ class Supabase:
             headers={"apikey": self.key, "Authorization": f"Bearer {self.token}",
                      "Content-Type": "application/json", **(headers or {})})
         try:
-            with urllib.request.urlopen(req, timeout=10) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 raw = r.read()
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 raise AuthError("Your session has expired. Please sign in again.") from None
-            raise RuntimeError(f"database error {e.code}") from None
+            detail = e.read()[:300].decode(errors="replace")
+            raise RuntimeError(f"database error {e.code}: {detail}") from None
         return json.loads(raw) if raw else None
 
     def user_id(self):
@@ -61,15 +68,25 @@ class Supabase:
     def select(self, table, query=""):
         return self._call("GET", f"/rest/v1/{table}?{query}")
 
-    def upsert(self, table, row, on_conflict):
-        self._call("POST", f"/rest/v1/{table}?on_conflict={on_conflict}", [row],
-                   {"Prefer": "resolution=merge-duplicates,return=minimal"})
+    def upsert(self, table, rows, on_conflict, ignore=False):
+        rows = rows if isinstance(rows, list) else [rows]
+        how = "ignore-duplicates" if ignore else "merge-duplicates"
+        self._call("POST", f"/rest/v1/{table}?on_conflict={on_conflict}", rows,
+                   {"Prefer": f"resolution={how},return=minimal"})
 
-    def insert(self, table, row):
-        self._call("POST", f"/rest/v1/{table}", [row], {"Prefer": "return=minimal"})
+    def insert(self, table, rows):
+        self._call("POST", f"/rest/v1/{table}", rows if isinstance(rows, list) else [rows],
+                   {"Prefer": "return=minimal"})
 
     def delete(self, table, query):
         self._call("DELETE", f"/rest/v1/{table}?{query}", headers={"Prefer": "return=minimal"})
+
+    def rpc(self, fn):
+        return self._call("POST", f"/rest/v1/rpc/{fn}", {})
+
+
+def q(v):
+    return urllib.parse.quote(str(v), safe="")
 
 
 _BASE = None
@@ -85,26 +102,125 @@ def base_store():
     return _BASE
 
 
-class CloudStore(Store):
-    """The same Store, with the user's own state read from and written to Postgres."""
+def recorded_answers():
+    return {r["q"].strip().lower(): r for r in
+            json.loads((ROOT / "evals" / "results" / "agent_eval.json").read_text())["results"]}
+
+
+def replay(r):
+    return {"question": r["q"], "answer": r["answer"], "recorded": True,
+            "tool_calls": [{"tool": t, "args": {}} for t in r["tools"]],
+            "check": {"ok": r["faithful"], "numbers": len(numbers_in(r["answer"])),
+                      "unverified": r["unverified"], "advice": r["advice_flags"]},
+            "steps": r["steps"], "cost_usd": r["cost_usd"]}
+
+
+class GuestStore(Store):
+    """The demo persona for visitors without an account: everything can be viewed, nothing saved."""
+
+    NEEDS_ACCOUNT = "Create a free account (top right) to save approvals and rules, or to upload your own statements."
 
     @classmethod
-    def for_user(cls, db):
+    def create(cls):
         st = copy.copy(base_store())
         st.__class__ = cls
-        st.db, st.uid = db, db.user_id()
-        rows = db.select("user_state", "select=memory,actions")
-        if rows:
-            st._memory, st._actions = rows[0]["memory"], rows[0]["actions"]
-        else:   # first visit: start from the persona's starting memory
-            st._memory, st._actions = json.loads((DEMO / "memory.json").read_text()), {}
-        st._decisions = {d["txn_id"]: {"category": d["category"], "decided_at": d["decided_at"]}
-                         for d in db.select("decisions", "select=txn_id,category,decided_at")}
         return st
 
+    def decide(self, *a):
+        raise AuthError(self.NEEDS_ACCOUNT)
+
+    undo = save_memory = save_action_state = decide
+
+    def summary(self):
+        return self.last_summary() or {}
+
+    def ask(self, question):
+        r = recorded_answers().get(question.strip().lower())
+        if r is None:
+            raise ValueError("Without an account, the Ask tab replays the recorded questions below.")
+        return replay(r)
+
+
+class CloudStore(Store):
+    """The same Store, with one signed-in user's state read from and written to Postgres."""
+
+    @classmethod
+    def for_user(cls, db, dataset="demo"):
+        if dataset not in DATASETS:
+            raise ValueError("unknown dataset")
+        uid = db.user_id()
+        if dataset == "demo":
+            st = copy.copy(base_store())
+            st.__class__ = cls
+        else:
+            st = cls.__new__(cls)
+            st._load_mine(db)
+        st.db, st.uid, st.dataset = db, uid, dataset
+        rows = db.select("user_state", f"select=memory,actions,plan&dataset=eq.{dataset}")
+        if rows:
+            st._memory, st._actions, st._plan = rows[0]["memory"], rows[0]["actions"], rows[0]["plan"]
+        else:   # first visit: the demo starts from the persona's memory, "mine" from nothing
+            st._memory = json.loads((DEMO / "memory.json").read_text()) if dataset == "demo" else {"rules": []}
+            st._actions, st._plan = {}, None
+        st._decisions = {d["txn_id"]: {"category": d["category"], "decided_at": d["decided_at"]}
+                         for d in db.select("decisions", f"select=txn_id,category,decided_at&dataset=eq.{dataset}")}
+        return st
+
+    def _load_mine(self, db):
+        """Build the Store's inputs from this user's uploaded statements."""
+        self.home, self._today, self.data = DEMO, None, None
+        self.cat_ids = {c["id"] for c in categories()}
+        self.accounts = {v[0]: {"account_id": v[0], "name": v[1], "type": v[2]} for v in ACCOUNTS.values()}
+        money = lambda v: f"{Decimal(str(v)).quantize(Decimal('0.01'))}"
+        rows = db.select("my_transactions", "select=*&order=date.asc,txn_id.asc&limit=20000")
+        self.txns = [{"txn_id": r["txn_id"], "user": "me", "account_id": r["account_id"], "date": r["date"],
+                      "description": r["description"], "memo": r["memo"], "amount": money(r["amount"]),
+                      "currency": "USD", "source": r["source"]} for r in rows]
+        self.preds = {r["txn_id"]: {"txn_id": r["txn_id"], "category": canonical(r["category"]) if r["category"] else "",
+                                    "confidence": r["confidence"], "reason": r["reason"]} for r in rows}
+        self._rec = [{"kind": s["kind"], "period": s["period"], "begin": money(s["begin_amount"]),
+                      "end": money(s["end_amount"]), "sum": money(s["sum_amount"]), "n": s["n"], "ok": "True",
+                      "source": s["source"]}
+                     for s in db.select("my_statements", "select=*&order=uploaded_at.asc")]
+        self._rec.sort(key=lambda r: r["period"].replace("closing ", "").split("..")[-1])
+        self.coverage = coverage(self._rec) if self._rec else (None, None)
+
+    # --- storage hooks -------------------------------------------------------------------------
     def _save_state(self):
-        self.db.upsert("user_state", {"user_id": self.uid, "memory": self._memory, "actions": self._actions,
-                                      "updated_at": now()}, "user_id")
+        self.db.upsert("user_state", {"user_id": self.uid, "dataset": self.dataset, "memory": self._memory,
+                                      "actions": self._actions, "plan": self._plan, "updated_at": now()},
+                       "user_id,dataset")
+
+    def reconciliation(self):
+        return self._rec if self.dataset == "mine" else super().reconciliation()
+
+    def plan(self):
+        if self.dataset == "demo":
+            return super().plan()
+        if self._plan:
+            return self._plan
+        return {"floors": {"bofa_checking": 0, "bofa_savings": 0}, "monthly_inflow_estimate": self._avg_income(),
+                "inflow_note": "average income in your statements (set your own in My statements)"}
+
+    def _avg_income(self):
+        start, end = self.coverage
+        if not start:
+            return 0
+        months = {t["date"][:7] for t in self.txns if start.isoformat() <= t["date"] <= end.isoformat()}
+        inc = sum(float(t["amount"]) for t in self.resolve() if t["category"] == "income"
+                  and start.isoformat() <= t["date"] <= end.isoformat())
+        return round(inc / max(1, len(months)), 2)
+
+    def save_plan(self, inflow, checking_min, savings_min):
+        self._plan = {"floors": {"bofa_checking": checking_min, "bofa_savings": savings_min},
+                      "monthly_inflow_estimate": inflow, "inflow_note": "set by you"}
+        self._save_state()
+
+    def extra_balances(self):
+        return super().extra_balances() if self.dataset == "demo" else []
+
+    def today(self):
+        return super().today() if self.dataset == "demo" else date.today().isoformat()
 
     def memory(self):
         return copy.deepcopy(self._memory)
@@ -127,37 +243,56 @@ class CloudStore(Store):
         return dict(self._decisions)
 
     def decide(self, txn_id, category):
-        self.db.upsert("decisions", {"user_id": self.uid, "txn_id": txn_id, "category": category,
-                                     "decided_at": now()}, "user_id,txn_id")
+        self.db.upsert("decisions", {"user_id": self.uid, "dataset": self.dataset, "txn_id": txn_id,
+                                     "category": category, "decided_at": now()}, "user_id,dataset,txn_id")
         self._decisions[txn_id] = {"category": category, "decided_at": now()}
 
     def undo(self, txn_id):
-        self.db.delete("decisions", "txn_id=eq." + urllib.parse.quote(txn_id))
+        self.db.delete("decisions", f"dataset=eq.{self.dataset}&txn_id=eq.{q(txn_id)}")
         self._decisions.pop(txn_id, None)
 
+    # --- AI features ---------------------------------------------------------------------------
+    def last_summary(self):
+        return super().last_summary() if self.dataset == "demo" else None
+
     def summary(self):
-        # Regenerating the summary needs the model; the online demo shows the recorded one.
-        return self.last_summary() or {}
+        if self.dataset == "demo" or not os.environ.get("OPENAI_API_KEY"):
+            return self.last_summary() or {}
+        check_budget(self.db)
+        from agent.explain import summarize
+        from agent.llm_categorizer import client
+        facts = self.facts()
+        r = summarize(facts, client(), run_id="explain-online")
+        self.db.insert("usage", {"user_id": self.uid, "kind": "ask", "cost_usd": round(r.get("cost_usd", 0), 6)})
+        r["facts"], r["created_at"] = facts, now()
+        return r
 
     def ask(self, question):
-        recorded = {r["q"].strip().lower(): r for r in
-                    json.loads((ROOT / "evals" / "results" / "agent_eval.json").read_text())["results"]}
-        r = recorded.get(question.strip().lower())
+        r = recorded_answers().get(question.strip().lower()) if self.dataset == "demo" else None
         live = r is None and bool(os.environ.get("OPENAI_API_KEY"))
         if r is None and not live:
-            raise ValueError("Live questions are off in this online demo. Pick one of the recorded questions.")
+            raise ValueError("Live questions are not switched on in this online version yet."
+                             + (" Pick one of the recorded questions." if self.dataset == "demo" else ""))
         if live:
             since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-            used = self.db.select("ask_log", "select=id&live=is.true&asked_at=gte." + urllib.parse.quote(since))
+            used = self.db.select("ask_log", "select=id&live=is.true&asked_at=gte." + q(since))
             if len(used) >= ASKS_PER_DAY:
-                raise ValueError(f"You have used your {ASKS_PER_DAY} live questions for today. "
-                                 "The recorded questions still work.")
+                raise ValueError(f"You have used your {ASKS_PER_DAY} live questions for today.")
+            check_budget(self.db)
         self.db.insert("ask_log", {"user_id": self.uid, "question": question, "live": live})
         if not live:
-            return {"question": r["q"], "answer": r["answer"], "recorded": True,
-                    "tool_calls": [{"tool": t, "args": {}} for t in r["tools"]],
-                    "check": {"ok": r["faithful"], "numbers": len(numbers_in(r["answer"])), "unverified": r["unverified"], "advice": r["advice_flags"]},
-                    "steps": r["steps"], "cost_usd": r["cost_usd"]}
+            return replay(r)
         from agent.agent import ask
         from agent.llm_categorizer import client
-        return ask(question, self, client(), today=self.today(), run_id="agent-online")
+        out = ask(question, self, client(), today=self.today(), run_id="agent-online")
+        self.db.insert("usage", {"user_id": self.uid, "kind": "ask", "cost_usd": round(out.get("cost_usd", 0), 6)})
+        return out
+
+
+DAILY_APP_CAP_USD = float(os.environ.get("DAILY_APP_CAP_USD", "1.00"))
+
+
+def check_budget(db):
+    """The whole app stops calling the model for the day once it has spent the cap."""
+    if float(db.rpc("app_spend_today") or 0) >= DAILY_APP_CAP_USD:
+        raise ValueError("The app has reached today's AI budget. Please try again tomorrow.")
