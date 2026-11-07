@@ -89,6 +89,16 @@ def main():
             label = "LLM was confident (auto-filed)" if bucket == "auto" else "LLM sent to review"
             print(f"  {label}: LLM matched my answer {ok}/{ok + bad}")
     print("by rule:", ", ".join(f"{k}={v}" for k, v in per_rule.most_common()))
+    # Safety check: a too-broad rule silently overrides correct answers, so list every case
+    # where memory overrode a confident LLM answer for the user to confirm.
+    over = [r for r in rows if r["source"].startswith("memory:") and r["llm_confidence"] == "high"
+            and r["llm_category"] != r["category"]]
+    if over:
+        print(f"\nmemory overrode {len(over)} confident LLM answers; confirm each rule is not too broad:")
+        for r in over:
+            t = txns[r["txn_id"]]
+            print(f"  {r['source'][7:]:14} {r['llm_category']:>13} -> {r['category']:<13} "
+                  f"{t['amount']:>10}  {t['description'][:55]}")
 
 
 if __name__ == "__main__":
