@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from agent.common import categories, now, read_csv  # noqa: E402
+from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
@@ -46,7 +46,7 @@ class Store:
     def __init__(self, data, preds, memory, decisions):
         self.txns = read_csv(data / "transactions.csv")
         self.accounts = {a["account_id"]: a for a in read_csv(data / "accounts.csv")}
-        self.preds = {p["txn_id"]: p for p in read_csv(preds)}
+        self.preds = {p["txn_id"]: {**p, "category": canonical(p["category"])} for p in read_csv(preds)}
         self.memory_path, self.decisions_path = memory, decisions
         self.cat_ids = {c["id"] for c in categories()}
 
@@ -65,7 +65,7 @@ class Store:
             d = decisions.get(t["txn_id"])
             r = lookup(rules, t)
             if d:
-                cat, src, why = d["category"], "you", "You decided this"
+                cat, src, why = canonical(d["category"]), "you", "You decided this"
             elif r:
                 cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
             else:

@@ -17,13 +17,14 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from agent.common import ROOT, category_ids, read_csv, write_csv
+from agent.common import ROOT, canonical, category_ids, read_csv, write_csv
 
 
 def load(path):
     rules = json.loads(Path(path).read_text())["rules"]
     valid = set(category_ids())
     for r in rules:
+        r["category"] = canonical(r["category"])
         if r["category"] not in valid:
             raise SystemExit(f"memory rule {r['id']}: unknown category {r['category']!r}")
         r["_re"] = re.compile(r["match"], re.I)
@@ -57,7 +58,7 @@ def main():
 
     rules = load(ROOT / args.memory)
     txns = {t["txn_id"]: t for t in read_csv(ROOT / args.data / "transactions.csv")}
-    preds = read_csv(ROOT / args.preds)
+    preds = [{**p, "category": canonical(p["category"])} for p in read_csv(ROOT / args.preds)]
 
     rows, per_rule = [], Counter()
     agree = Counter()   # how the LLM did on transactions where I gave the answer

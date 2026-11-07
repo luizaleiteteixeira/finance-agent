@@ -13,12 +13,13 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from agent.common import DATA, ROOT, read_csv
+from agent.common import DATA, ROOT, canonical, read_csv
 
 
 def score(pred_path, data=DATA):
-    truth = {r["txn_id"]: r for r in read_csv(data / "ground_truth.csv")}
-    preds = read_csv(pred_path)
+    truth = {r["txn_id"]: {**r, "true_category": canonical(r["true_category"])}
+             for r in read_csv(data / "ground_truth.csv")}
+    preds = [{**p, "category": canonical(p["category"])} for p in read_csv(pred_path)]
     n = len(preds)
     correct = sum(p["category"] == truth[p["txn_id"]]["true_category"] for p in preds)
 

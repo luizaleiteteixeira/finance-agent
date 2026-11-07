@@ -27,6 +27,11 @@ def category_ids():
     return [c["id"] for c in categories()]
 
 
+def canonical(cat):
+    """Map a retired category id to the one it was merged into (e.g. coffee -> dining)."""
+    return load_json(CONFIG / "categories.json").get("merged", {}).get(cat, cat)
+
+
 def read_csv(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))

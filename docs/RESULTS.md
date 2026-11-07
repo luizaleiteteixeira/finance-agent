@@ -69,3 +69,47 @@ full pass over about 750 transactions costs about $0.014.
   persona set (an international MBA student with a BRL account). Results were similar: rules 27%
   vs. LLM 91% on test. The personas were then aligned to the product brief, which excludes
   cross-border, and everything was rerun.
+
+## Real data pilot: my own Bank of America accounts (2026-11-06)
+
+My real transactions stay on my computer (`data/private/`, gitignored). Only aggregate numbers
+are reported here.
+
+**Import.** 18 PDF statements (checking, savings, Visa; April–October 2026) → 459 transactions.
+Every statement reconciles to the cent (beginning balance + transactions = ending balance), so
+no transaction was dropped or duplicated by the parser.
+
+**LLM, prompt v1, no memory.** Cost $0.01 for all 459.
+- 57% filed with high confidence.
+- 43% sent to review, against about 1% on the synthetic test world: real data is much messier.
+- Doubts concentrated where the text cannot hold the answer: P2P without a memo, my dad's
+  monthly transfers, reimbursements, and event payments.
+
+**My answers as memory.** I answered the AI's grouped questions in two short rounds. They became
+31 rules; the review queue fell from 198 to 14 transactions (43% → 3%).
+
+**Review screen.** I reviewed the remaining 14 in about 6 minutes. I agreed with the AI on 13 of
+14 and made 1 correction (Target: shopping → groceries).
+
+**What the real data changed in the design:**
+- **Categories v2/v3:**
+  - added *reimbursable*, because event and work expenses that are paid back would otherwise
+    distort spending (one venue payment was $4,145);
+  - added *social* (dinners, trips and gifts with friends) and *other*;
+  - merged *coffee* into *dining* ("Eating out").
+  - Re-scoring the synthetic test world with the merge leaves the LLM at 92.2%.
+- **Over-broad rules are a real risk.** A rule I wrote too broadly ("Chaya Properties =
+  garbage") silently re-filed 12 rent payments, and another overrode correct readings of
+  memos. Now, before a rule is saved, the review screen previews every transaction it would
+  change and flags any confident answer it would overwrite. The memory script also lists every
+  override of a confident LLM answer.
+- **Memory catches confident errors.** It overrode 10 high-confidence LLM answers that were wrong
+  for me, e.g. an event vendor filed as entertainment (it is reimbursable) and restaurants
+  abroad that I count as travel.
+
+**Limits and next test:**
+- The 36% of transactions the LLM filed confidently and no rule touched have not been checked
+  yet, so overall accuracy on my data is still unknown.
+- LLM agreement with my answers (104/220) is not a fair score: *social*, *reimbursable* and
+  *other* did not exist when the LLM ran.
+- The clean test is November: the LLM plus memory will see a month that neither has seen.

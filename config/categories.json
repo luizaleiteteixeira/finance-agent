@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "categories": [
     {
       "id": "housing",
@@ -18,13 +18,8 @@
     },
     {
       "id": "dining",
-      "label": "Dining & Bars",
-      "description": "Restaurants, bars, food delivery"
-    },
-    {
-      "id": "coffee",
-      "label": "Coffee & Snacks",
-      "description": "Coffee shops, bakeries, quick snacks"
+      "label": "Eating out",
+      "description": "Restaurants, bars, delivery, coffee shops, bakeries and snacks"
     },
     {
       "id": "transport",
@@ -92,5 +87,8 @@
       "description": "Anything that fits no other category, e.g. government or consulate services"
     }
   ],
-  "note": "v2 (2026-11-06): added reimbursable, social, other after reviewing my real data; income no longer includes reimbursements. Synthetic E1 v1 results used v1."
+  "note": "v3 (2026-11-06): merged coffee into dining ('Eating out'). v2: added reimbursable, social, other. Older runs and the synthetic ground truth may still say 'coffee'; canonical() maps it.",
+  "merged": {
+    "coffee": "dining"
+  }
 }
