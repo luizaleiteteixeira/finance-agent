@@ -579,7 +579,7 @@ function renderLearned() {
 let auditGroups = null;
 async function renderAudit() {
   $("hint").textContent = "";
-  try { auditGroups = (await api("/api/audit")).groups; } catch (err) { $("list").innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
+  let A; try { A = await api("/api/audit"); auditGroups = A.groups; } catch (err) { $("list").innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
   const left = auditGroups.reduce((a, g) => a + g.n, 0), checked = S.txns.filter(t => t.src === "you" || t.src === "memory").length;
   const keyLabel = k => k.replace(/^\^/, "").replace(/\\(.)/g, "$1");
   const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("");
@@ -588,7 +588,11 @@ async function renderAudit() {
       (is grocery delivery "groceries" or a "subscription"?). Check each merchant once: your answer becomes memory, so next month is filed your way.
       Testing with my own labels showed this one-time check cuts silent errors from 3–7% a month to about 1%.</p>
       <div class="bar" style="margin:8px 0 4px"><div style="width:${(100 * checked / Math.max(1, checked + left)).toFixed(0)}%"></div></div>
-      <p class="why">${left ? `${left} transactions in ${auditGroups.length} merchant groups left` : "All checked 🎉"}</p></div>
+      <p class="why">${left ? `${left} transactions in ${auditGroups.length} merchant groups left` : "All checked 🎉"}</p>
+      ${(A.trusted || []).length ? `<p class="why" style="margin-top:8px">Not asking about new merchants in
+        ${A.trusted.map(t => `${esc(catLabel(t.category))}
+`).join(" · ")}. Correct one of them and it asks again.</p>`
+        : ""}</div>
     ${auditGroups.map((g, i) => `<div class="card audit" data-g="${i}">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <div><b>${esc(keyLabel(g.key))}</b> <span class="why">· ${g.n} transaction${g.n > 1 ? "s" : ""} · $${parseFloat(g.total).toLocaleString("en-US", {minimumFractionDigits: 2})}</span></div>

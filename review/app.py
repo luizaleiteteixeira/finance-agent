@@ -291,8 +291,34 @@ class Store:
 
     def decide(self, txn_id, category, learn=True):
         """Save my answer for this transaction, then learn from it so similar ones need no answer."""
+        self.record_trust([txn_id], category)
         self.save_decision(txn_id, category)
         return self.learn(txn_id, category) if learn else None
+
+    # --- Trust per category ------------------------------------------------------------------------
+    # The one-time check of the AI's work keeps asking about every new merchant. Trust lets it stop
+    # asking where the AI has proven right *for me*: in a category where I confirmed its confident
+    # answers at least TRUST_MIN times and corrected at most 1 in 10, new merchants are no longer
+    # sent to the check. One correction later can take the trust away again.
+    TRUST_MIN = 5
+
+    def record_trust(self, txn_ids, category, unit=1):
+        """Count my verdict on the AI's confident answers (each merchant group counts once)."""
+        rows = {t["txn_id"]: t for t in self.resolve()}
+        firsts = [rows[t] for t in txn_ids if t in rows and rows[t]["src"] == "ai_high"]
+        if not firsts:
+            return
+        ai = firsts[0]["ai_category"]
+        mem = self.memory()
+        tr = mem.setdefault("trust", {}).setdefault(ai, {"ok": 0, "fixed": 0})
+        tr["ok" if category == ai else "fixed"] += unit
+        self.save_memory(mem)
+
+    def trusted(self):
+        t = self.memory().get("trust", {})
+        return {c for c, v in t.items() if v["ok"] >= self.TRUST_MIN and v["fixed"] * 10 <= v["ok"]}
+
+
 
     def undo(self, txn_id):
         self.remove_decision(txn_id)
@@ -358,7 +384,7 @@ class Store:
         learn="each": every answer confirms the learned rule (approve-all-similar after a suggestion).
         learn="once": one rule from the first, then the rest are saved in one write (checking a whole
         merchant group of the AI's work)."""
-        if learn == "once":
+        if learn == "once":   # a whole merchant group from the check: one verdict, one rule
             last = self.decide(txn_ids[0], category)
             self.save_decisions(txn_ids[1:], category)
             return last
@@ -375,19 +401,28 @@ class Store:
             d[tid] = {"category": category, "decided_at": now()}
         atomic_write(self.decisions_path, d)
 
-    def audit_groups(self):
+    def audit_groups(self, with_trust=False):
         """The AI's unchecked confident answers, grouped by merchant key and category, biggest first:
-        one look per merchant instead of one per transaction."""
-        groups = {}
+        one look per merchant instead of one per transaction. Categories I trust are left out."""
+        trusted = self.trusted()
+        groups, skipped = {}, {}
         for t in self.resolve():
             if t["src"] == "ai_high":
-                groups.setdefault((t["pattern"], t["category"]), []).append(t)
+                if t["category"] in trusted:
+                    skipped[t["category"]] = skipped.get(t["category"], 0) + 1
+                else:
+                    groups.setdefault((t["pattern"], t["category"]), []).append(t)
         out = [{"key": k[0], "category": k[1], "n": len(ts), "txn_ids": [t["txn_id"] for t in ts],
                 "total": f"{sum(abs(float(t['amount'])) for t in ts):.2f}",
                 "examples": [{"date": t["date"], "description": t["description"], "memo": t["memo"],
                               "amount": t["amount"], "account": t["account_name"]} for t in ts[:3]],
                 "reason": ts[0]["why"]} for k, ts in groups.items()]
-        return sorted(out, key=lambda g: (-g["n"], -float(g["total"])))
+        out = sorted(out, key=lambda g: (-g["n"], -float(g["total"])))
+        if not with_trust:
+            return out
+        trust = self.memory().get("trust", {})
+        return {"groups": out, "trusted": [{"category": c, **trust[c], "not_asked": skipped.get(c, 0)}
+                                           for c in sorted(trusted)]}
 
     def unlearn(self, txn_id):
         """Undoing an answer also removes the rule it created, unless later answers confirmed it."""
@@ -435,7 +470,7 @@ def handle(store, method, path, body, dataset_note=None):
         if path == "/api/actions":
             return 200, store.actions()
         if path == "/api/audit":
-            return 200, {"groups": store.audit_groups()}
+            return 200, store.audit_groups(with_trust=True)
         if path == "/api/goal":
             return 200, to_json(store.goal())
         if path == "/api/summary":

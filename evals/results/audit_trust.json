@@ -1,0 +1,90 @@
+{
+ "without trust": [
+  {
+   "month": "2026-04",
+   "txns": 134,
+   "groups_checked": 71,
+   "clicks": 88,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-05",
+   "txns": 118,
+   "groups_checked": 14,
+   "clicks": 24,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-06",
+   "txns": 127,
+   "groups_checked": 7,
+   "clicks": 15,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-07",
+   "txns": 138,
+   "groups_checked": 3,
+   "clicks": 10,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-08",
+   "txns": 124,
+   "groups_checked": 4,
+   "clicks": 9,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-09",
+   "txns": 112,
+   "groups_checked": 1,
+   "clicks": 6,
+   "silent_errors": 0
+  }
+ ],
+ "with trust per category": [
+  {
+   "month": "2026-04",
+   "txns": 134,
+   "groups_checked": 71,
+   "clicks": 88,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-05",
+   "txns": 118,
+   "groups_checked": 11,
+   "clicks": 21,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-06",
+   "txns": 127,
+   "groups_checked": 6,
+   "clicks": 14,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-07",
+   "txns": 138,
+   "groups_checked": 2,
+   "clicks": 9,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-08",
+   "txns": 124,
+   "groups_checked": 4,
+   "clicks": 9,
+   "silent_errors": 0
+  },
+  {
+   "month": "2026-09",
+   "txns": 112,
+   "groups_checked": 1,
+   "clicks": 6,
+   "silent_errors": 0
+  }
+ ]
+}

@@ -508,3 +508,20 @@ with "✓ All N right", "Change all to …" and "Look one by one". One answer pe
 not one per transaction), so later months are filed with my conventions. After an upload the app opens this tab.
 On my local data: 215 unchecked transactions become 63 merchant groups. Tests: `tests/test_learning.py`
 (grouping, one rule per group, remaining count).
+
+### Trust per category: fewer checks, same precision (2026-11-07)
+
+The monthly check keeps asking about every new merchant. Now, in a category where I confirmed the AI's confident
+answers at least 5 times and corrected at most 1 in 10, new merchants are not sent to the check. A later correction
+in that category takes the trust away. No new screen: one line in the check says which categories it stopped
+asking about. Replays (`evals/eval_audit_trust.py` on the synthetic test world with my golden labels; the same
+procedure on my real Aug–Oct data, private):
+
+| | Synthetic, 6 months | My real data, Jul–Oct |
+|---|---|---|
+| Clicks without / with trust | 152 / 147 | 119 / 107 |
+| Merchant groups to check after the first month | 29 / 24 | 39 / 27 (Sep 13 → 6, Oct 9 → 4) |
+| Silent errors without / with trust | 0 / 0 | 0 / 0 |
+
+On synthetic data merchants repeat, so the check already shrinks on its own and trust adds little. On my real data,
+with about 10 new merchants a month, it halves the monthly check with no loss of precision.
