@@ -16,9 +16,12 @@ from pathlib import Path
 from agent.common import DATA, ROOT, canonical, read_csv
 
 
-def score(pred_path, data=DATA):
+def score(pred_path, data=DATA, golden=None):
     truth = {r["txn_id"]: {**r, "true_category": canonical(r["true_category"])}
              for r in read_csv(data / "ground_truth.csv")}
+    if golden:   # my blind labels replace the generator's answer (difficulty tags are kept)
+        for g in read_csv(golden):
+            truth[g["txn_id"]]["true_category"] = canonical(g["golden_category"])
     preds = [{**p, "category": canonical(p["category"])} for p in read_csv(pred_path)]
     n = len(preds)
     correct = sum(p["category"] == truth[p["txn_id"]]["true_category"] for p in preds)
@@ -56,13 +59,19 @@ def score(pred_path, data=DATA):
 
 def main():
     args = sys.argv[1:]
-    data = DATA
-    if args[:1] == ["--data"]:
-        data, args = ROOT / args[1], args[2:]
-    results = [score(Path(p), data) for p in args]
+    data, golden = DATA, None
+    while args[:1] in (["--data"], ["--golden"]):
+        if args[0] == "--data":
+            data = ROOT / args[1]
+        else:
+            golden = ROOT / args[1]
+        args = args[2:]
+    results = [score(Path(p), data, golden) for p in args]
     for r in results:
+        if golden:
+            r["truth"] = f"my golden labels ({golden.name})"
         print(json.dumps(r, indent=2))
-    out = Path(sys.argv[-1]).parent / "eval_e1.json"
+    out = Path(sys.argv[-1]).parent / ("eval_e1_golden.json" if golden else "eval_e1.json")
     out.write_text(json.dumps(results[-1], indent=2))
 
 

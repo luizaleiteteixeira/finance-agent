@@ -87,5 +87,16 @@ Results and what each one taught me are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ```bash
 .venv/bin/python -m review.golden_review     # http://127.0.0.1:8765: label the 76 test descriptors blind
-.venv/bin/python -m evals.build_golden       # per-transaction golden labels; E2 then uses them automatically
+.venv/bin/python -m evals.build_golden       # per-transaction golden labels + where I disagree with the generator
+.venv/bin/python -m evals.eval_categorizer --data data/synthetic_test --golden data/golden/golden_test.csv runs/rules-test/predictions.csv runs/llm-v1-test/predictions.csv
+.venv/bin/python -m evals.eval_learning      # E2 uses my golden labels automatically once they exist
+```
+
+## Adding a new month of my statements
+
+```bash
+# put the new PDFs in data/private/inbox, then:
+.venv/bin/python -m agent.monthly            # import (stable IDs), categorize only new rows, snapshot before review
+.venv/bin/python -m review.app               # review the new month
+.venv/bin/python -m agent.monthly --score data/private/runs/heldout/<date>.csv   # held-out accuracy on my own data
 ```

@@ -14,7 +14,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 
-from agent.common import ROOT, read_csv, write_csv
+from agent.common import ROOT, canonical, read_csv, write_csv
 
 DATA = ROOT / "data" / "synthetic_test"
 LABELS = ROOT / "data" / "golden" / "labels_test.csv"
@@ -33,7 +33,7 @@ def main():
     disagreements = Counter()
     for t in txns:
         key = json.dumps([t["description"], t["memo"]])
-        gen = truth[t["txn_id"]]
+        gen = {**truth[t["txn_id"]], "true_category": canonical(truth[t["txn_id"]]["true_category"])}
         if key not in labels:
             missing.add(t["description"])
             continue
