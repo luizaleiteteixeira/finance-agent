@@ -64,6 +64,18 @@ first guess and every row goes to review.
 The Ask tab online replays the 30 recorded evaluation questions. Live questions run only if an
 `OPENAI_API_KEY` is set in Vercel, capped at 10 per user per day (logged in `ask_log`).
 
+### First real use online (2026-11-07)
+
+I created an account and uploaded one of my own statements. Three things went wrong, and each is now fixed and tested:
+
+| What happened | Cause | Fix |
+|---|---|---|
+| Upload failed with "connection error" | The API key pasted into Vercel ended with an invisible newline, which the HTTP client rejects | The key is cleaned before use; and if the AI fails for any reason, the upload still succeeds with keyword rules and every row goes to review |
+| My Chrome extension was not allowed to upload a file for me | Claude Code's safety rules block sending local files to a website | I upload my own statements; the agent never does |
+| Spending, goal and next actions crashed after the first upload | One statement (Sep 29 – Oct 28) covers no complete month, so there are no averages yet | Screens show "no full month yet"; regression test `test_every_screen_works_before_a_full_month` |
+
+After the fixes: the savings statement was read (17 transactions, reconciled), the AI filed 9 on its own and sent 8 to review.
+
 ## Screens (synthetic demo persona; nothing real)
 
 | Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |

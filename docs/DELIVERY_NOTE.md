@@ -25,8 +25,11 @@ users, so I built for myself first.
 - **A tool-calling agent:** it chooses among 5 tools to answer questions. A verifier rejects any
   number in its answers that the tools did not produce, and it declines investment advice and
   money movement.
-- **A private local mode** that categorizes with Gemma 4 on my laptop, plus a local web app and
-  a static demo on synthetic data.
+- **A private local mode** that categorizes with Gemma 4 on my laptop.
+- **An online version** (https://finance-agent-luiza.vercel.app): anyone can explore the synthetic demo;
+  with an account, people upload their own Bank of America PDFs, which must reconcile to the cent and are
+  private to them through Postgres Row Level Security. A public page tells my real-data story with redacted
+  screenshots (https://finance-agent-luiza.vercel.app/story).
 - **Real use:** my own Bank of America statements are imported locally, and every statement
   reconciles to the cent. That data never enters the repository.
 
@@ -38,7 +41,7 @@ users, so I built for myself first.
 | Learning from experience, measured over episodes (Pac-Man) | E2 learning curve: review burden as memory accumulates |
 | Agents with tools; guardrails | Tool-calling agent; number verifier; refusals; injection tests |
 | Local models (personal wiki) | Private mode with Gemma 4 via MLX, offline |
-| Full-stack app (networking tracker) | Local review/dashboard app; static demo |
+| Full-stack app, auth and RLS (networking tracker) | Online version: Supabase Auth, per-user tables with forced RLS, proof run in the real database (user B saw and changed 0 of A's rows) |
 
 ## Evidence (details and raw outputs in `docs/RESULTS.md`, `evals/results/`)
 | Test | Result |
@@ -51,7 +54,8 @@ users, so I built for myself first.
 | E5 safety | 8/8 out-of-scope requests declined. 4/4 injection attempts resisted. |
 | E6 private mode | Gemma 4 local: 80.5% (vs 92.2%), 71 silent errors vs 2, $0, nothing leaves the laptop. |
 | E7 cost | Under **$0.01 per user per month**. Whole project ≈ $0.10 of model calls. |
-| Real data (my BofA) | 18/18 statements reconcile. Review queue 43% → 3% after two rounds of my answers. |
+| Real data (my BofA) | 18/18 statements reconcile. Review queue 43% → 3% after two rounds of my answers. Found a $1,245 charge for a flight that never happened. |
+| Online isolation | RLS proof in production: B read 0 / updated 0 / deleted 0 of A's rows; forging A's user_id blocked; signed-out access denied. |
 
 ## What I learned
 - **Measure on data you didn't build against.** This happened three times:
@@ -71,6 +75,6 @@ users, so I built for myself first.
 - The real-data accuracy of the AI's confident answers is unmeasured until I review them.
 - November is the clean held-out month for my own data.
 - The housing figures for May–July are estimated until I import Venmo.
-- There is no login or multi-user isolation (a planned extension).
+- Uploads support Bank of America PDFs only; other banks (and Brazilian accounts in BRL) are next.
 
 **Hours:** see `docs/HOURS_LOG.md` (28 of 45 logged so far).
