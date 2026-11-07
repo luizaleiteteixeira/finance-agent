@@ -265,7 +265,7 @@ function niceStep(range) {
 let spendView = "paid";
 async function renderSpending() {
   $("list").innerHTML = `<div class="empty">Loading…</div>`;
-  const D = await api(`/api/spending?view=${spendView}`);
+  const [D, G, SUM] = await Promise.all([api(`/api/spending?view=${spendView}`), api("/api/goal"), api("/api/summary")]);
   if (tab !== "spending") return;
   const num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
   const months = D.months.map(m => ({...m, gross: num(m.gross), paidback: num(m.paidback), net: num(m.net),
@@ -346,6 +346,8 @@ async function renderSpending() {
       <span class="why">${viewNote}</span>
     </div>
     <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    ${goalCard(G)}
+    ${summaryCard(SUM)}
     <div class="card">
       <h2>What I really spent each month</h2>
       <p class="note">Net by category: money out minus what came back in the same category (my roommate's half of the rent, friends paying their share, refunds). Salary, family support, transfers, investing and reimbursable expenses are not spending. * Partial month (statements cover ${cov}): faded and left out of averages.${months.some(m => m.estimated) ? " ~ Estimate: Venmo cash-outs count up to $2,250 a month as my old roommate's rent share until I import my Venmo statements." : ""}</p>
@@ -468,6 +470,32 @@ function travelCard(T, months) {
   </div>`;
 }
 
+function goalCard(G) {
+  const f = k => parseFloat(G[k]);
+  const ST = {on_track: ["good", "✓", "On track"], tight: ["warn", "!", "On track, but tight"], behind: ["bad", "✕", "Behind"]};
+  const [cls, ico, label] = ST[G.status];
+  const detail = G.status === "behind"
+    ? `Cash is ${usd0(-f("margin"))} below my minimums.`
+    : `Cash is ${usd0(f("margin"))} above my minimums of ${usd0(f("floor"))}` +
+      (G.status === "tight" ? `, less than one month of usual spending (${usd0(f("usual_spending"))}).` : ".");
+  const when = G.months_to_cushion ? ` At ${usd0(f("surplus_per_month"))} saved a month, that cushion takes about ${G.months_to_cushion} month${G.months_to_cushion > 1 ? "s" : ""}.` : "";
+  return `<div class="card"><div class="verdict ${cls === "good" ? "good" : cls === "bad" ? "bad" : ""}" style="${cls === "warn" ? "background:var(--warn-soft);color:var(--warn)" : ""}">
+      <span class="ico">${ico}</span>Savings goal: ${label}</div>
+    <p class="note" style="margin:0">${detail}${when} Minimums: ${Object.entries(G.per_account).map(([k, a]) => `${k} ${usd0(parseFloat(a.balance))} of ${usd0(parseFloat(a.minimum))} ${a.ok ? "✓" : "✕"}`).join(" · ")}.</p></div>`;
+}
+
+function summaryCard(SUM) {
+  const has = SUM && SUM.text;
+  const chk = has ? SUM.check : null;
+  const badge = !has ? "" : chk.ok
+    ? `<span class="badge b-you">✓ all ${chk.numbers} numbers traced to the calculations</span>`
+    : `<span class="badge b-ai_low">⚠ not verified: ${esc([...chk.unverified, ...chk.advice].join(", "))}</span>`;
+  return `<div class="card"><h2>Summary</h2>
+    <p class="note">Written by the AI from the numbers below; the code checks every number it uses and blocks investment advice.</p>
+    ${has ? `<p style="margin:0 0 8px">${esc(SUM.text)}</p><div>${badge} <span class="why">${esc((SUM.created_at || "").slice(0, 16).replace("T", " "))} · ${SUM.attempts} attempt(s)</span></div>` : ""}
+    <div style="margin-top:10px"><button class="act ${has ? "" : "primary"}" data-act="summarize">${has ? "Rewrite summary" : "Write summary"}</button></div></div>`;
+}
+
 function renderRules() {
   $("list").innerHTML = S.rules.map(r => `<div class="row">
       <div class="desc"><b>${esc(r.id)}</b></div>
@@ -503,6 +531,9 @@ document.addEventListener("click", async e => {
                                              note: `${catLabel(openDrawer.category)} (from ${t.description.slice(0, 40)})`});
       await api("/api/decide", {txn_id: id, category: openDrawer.category});
       openDrawer = null; toast(`Rule ${r.id} saved`); await load();
+    } else if (act === "summarize") {
+      b.disabled = true; b.textContent = "Writing…";
+      await api("/api/summary", {}); await renderSpending();
     } else if (act === "cancel") {
       openDrawer = null; render();
     } else if (act === "delRule") {

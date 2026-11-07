@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
-from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month  # noqa: E402
+from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -82,6 +82,72 @@ class Store:
                        "spending_months": sp["complete_months"], "cost": cost, "trip_month": month,
                        "start_month": today}
         return to_json(r)
+
+    def plan_inputs(self):
+        plan = json.loads((PRIVATE / "plan.json").read_text())
+        rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
+        sp = spending_by_month(rows, *self.coverage)
+        usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
+        return plan, usual
+
+    def goal(self):
+        plan, usual = self.plan_inputs()
+        b = self.balances()
+        return goal_status(checking=b["checking"]["balance"], savings=b["savings"]["balance"],
+                           card_owed=b["card"]["balance"], floors=plan["floors"],
+                           monthly_inflow=plan["monthly_inflow_estimate"], monthly_spending=usual)
+
+    def facts(self):
+        """Everything the summary may say, as preformatted strings computed by the tools."""
+        from agent.explain import money
+        cats = {c["id"]: c["label"] for c in categories()}
+        paid, trip = self.spending("paid"), self.spending("trip")
+        g, b = self.goal(), self.balances()
+        plan, _ = self.plan_inputs()
+        full = trip["complete_months"]
+        avg_trip = {k: float(v) for k, v in trip["avg_net"].items()}
+        top = sorted(avg_trip.items(), key=lambda kv: -kv[1])[:5]
+        rules = {r["id"]: r for r in self.memory()["rules"]}
+        pending = [{"what": rules[t["rule"]]["note"], "amount": money(-float(t["amount"]))}
+                   for t in self.resolve() if t["rule"] and rules[t["rule"]].get("pending_refund")]
+        upcoming = [f for f in trip["travel"]["flights"] if f["upcoming"]]
+        return {
+            "period": f"{full[0]} to {full[-1]} ({len(full)} full months)" if full else "",
+            "average_spending_per_month": money(trip["avg_total_net"]),
+            "average_spending_per_month_counting_travel_when_paid": money(paid["avg_total_net"]),
+            "average_spending_per_month_without_travel": money(float(trip["avg_total_net"]) - avg_trip.get("travel", 0)),
+            "top_categories_average_per_month": [{"category": cats.get(c, c), "average": money(v)} for c, v in top],
+            "travel": {"already_paid_for_upcoming_trips": money(trip["travel"]["prepaid_upcoming"]),
+                       "upcoming_trips": [{"travel_date": f.get("travel_date"), "route": f.get("route"),
+                                           "amount": money(f["amount"])} for f in upcoming]},
+            "my_minimums": {"checking": money(plan["floors"]["bofa_checking"]),
+                            "savings": money(plan["floors"]["bofa_savings"]), "total": money(g["floor"])},
+            "goal": {"status": g["status"].replace("_", " "), "cash_now_after_card_bill": money(g["cash"]),
+                     "above_minimums_by": money(g["margin"]),
+                     "usual_monthly_inflow": money(plan["monthly_inflow_estimate"]),
+                     "usual_savings_per_month": money(g["surplus_per_month"]),
+                     "months_until_cushion_of_one_month_of_spending": str(g["months_to_cushion"]) if g["months_to_cushion"] else "already there"},
+            "investments_not_counted_as_cash": money(b["investments"]["balance"]) if "investments" in b else "none",
+            "pending_refunds": pending,
+            "data_notes": [
+                f"Balances are from the latest statements ({b['card']['as_of']} to {b['savings']['as_of']}); later spending is not included.",
+                "Housing for some months is an estimate until Venmo statements are imported."],
+        }
+
+    def summary(self):
+        from agent.explain import summarize
+        from agent.llm_categorizer import client
+        facts = self.facts()
+        r = summarize(facts, client(), run_id="explain-real")
+        r["facts"], r["created_at"] = facts, now()
+        out = PRIVATE / "runs" / "explain"
+        out.mkdir(parents=True, exist_ok=True)
+        atomic_write(out / "latest.json", r)
+        return r
+
+    def last_summary(self):
+        p = PRIVATE / "runs" / "explain" / "latest.json"
+        return json.loads(p.read_text()) if p.exists() else None
 
     def spending(self, view="paid"):
         rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
@@ -191,6 +257,10 @@ def make_handler(store, port):
                         for c in categories()]
                 rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
                 self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules})
+            elif self.path == "/api/goal":
+                self._json(200, to_json(store.goal()))
+            elif self.path == "/api/summary":
+                self._json(200, store.last_summary() or {})
             elif self.path in ("/api/spending", "/api/spending?view=paid", "/api/spending?view=trip"):
                 self._json(200, store.spending("trip" if self.path.endswith("=trip") else "paid"))
             else:
@@ -222,6 +292,8 @@ def make_handler(store, port):
                     if self.path.endswith("preview"):
                         return self._json(200, store.preview_rule(pattern, cat))
                     return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
+                if self.path == "/api/summary":
+                    return self._json(200, store.summary())
                 if self.path == "/api/trip":
                     try:
                         cost = float(body.get("cost"))

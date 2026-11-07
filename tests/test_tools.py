@@ -7,7 +7,7 @@ import unittest
 from datetime import date
 from decimal import Decimal as D
 
-from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month, travel_breakdown, trip_fit, by_trip_month
+from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month, travel_breakdown, trip_fit, by_trip_month, goal_status
 
 
 class Coverage(unittest.TestCase):
@@ -198,6 +198,29 @@ class Spread(unittest.TestCase):
         self.assertEqual([(r["month"], r["amount"]) for r in out],
                          [("2027-01", "-3478.91"), ("2027-02", "-3478.90"), ("2027-01", "232.00"), ("2027-02", "232.00")])
         self.assertEqual(sum(D(r["amount"]) for r in out), D("-6493.81"))   # nothing created or lost
+
+
+
+class Goal(unittest.TestCase):
+    base = dict(floors={"bofa_checking": 2500, "bofa_savings": 10000}, monthly_inflow=5000, monthly_spending="3835.30")
+
+    def test_tight_and_months_to_cushion(self):
+        # cash 12821.73, margin 321.73 < 3835.30 -> tight; need 3513.57 / surplus 1164.70 = 3.02 -> 4 months
+        r = goal_status(checking="2515.19", savings="13379.25", card_owed="3072.71", **self.base)
+        self.assertEqual(r["status"], "tight")
+        self.assertEqual(r["margin"], D("321.73"))
+        self.assertEqual(r["months_to_cushion"], 4)
+        self.assertTrue(r["per_account"]["savings"]["ok"])
+        self.assertTrue(r["per_account"]["checking"]["ok"])
+
+    def test_behind_and_on_track(self):
+        self.assertEqual(goal_status(checking=2000, savings=9000, card_owed=0, **self.base)["status"], "behind")
+        self.assertEqual(goal_status(checking=5000, savings=12000, card_owed=0, **self.base)["status"], "on_track")
+
+    def test_no_surplus_never_reaches_cushion(self):
+        r = goal_status(checking=2600, savings=10000, card_owed=0, floors=self.base["floors"],
+                        monthly_inflow=3000, monthly_spending=3500)
+        self.assertIsNone(r["months_to_cushion"])
 
 
 if __name__ == "__main__":

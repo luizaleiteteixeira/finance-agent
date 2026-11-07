@@ -5,7 +5,7 @@ All arithmetic uses Decimal on cents, so totals match the bank statements exactl
 
 from collections import defaultdict
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 
 # Money that is not spending: salary and family support, moves between my own accounts
 # (including investing and card payments), and expenses that get paid back.
@@ -317,3 +317,30 @@ def by_trip_month(rows, rules=()):
         else:
             out.append({**r, "month": trip_month(r)})
     return out
+
+
+def goal_status(*, checking, savings, card_owed, floors, monthly_inflow, monthly_spending):
+    """Am I on track with my minimums (e.g. $2,500 in checking and $10,000 in savings)?
+
+    - behind:   cash (checking + savings - card bill) is below the minimums now
+    - tight:    above them, but by less than one month of usual spending
+    - on_track: above them by at least one month of usual spending
+    Also: how much cash grows per month, and in how many months the cushion reaches one month
+    of spending (None if it never would, i.e. no monthly surplus).
+    """
+    checking, savings, card_owed = map(_d, (checking, savings, card_owed))
+    spend, inflow = _d(monthly_spending), _d(monthly_inflow)
+    floor = sum((_d(v) for v in floors.values()), Decimal(0))
+    cash = checking + savings - card_owed
+    margin, surplus = cash - floor, inflow - spend
+    status = "behind" if margin < 0 else "tight" if margin < spend else "on_track"
+    months_to_cushion = None
+    if status != "on_track" and surplus > 0:
+        need = spend - margin
+        # ceiling; note Decimal // truncates toward zero, so -(-a // b) would round down here
+        months_to_cushion = int((need / surplus).to_integral_value(rounding=ROUND_CEILING))
+    per_account = {k: {"balance": v, "minimum": _d(floors[f"bofa_{k}"]), "ok": v >= _d(floors[f"bofa_{k}"])}
+                   for k, v in (("checking", checking), ("savings", savings)) if f"bofa_{k}" in floors}
+    return {"status": status, "cash": cash, "floor": floor, "margin": margin,
+            "surplus_per_month": surplus, "months_to_cushion": months_to_cushion,
+            "usual_spending": spend, "per_account": per_account}
