@@ -411,3 +411,35 @@ The disagreements are conventions, not mistakes: a dinner I paid for a group is 
 an "accuracy" against my labels has a ceiling well below 100%. This matches the synthetic finding that the leftover
 "errors" were label conventions only the user can settle. Next step: let the user fix such conventions once (e.g.
 "a group dinner I paid is eating out, net of what friends paid back") instead of per transaction.
+
+## Rules of thumb: stated conventions vs. what I actually do (2026-11-07)
+
+Because my two reviews disagreed on conventions, each user now answers 7 "rules of thumb" (`config/rubric.json`:
+group dinners, paying my share, group trips, buying for someone, work/school paybacks, family money, gifts). The
+answers are added to the categorizer's instructions, and "Re-file" re-runs the AI on everything uploaded, keeping
+my decisions and memory rules.
+
+**Experiment on my 225 transactions** (agreement of the fresh AI with my final online categories, on the 112 that I
+decided myself or through my rules):
+
+| AI instructions | Agrees with me | Confident and wrong |
+|---|---|---|
+| No rules of thumb | 80 of 112 (71%) | 8 |
+| With the rules of thumb I filled in | **75 of 112 (67%)** | 8 |
+
+**It got worse, and the reason is the finding.** The AI followed my stated rules; my stated rules contradicted my
+own reviews. I said a group dinner is "friends & gifts", but in review I filed 8 of them as "eating out". I said
+school paybacks are "reimbursable", but I filed 5 as "income". The conventions people *say* they follow are not
+always the ones they *do* follow, so a one-time questionnaire is not enough.
+
+**Response: rules that grow with use.**
+- **Suggested rules:** the AI reads where I overrode it and proposes up to 4 rules; I accept or reject each. The
+  code, not the model, checks the evidence: every cited example must exist, all must come from one group of my
+  overrides (AI said X, I chose Y), there must be at least 2, and the proposed category must be the one I chose.
+  The evidence count shown is computed by the code. A proposal may say it replaces one of my rules only if that rule
+  can express the category. Tests in `tests/test_rubric.py` (made-up examples, mixed groups, wrong category,
+  unknown category, single example: all rejected).
+- **My own rules:** free text ("Parking at school is 'education'"), up to 12, added to the instructions.
+- First run on my data: 4 proposals, each supported by 2–7 of my overrides (e.g. "reimbursements from my university
+  are income", "Zelles connected to a group trip are travel"). Two defects found and fixed on that run: rule text
+  cited example numbers, and one proposal claimed to replace an unrelated rule.

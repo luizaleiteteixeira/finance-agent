@@ -123,6 +123,7 @@ transactions after previewing every change:
 | Held-out test world (unseen merchants, injected memos) | `scripts/world_test.py` | Custom LLM: fixed test set, never tuned on |
 | Merchant memory: every review answer becomes a rule for similar transactions (suggest-only when context-dependent; hardens after two confirmations); "approve all similar"; newest wins | `agent/memory.py`, `review/app.py` | Human in the loop; learning from experience |
 | Guardrail: no auto-filing of payments between people or airline charges without memory | `agent/guardrails.py` | Guardrails, from real-data errors |
+| Rules of thumb: each user's conventions (7 questions + own rules + AI-proposed rules whose evidence the code checks), followed by the categorizer | `config/rubric.json`, `agent/rubric.py` | Prompting with user context; verifier |
 | Deterministic money tools: spending by month, travel, does it fit, savings goal | `agent/tools.py` | Tools do the math |
 | AI summary and number verifier | `agent/explain.py` | Verifier / guardrails |
 | Tool-calling agent (Responses API function calling, 5 tools) | `agent/agent.py` | Agents that use tools |
