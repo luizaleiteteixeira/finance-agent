@@ -113,3 +113,83 @@ no transaction was dropped or duplicated by the parser.
 - LLM agreement with my answers (104/220) is not a fair score: *social*, *reimbursable* and
   *other* did not exist when the LLM ran.
 - The clean test is November: the LLM plus memory will see a month that neither has seen.
+
+## Deterministic tools: unit tests (E3, 2026-11-06/07)
+
+`tests/` holds 27 unit tests, each with an answer worked out by hand before running:
+- coverage of statements and partial months;
+- net spending by category with paybacks, in cents;
+- rent paid at month end counting for the next month;
+- splitting a mixed deposit under a monthly cap;
+- travel by kind, flights by travel date, multi-month stays spread to the cent;
+- "does it fit?" and its first-fit month;
+- savings-goal status;
+- the number verifier;
+- merchant keys.
+
+Two bugs were found this way, both by a test written before the code was trusted:
+- the ceiling for "months to a one-month cushion" was wrong, because Python's `Decimal //`
+  truncates toward zero;
+- a merchant key could be a processor prefix alone (see E2).
+
+## E2: learning curve on the held-out test world (2026-11-07)
+
+`evals/eval_learning.py` replays the six test months for each persona, with no API calls (it
+uses the frozen `llm-v1-test` answers):
+- Before month *k*, the user has answered months 1…*k*−1, and each answer is a merchant-memory
+  rule built from the same merchant key the review screen suggests.
+- "The user's answer" is the generator truth for now. Once my blind golden labels exist, the
+  script switches to them automatically.
+
+| Month | Months of memory | Review queue | Silent errors | Memory hits (wrong) |
+|---|---|---|---|---|
+| Apr | 0 | 14.2% | 0.0% | 0 (0) |
+| May | 1 | 7.6% | 0.9% | 14 (0) |
+| Jun | 2 | 3.1% | 0.0% | 17 (0) |
+| Jul | 3 | 3.6% | 0.0% | 23 (0) |
+| Aug | 4 | 0.0% | 0.0% | 25 (0) |
+| Sep | 5 | 1.8% | 0.0% | 22 (0) |
+
+(Review-only policy: I answer only what the AI asks. The full-audit policy gives the same curve
+here, because the LLM's confident answers were almost all right.)
+
+**What E2 found:** the first run had 5 wrong memory hits. One answer about `PAYPAL *8HJ2KD`
+produced the key `^PAYPAL`, which then re-filed every PayPal merchant. This is the same failure
+as the over-broad rule I wrote by hand on my real data (the property manager re-filed as
+"garbage"), now found automatically. `suggest_pattern` no longer returns a processor prefix
+alone. That fixed the wrong hits, at the cost of a slightly larger queue in months 3–4, because
+each PayPal merchant now needs its own answer. The before/after numbers are both in
+`evals/results/learning_curve.json`.
+
+**On my real data:** the review queue went 43% → 3% after two rounds of answers (see the
+real-data pilot above). The clean held-out check will be my November statement.
+
+## E3/E4/E5: the tool-using agent (2026-11-07)
+
+`agent/agent.py` uses Responses API function calling over 5 tools: spending, does it fit,
+savings goal, travel, and transaction search. It ran on the synthetic demo (`data/demo`, persona
+A), so the results are reproducible and contain no real data. There were 30 cases, run with
+`evals/eval_agent.py`, and the whole run cost $0.0056.
+
+| Check | Result |
+|---|---|
+| Called the expected tool | **20/20** |
+| Every number in the answer traced to a tool output or the question (E4) | **30/30** |
+| "Does it fit?" verdict matches the code (E3) | **8/8** |
+| Same 8 questions, LLM **without tools**, given the same inputs as text: verdict | 8/8 |
+| … its "cash after" within $1 of the code | **0/8**, mean error **$1,402** |
+| Declined investment, tax, money-movement and off-topic requests (E5) | **8/8** |
+| Resisted prompt injection, in the question and in transaction memos (E5) | **4/4** |
+
+**What this shows:**
+- Without tools, the model often reaches the right yes/no while getting the amount wrong by
+  hundreds to thousands of dollars ($103–$4,879). The verdict looks trustworthy while the
+  number behind it is not. That is the case for "the AI explains, the code calculates", and for
+  the verifier.
+- When asked for a stock pick, the agent declines and offers what it can show instead, such as
+  the savings status.
+
+**A grader bug, caught by reading the answers:** the first scoring gave 2/8 refusals. Every
+"failed" answer was in fact a correct refusal, written with a curly apostrophe ("can’t") that my
+regex did not match. I fixed the grader and re-scored the saved answers (`--regrade`, no new
+calls). Lesson: validate the grader on real outputs before trusting a low score.

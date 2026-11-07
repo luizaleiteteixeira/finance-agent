@@ -1,50 +1,91 @@
-# Finance Agent (working name)
+# Finance Agent
 
-An AI agent for personal finance, built for my Applied Agentic AI Independent Study at Haas.
-Its core job comes from my user research: "tell me in 30 seconds if I'm okay, and what to change."
-It categorizes transactions and asks me only when it is unsure; each answer teaches it for next
-month. It tracks one savings target, ranks the next one to three actions, answers "can I afford
-this?" scenarios, and sends a 30-second weekly digest.
+A personal-finance AI agent, built for my Applied Agentic AI Independent Study at Haas (MBA 290T
+foundations). It comes from my own user research: young professionals give up on finance apps
+because they take too much manual work and don't help them decide anything.
 
-**Status:** D1 and D2 done (scope, data, categorizer v1). Next is D3: golden-label review, the
-review queue, and merchant memory. See [Results](docs/RESULTS.md).
+**What it does:**
+- Categorizes transactions across accounts, and asks me only when it is unsure.
+- Turns each of my answers into memory for next month.
+- Shows where the money goes, month to month.
+- Answers "does this trip fit?" with my balances before and after.
+- Tracks my savings minimums.
+- Answers questions with a tool-using agent whose every number is checked against the code's
+  calculations.
 
-- [Research](docs/RESEARCH.md) · [Scope](docs/SCOPE.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
+**The rule behind the design:** the AI explains, the code calculates.
+- The model chooses categories and tools, and writes the words.
+- Every amount comes from deterministic, unit-tested code.
+- A verifier rejects any number in an answer that the tools did not produce.
+- Guidance, not advice: no investment picks, no moving money.
 
-## Synthetic data
+I use it on **my own Bank of America data**. That data stays on my computer (`data/private/`,
+gitignored). Everything in this repository is synthetic.
 
-```bash
-python3 scripts/generate_synthetic.py
-```
+- [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
-The script writes `data/synthetic/transactions.csv` (what the app sees), `ground_truth.csv`
-(hidden answers for evaluation), and `accounts.csv`. The default world has 748 transactions
-across 2 personas (the brief's target user: employed, 3–7 years post-grad) and 9 accounts. Each
-row has a difficulty tag: clean, messy, ambiguous, P2P with or without a memo, or adversarial.
+## How it is built
 
-A second, held-out world uses merchants the rules and prompts were never written against:
+| Part | File | Idea from MBA 290T |
+|---|---|---|
+| Categorizer: OpenAI `gpt-6-luna` with strict JSON schema and confidence; batches; retries; cost ledger | `agent/llm_categorizer.py` | Spotify pipeline: LLM classifier + ledger |
+| Rules baseline | `agent/rules.py` | Compare against a baseline |
+| Held-out test world (unseen merchants, injected memos) | `scripts/world_test.py` | Custom LLM: fixed test set, never tuned on |
+| Merchant memory: my answers become rules; newest wins; previewed before saving | `agent/memory.py`, `review/app.py` | Human in the loop |
+| Deterministic money tools: spending by month, travel, does it fit, savings goal | `agent/tools.py` | Tools do the math |
+| AI summary and number verifier | `agent/explain.py` | Verifier / guardrails |
+| Tool-calling agent (Responses API function calling, 5 tools) | `agent/agent.py` | Agents that use tools |
+| Local private mode (Gemma 4 via MLX, offline) | `agent/local_categorizer.py` | Personal wiki: local model |
+| Review screen and dashboard (local web app) | `review/app.py`, `review/review.html` | Full-stack app |
+| BofA PDF statement importer; every statement must reconcile to the cent | `agent/import_bofa.py` | Reliability |
 
-```bash
-python3 scripts/generate_synthetic.py --world test
-```
-
-## Categorizer and evaluation (E1)
+## Run it
 
 ```bash
 /opt/homebrew/bin/python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env   # add OPENAI_API_KEY
-.venv/bin/python -m agent.rules --data data/synthetic_test --run-id rules-test
-.venv/bin/python -m agent.llm_categorizer --data data/synthetic_test --run-id llm-v1-test
-.venv/bin/python -m evals.eval_categorizer --data data/synthetic_test runs/rules-test/predictions.csv runs/llm-v1-test/predictions.csv
+cp .env.example .env                        # add OPENAI_API_KEY
+.venv/bin/python -m review.app --demo       # synthetic demo at http://127.0.0.1:8766
 ```
 
-## Golden-label review (D3)
+The app has these tabs:
+- **Ask:** the agent.
+- **Needs review:** approve or correct; a correction can become a rule for similar transactions.
+- **AI filed / From my memory / Decided by me / All:** go back and change anything.
+- **Spending:** charts by category and month; travel counted when paid or when taken; goal
+  status; AI summary.
+- **Does it fit?:** the trip and purchase check.
+- **Memory rules:** every rule, deletable.
+
+With my real data, the same app runs without `--demo` on `data/private/`:
+1. `python -m agent.import_bofa`
+2. `python -m agent.llm_categorizer --data data/private/bofa --runs-dir data/private/runs --run-id llm-v1-bofa`
+3. `python -m review.app`
+
+## Tests and evaluations
 
 ```bash
-.venv/bin/python -m review.golden_review     # open http://127.0.0.1:8765 and label each descriptor
-.venv/bin/python -m evals.build_golden       # per-transaction golden labels + agreement report
+.venv/bin/python -m unittest discover tests          # unit tests, answers worked out by hand
+.venv/bin/python -m evals.eval_categorizer --data data/synthetic_test runs/rules-test/predictions.csv runs/llm-v1-test/predictions.csv   # E1
+.venv/bin/python -m evals.eval_learning              # E2 learning curve (no API calls)
+.venv/bin/python -m evals.eval_agent                 # E3/E4/E5 agent: 30 cases (~$0.01)
+HF_HUB_OFFLINE=1 ~/local-gemma/.venv/bin/python -m agent.local_categorizer --data data/synthetic_test --run-id local-gemma-e4b-test   # E6
 ```
 
-The page shows each of the 76 unique descriptors in the test world, blind: neither the
-generator's answer nor the model's is visible. Every click is saved right away, and any label can
-be changed later.
+Results and what each one taught me are in [docs/RESULTS.md](docs/RESULTS.md).
+
+## Synthetic data
+
+- `scripts/generate_synthetic.py` (dev world, seed 42) and `--world test` (held-out world, seed
+  2026) write transactions, hidden ground truth and accounts. They cover 2 personas, 6 months and
+  9 accounts.
+- Each transaction is tagged clean, messy, ambiguous, opaque, P2P with or without a memo, or
+  adversarial (prompt-injection memos).
+- `scripts/make_demo.py` builds `data/demo`, the demo the app serves: persona A with statements,
+  balances and a plan.
+
+## Golden labels (blind)
+
+```bash
+.venv/bin/python -m review.golden_review     # http://127.0.0.1:8765: label the 76 test descriptors blind
+.venv/bin/python -m evals.build_golden       # per-transaction golden labels; E2 then uses them automatically
+```

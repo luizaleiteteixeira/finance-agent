@@ -50,7 +50,7 @@
 - cross-border accounts and couples view;
 - free-form chat;
 - investment advice;
-- real bank connections.
+- real bank connections (instead: I import my own statements locally; see the real-data pilot in RESULTS).
 
 ## Evaluation
 
@@ -79,9 +79,9 @@ extension if time allows. I'm new to the area and want to promise only what I'll
 |---|---|---|---|
 | D1 | Scope, plan, synthetic data | none | Done 2026-10-26 |
 | D2 | AI categorizer vs. rules baseline, held-out test world | E1 | Done 2026-10-26 (see `RESULTS.md`) |
-| D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | In progress |
-| D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); savings goal with "on track / behind"; the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | |
-| D5 | Simple web app for D3–D4 at a shareable link | none | |
+| D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | Review screen, memory and E2 done (2026-11-07); my blind golden labels still to do |
+| D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); savings goal with "on track / behind"; the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | Done 2026-11-07, plus a tool-calling agent (Ask) and its 30-case eval |
+| D5 | Simple web app for D3–D4 at a shareable link | none | Local app done (`review.app`, `--demo` for synthetic data); shareable link to do |
 | D6 | Delivery note (≤2 pages), README, 45-hour log | none | |
 
 **Extensions (only if time allows, in this order):**
@@ -99,3 +99,11 @@ extension if time allows. I'm new to the area and want to promise only what I'll
 
 **Credit note:** the OpenAI credits last until 2026-10-30, so LLM-heavy runs (E1 iterations,
 E2, prompt work for D5) go first. Costs are cents per run, so later runs are cheap either way.
+
+**Change log:**
+- 2026-11-06: I added my own Bank of America data as a private, local pilot (statement import,
+  kept out of git), so that the tool is useful to me. Synthetic data remains the graded,
+  reproducible evaluation. Categories v3: *reimbursable*, *social* and *other* were added, and
+  *coffee* was merged into *dining*.
+- 2026-11-07: I added a tool-calling agent (Ask) as the "agentic" core over the D4 tools.
+  Private mode with a local model (extension 4) was started as E6.
