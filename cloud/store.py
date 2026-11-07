@@ -216,11 +216,23 @@ class CloudStore(Store):
     def rubric(self):
         return self._rubric or {}
 
-    def save_rubric(self, answers):
-        from agent.rubric import clean
-        self._rubric = clean(answers)
+    def save_rubric(self, answers, custom=None):
+        from agent.rubric import clean, clean_custom
+        keep = (self._rubric or {}).get("custom", [])
+        self._rubric = {**clean(answers), "custom": clean_custom(keep if custom is None else custom)}
         self._save_state()
         return self._rubric
+
+    def suggest_rules(self):
+        """AI-proposed rules of thumb from my overrides, each checked by code against my decisions."""
+        if not os.environ.get("OPENAI_API_KEY"):
+            raise ValueError("AI suggestions are not switched on.")
+        check_budget(self.db)
+        from agent.llm_categorizer import client
+        from agent.rubric import suggest
+        props, cost = suggest(self.resolve(), self._rubric or {}, client())
+        self.db.insert("usage", {"user_id": self.uid, "kind": "ask", "cost_usd": round(cost, 6)})
+        return props
 
     def save_plan(self, inflow, checking_min, savings_min):
         self._plan = {"floors": {"bofa_checking": checking_min, "bofa_savings": savings_min},

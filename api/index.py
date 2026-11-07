@@ -90,12 +90,19 @@ class handler(BaseHTTPRequestHandler):
             if path == "/api/my/recategorize" and method == "POST":
                 from cloud.upload import recategorize
                 return self._json(200, recategorize(db, db.user_id()))
-            if path.startswith("/api/my/rubric"):
+            if path == "/api/my/rubric/suggest" and method == "POST":
+                return self._json(200, {"suggestions": CloudStore.for_user(db, "mine").suggest_rules()})
+            if path == "/api/my/rubric":
                 from agent.rubric import questions
                 mine = CloudStore.for_user(db, "mine")
                 if method == "POST":
-                    mine.save_rubric((json.loads(raw or b"{}") or {}).get("answers", {}))
-                return self._json(200, {"questions": questions(), "answers": mine.rubric()})
+                    b = json.loads(raw or b"{}") or {}
+                    custom = b.get("custom")
+                    mine.save_rubric(b.get("answers", {k: v for k, v in mine.rubric().items() if k != "custom"}),
+                                     custom if isinstance(custom, list) else None)
+                r = mine.rubric()
+                return self._json(200, {"questions": questions(), "answers": {k: v for k, v in r.items() if k != "custom"},
+                                        "custom": r.get("custom", [])})
             store = CloudStore.for_user(db, dataset)
             body = json.loads(raw or b"{}") if method == "POST" else None
             if path == "/api/my/plan" and method == "POST":

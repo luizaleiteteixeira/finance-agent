@@ -316,11 +316,61 @@ function rubricCard(st) {
       return `<fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600;margin-bottom:4px">${esc(q.situation)}</legend>
         ${q.options.map(o => `<label style="display:block;font-size:13.5px;margin:2px 0"><input type="radio" name="${q.id}" value="${o.id}" ${o.id === pick ? "checked" : ""}> ${esc(o.label)}${o.id === q.default ? ' <span class="why">(default)</span>' : ""}</label>`).join("")}
       </fieldset>`; }).join("")}
+      <h3 style="margin:14px 0 6px">My own rules</h3>
+      ${(rubric.custom || []).map((c, i) => `<div class="why" style="display:flex;gap:8px;align-items:center;margin:3px 0">• ${esc(c)}
+        <button class="act" type="button" data-custom-del="${i}" aria-label="Delete rule">✕</button></div>`).join("") || `<p class="why">None yet.</p>`}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+        <input id="customRule" maxlength="240" placeholder="e.g. Parking at school is 'education'." style="flex:1;min-width:220px">
+        <button class="act" type="button" id="addCustom">Add rule</button></div>
+      ${st.length && window.CLOUD.live ? `<div style="margin:6px 0 10px"><button class="act" type="button" id="suggestRules">Suggest rules from my reviews</button>
+        <span class="why">The AI reads where you overrode it and proposes rules; the app checks every example it cites. You decide.</span></div>` : ""}
+      ${(rubricSuggestions || []).map((p, i) => `<div class="learned" style="display:block">
+        <b>${esc(p.rule)}</b>
+        <div class="why" style="display:block">Based on ${p.evidence} transactions where the AI said ${esc(catLabel(p.ai_said))} and you chose ${esc(catLabel(p.category))}.${p.replaces ? ` Changes your rule: “${esc(replacesLabel(p.replaces))}”.` : ""}</div>
+        <button class="act primary" type="button" data-sugg-yes="${i}">✓ Use this rule</button>
+        <button class="act" type="button" data-sugg-no="${i}">✕ No</button></div>`).join("")}
       <button class="act primary" type="submit">Save my rules</button>
       ${st.length && window.CLOUD.live ? `<button class="act" type="button" id="recat">Re-file the AI's answers with my rules</button>
-        <span class="why">Keeps every decision and memory rule of yours; only the AI's own answers change.</span>` : ""}
+        <span class="why">Applies your rules to what you already uploaded. Keeps every decision and memory rule of yours; only the AI's own answers change.</span>` : ""}
     </form></div>`;
 }
+let rubricSuggestions = null;
+function replacesLabel(id) {
+  if (id.startsWith("custom_")) return (rubric.custom || [])[+id.slice(7)] || id;
+  const q = rubric.questions.find(x => x.id === id); return q ? q.situation : id;
+}
+async function saveRubric(answers, custom, msg) {
+  rubric = await api("/api/my/rubric", {answers: answers || rubric.answers, custom: custom || rubric.custom || []});
+  toast(msg || "Saved"); renderMine();
+}
+document.addEventListener("click", async e => {
+  const el = e.target.closest("#addCustom,[data-custom-del],#suggestRules,[data-sugg-yes],[data-sugg-no]");
+  if (!el || !rubric) return;
+  try {
+    if (el.id === "addCustom") {
+      const v = $("customRule").value.trim(); if (!v) return;
+      await saveRubric(null, [...(rubric.custom || []), v], "Rule added. Re-file to apply it to what you uploaded.");
+    } else if (el.dataset.customDel !== undefined) {
+      await saveRubric(null, (rubric.custom || []).filter((_, i) => i !== +el.dataset.customDel), "Rule removed");
+    } else if (el.id === "suggestRules") {
+      el.disabled = true; el.textContent = "Reading your reviews…";
+      rubricSuggestions = (await api("/api/my/rubric/suggest", {})).suggestions;
+      if (!rubricSuggestions.length) toast("No new rule is well supported by your reviews yet");
+      renderMine();
+    } else if (el.dataset.suggNo !== undefined) {
+      rubricSuggestions.splice(+el.dataset.suggNo, 1); renderMine();
+    } else if (el.dataset.suggYes !== undefined) {
+      const p = rubricSuggestions.splice(+el.dataset.suggYes, 1)[0];
+      let answers = {...rubric.answers}, custom = [...(rubric.custom || [])];
+      const q = p.replaces && rubric.questions.find(x => x.id === p.replaces);
+      const opt = q && q.options.find(o => o.instruction.includes(`'${p.category}'`) && !o.instruction.includes(`never '${p.category}'`));
+      if (opt) answers[q.id] = opt.id;
+      else if (p.replaces && p.replaces.startsWith("custom_")) custom[+p.replaces.slice(7)] = p.rule;
+      else custom.push(p.rule);
+      await saveRubric(answers, custom, "Rule updated. Re-file to apply it to what you uploaded.");
+    }
+  } catch (err) { toast("Error: " + err.message); }
+});
 async function renderMine() {
   $("hint").textContent = "";
   if (!mineInfo) { try { mineInfo = await api("/api/my/statements"); } catch (err) { mineInfo = {statements: [], error: err.message}; } }
@@ -372,7 +422,7 @@ document.addEventListener("submit", async e => {
     e.preventDefault();
     const answers = {};
     rubric.questions.forEach(q => { const x = e.target.querySelector(`input[name="${q.id}"]:checked`); if (x) answers[q.id] = x.value; });
-    try { rubric = await api("/api/my/rubric", {answers}); toast("Rules of thumb saved"); renderMine(); }
+    try { rubric = await api("/api/my/rubric", {answers, custom: rubric.custom || []}); toast("Saved. Click “Re-file” to apply them to what you uploaded."); renderMine(); }
     catch (err) { toast("Error: " + err.message); }
   } else if (e.target.id === "planForm") {
     e.preventDefault();

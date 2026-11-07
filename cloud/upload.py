@@ -108,9 +108,9 @@ def upload(db, uid, data, filename):
 
 def my_conventions(db):
     """The user's rules of thumb as categorizer instructions (defaults where unanswered)."""
-    from agent.rubric import instructions
+    from agent.rubric import instructions_all
     rows = db.select("user_state", "select=rubric&dataset=eq.mine")
-    return instructions((rows[0].get("rubric") if rows else None) or {})
+    return instructions_all((rows[0].get("rubric") if rows else None) or {})
 
 
 def recategorize(db, uid):
