@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
-from agent.memory import load as load_rules, lookup  # noqa: E402
+from agent.memory import compile_rules, load as load_rules, lookup  # noqa: E402
 from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
@@ -117,15 +117,12 @@ class Store:
                           estimated_months=[m["month"] for m in paid["months"] if m.get("estimated")],
                           statements_end=min(ends) if ends else None, today=self.today(),
                           labels={c["id"]: c["label"] for c in categories()})
-        p = self.home / "actions.json"
-        state = json.loads(p.read_text()) if p.exists() else {}
-        shown, live = rank(acts, state, self.today(), top=top)
+        shown, live = rank(acts, self.action_state(), self.today(), top=top)
         return {"top": shown, "live": live}
 
     def set_action(self, action_id, status):
         from datetime import date, timedelta
-        p = self.home / "actions.json"
-        state = json.loads(p.read_text()) if p.exists() else {}
+        state = self.action_state()
         if status == "reset":
             state.pop(action_id, None)
         else:
@@ -133,7 +130,21 @@ class Store:
             if status == "snoozed":
                 entry["until"] = (date.fromisoformat(self.today()) + timedelta(days=7)).isoformat()
             state[action_id] = entry
-        atomic_write(p, state)
+        self.save_action_state(state)
+
+    # Storage hooks: files here; the online version (cloud/store.py) keeps them in Postgres per user.
+    def action_state(self):
+        p = self.home / "actions.json"
+        return json.loads(p.read_text()) if p.exists() else {}
+
+    def save_action_state(self, state):
+        atomic_write(self.home / "actions.json", state)
+
+    def rules(self):
+        return load_rules(self.memory_path)
+
+    def save_memory(self, mem):
+        atomic_write(self.memory_path, mem)
 
     def categories_list(self):
         return categories()
@@ -232,7 +243,7 @@ class Store:
         return json.loads(self.decisions_path.read_text()) if self.decisions_path.exists() else {}
 
     def resolve(self, rules=None, decisions=None):
-        rules = load_rules(self.memory_path) if rules is None else rules
+        rules = self.rules() if rules is None else rules
         decisions = self.decisions() if decisions is None else decisions
         out = []
         for t in self.txns:
@@ -280,13 +291,81 @@ class Store:
         rule = {"id": f"user_{n}", "match": pattern, "category": category,
                 "note": note or "Added in the review screen", "added_at": now()}
         mem["rules"].insert(0, rule)   # newest correction wins
-        atomic_write(self.memory_path, mem)
+        self.save_memory(mem)
         return rule["id"]
 
     def delete_rule(self, rule_id):
         mem = self.memory()
         mem["rules"] = [r for r in mem["rules"] if r["id"] != rule_id]
-        atomic_write(self.memory_path, mem)
+        self.save_memory(mem)
+
+
+def handle(store, method, path, body, dataset_note=None):
+    """The JSON API, shared by the local server and the online version. Returns (status, body)."""
+    if method == "GET":
+        if path == "/api/state":
+            cats = [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in categories()]
+            rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
+            return 200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": dataset_note}
+        if path == "/api/actions":
+            return 200, store.actions()
+        if path == "/api/goal":
+            return 200, to_json(store.goal())
+        if path == "/api/summary":
+            return 200, store.last_summary() or {}
+        if path in ("/api/spending", "/api/spending?view=paid", "/api/spending?view=trip"):
+            return 200, store.spending("trip" if path.endswith("=trip") else "paid")
+        return 404, {"error": "not found"}
+    if not isinstance(body, dict):
+        return 400, {"error": "bad json"}
+    known = {t["txn_id"] for t in store.txns}
+    cat = body.get("category")
+    try:
+        if path == "/api/decide":
+            if body.get("txn_id") not in known or cat not in store.cat_ids:
+                return 400, {"error": "unknown transaction or category"}
+            store.decide(body["txn_id"], cat)
+            return 200, {"ok": True}
+        if path == "/api/undo":
+            if body.get("txn_id") not in known:
+                return 400, {"error": "unknown transaction"}
+            store.undo(body["txn_id"])
+            return 200, {"ok": True}
+        if path in ("/api/rule/preview", "/api/rule/save"):
+            pattern = body.get("pattern", "")
+            if not isinstance(pattern, str) or not pattern or len(pattern) > 200 or cat not in store.cat_ids:
+                return 400, {"error": "pattern (1-200 chars) and a valid category are required"}
+            re.compile(pattern)
+            if path.endswith("preview"):
+                return 200, store.preview_rule(pattern, cat)
+            return 200, {"ok": True, "id": store.save_rule(pattern, cat, str(body.get("note", ""))[:300])}
+        if path == "/api/summary":
+            return 200, store.summary()
+        if path == "/api/action":
+            if body.get("status") not in ("done", "snoozed", "dismissed", "reset") or not body.get("id"):
+                return 400, {"error": "id and status (done|snoozed|dismissed|reset) required"}
+            store.set_action(str(body["id"])[:200], body["status"])
+            return 200, store.actions()
+        if path == "/api/ask":
+            q = str(body.get("question", "")).strip()
+            if not (2 <= len(q) <= 500):
+                return 400, {"error": "question must be 2-500 characters"}
+            return 200, store.ask(q)
+        if path == "/api/trip":
+            try:
+                cost = float(body.get("cost"))
+            except (TypeError, ValueError):
+                cost = -1
+            month = str(body.get("month", ""))
+            if not (0 < cost < 1e7) or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month):
+                return 400, {"error": "cost must be a positive number and month YYYY-MM"}
+            return 200, store.trip(f"{cost:.2f}", month)
+        if path == "/api/rule/delete":
+            store.delete_rule(str(body.get("id", "")))
+            return 200, {"ok": True}
+    except re.error as e:
+        return 400, {"error": f"invalid pattern: {e}"}
+    return 404, {"error": "not found"}
 
 
 def make_handler(store, port):
@@ -316,24 +395,10 @@ def make_handler(store, port):
             if not self._host_ok():
                 return
             if self.path == "/":
-                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-            elif self.path == "/api/state":
-                cats = [{"id": c["id"], "label": c["label"], "description": c["description"]}
-                        for c in categories()]
-                rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
-                note = None if store.home == PRIVATE else ("Demo with synthetic data (a made-up analyst, ~$95k). "
-                                                           "Nothing here is real.")
-                self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": note})
-            elif self.path == "/api/actions":
-                self._json(200, store.actions())
-            elif self.path == "/api/goal":
-                self._json(200, to_json(store.goal()))
-            elif self.path == "/api/summary":
-                self._json(200, store.last_summary() or {})
-            elif self.path in ("/api/spending", "/api/spending?view=paid", "/api/spending?view=trip"):
-                self._json(200, store.spending("trip" if self.path.endswith("=trip") else "paid"))
-            else:
-                self._json(404, {"error": "not found"})
+                return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            note = None if store.home == PRIVATE else ("Demo with synthetic data (a made-up analyst, ~$95k). "
+                                                       "Nothing here is real.")
+            self._json(*handle(store, "GET", self.path, None, note))
 
         def do_POST(self):
             if not self._host_ok():
@@ -342,52 +407,7 @@ def make_handler(store, port):
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
             except json.JSONDecodeError:
                 return self._json(400, {"error": "bad json"})
-            known = {t["txn_id"] for t in store.txns}
-            cat = body.get("category")
-            try:
-                if self.path == "/api/decide":
-                    if body.get("txn_id") not in known or cat not in store.cat_ids:
-                        return self._json(400, {"error": "unknown transaction or category"})
-                    store.decide(body["txn_id"], cat)
-                    return self._json(200, {"ok": True})
-                if self.path == "/api/undo":
-                    store.undo(body.get("txn_id"))
-                    return self._json(200, {"ok": True})
-                if self.path in ("/api/rule/preview", "/api/rule/save"):
-                    pattern = body.get("pattern", "")
-                    if not pattern or len(pattern) > 200 or cat not in store.cat_ids:
-                        return self._json(400, {"error": "pattern (1-200 chars) and a valid category are required"})
-                    re.compile(pattern)
-                    if self.path.endswith("preview"):
-                        return self._json(200, store.preview_rule(pattern, cat))
-                    return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
-                if self.path == "/api/summary":
-                    return self._json(200, store.summary())
-                if self.path == "/api/action":
-                    if body.get("status") not in ("done", "snoozed", "dismissed", "reset") or not body.get("id"):
-                        return self._json(400, {"error": "id and status (done|snoozed|dismissed|reset) required"})
-                    store.set_action(str(body["id"])[:200], body["status"])
-                    return self._json(200, store.actions())
-                if self.path == "/api/ask":
-                    q = str(body.get("question", "")).strip()
-                    if not (2 <= len(q) <= 500):
-                        return self._json(400, {"error": "question must be 2-500 characters"})
-                    return self._json(200, store.ask(q))
-                if self.path == "/api/trip":
-                    try:
-                        cost = float(body.get("cost"))
-                    except (TypeError, ValueError):
-                        cost = -1
-                    month = str(body.get("month", ""))
-                    if not (0 < cost < 1e7) or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month):
-                        return self._json(400, {"error": "cost must be a positive number and month YYYY-MM"})
-                    return self._json(200, store.trip(f"{cost:.2f}", month))
-                if self.path == "/api/rule/delete":
-                    store.delete_rule(body.get("id"))
-                    return self._json(200, {"ok": True})
-            except re.error as e:
-                return self._json(400, {"error": f"invalid pattern: {e}"})
-            self._json(404, {"error": "not found"})
+            self._json(*handle(store, "POST", self.path, body))
 
         def log_message(self, *args):
             pass

@@ -1,0 +1,13 @@
+.venv
+.env
+.env.*
+data/private
+data/synthetic*
+data/golden
+runs
+dist
+docs
+tests
+scripts
+.git
+**/__pycache__

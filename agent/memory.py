@@ -21,7 +21,12 @@ from agent.common import ROOT, canonical, category_ids, read_csv, write_csv
 
 
 def load(path):
-    rules = json.loads(Path(path).read_text())["rules"]
+    return compile_rules(json.loads(Path(path).read_text())["rules"])
+
+
+def compile_rules(rules):
+    """Canonical categories and compiled regexes, for rules from a file or a database."""
+    rules = [dict(r) for r in rules]
     valid = set(category_ids())
     for r in rules:
         r["category"] = canonical(r["category"])

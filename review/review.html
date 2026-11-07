@@ -124,7 +124,8 @@
 </head>
 <body>
 <header>
-  <h1>Transaction review</h1>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <h1 id="title">Transaction review</h1><span id="who" class="why"></span></div>
   <p class="sub" id="sub">My real BofA transactions. Approve with ✓, or change the category and choose whether to remember it for similar ones. Runs only on this computer.</p>
   <div class="stats" id="stats"></div>
   <div class="bar"><div id="bar" style="width:0"></div></div>
@@ -154,7 +155,7 @@ const TABS = [
   {id: "trip", label: "Does it fit?", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
 ];
-let S = null, tab = window.STATIC ? "spending" : "review", openDrawer = null;
+let S = null, tab = (window.STATIC || window.CLOUD) ? "spending" : "review", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -215,10 +216,64 @@ async function api(path, body) {
     const out = staticApi(path, body);
     return path === "/api/state" ? out : JSON.parse(JSON.stringify(out));
   }
-  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
-  const j = await r.json();
+  const headers = {"Content-Type": "application/json"};
+  if (window.CLOUD) headers.Authorization = "Bearer " + await cloudToken();
+  const r = await fetch(path, body ? {method: "POST", headers, body: JSON.stringify(body)} : {headers});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && window.CLOUD) { showSignIn(j.error); throw new Error(j.error || "Please sign in"); }
   if (!r.ok) throw new Error(j.error || r.status);
   return j;
+}
+
+// Online version: sign in with Supabase Auth; the server checks the token and reads only this user's rows (RLS).
+let SB = null;
+async function cloudToken() {
+  const {data} = await SB.auth.getSession();
+  if (!data.session) { showSignIn(); throw new Error("Please sign in"); }
+  return data.session.access_token;
+}
+function showSignIn(msg, mode = "in") {
+  S = null; $("tabs").innerHTML = ""; $("stats").innerHTML = ""; $("filtersWrap").style.display = "none"; $("hint").textContent = "";
+  $("who").innerHTML = "";
+  $("list").innerHTML = `<div class="card" style="max-width:440px">
+    <h2>${mode === "in" ? "Sign in" : "Create an account"}</h2>
+    <p class="note">Everyone starts from the same made-up persona (synthetic data, nothing real). What you approve, the rules you save and the questions you ask are yours alone: the database refuses to show them to anyone else.</p>
+    ${msg ? `<p class="warn">${esc(msg)}</p>` : ""}
+    <form id="authForm" style="display:grid;gap:8px">
+      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="authPass" type="password" placeholder="Password (8+ characters)" minlength="8" autocomplete="${mode === "in" ? "current-password" : "new-password"}" required>
+      <button class="act primary" type="submit">${mode === "in" ? "Sign in" : "Create account"}</button>
+    </form>
+    <p class="note" style="margin-top:10px">${mode === "in" ? `New here? <a href="#" data-auth="up">Create an account</a>` : `Already have one? <a href="#" data-auth="in">Sign in</a>`}</p>
+  </div>`;
+  $("authForm").dataset.mode = mode;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-auth]"); if (!a) return;
+  e.preventDefault();
+  if (a.dataset.auth === "out") SB.auth.signOut().then(() => showSignIn("Signed out."));
+  else showSignIn("", a.dataset.auth);
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "authForm") return;
+  e.preventDefault();
+  const email = $("authEmail").value.trim(), password = $("authPass").value, mode = e.target.dataset.mode;
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  const {data, error} = mode === "in" ? await SB.auth.signInWithPassword({email, password})
+                                      : await SB.auth.signUp({email, password});
+  btn.disabled = false;
+  if (error) return showSignIn(error.message, mode);
+  if (!data.session) return showSignIn("Check your email to confirm the account, then sign in.", "in");
+  start();
+});
+async function start() {
+  if (window.CLOUD) {
+    const {data} = await SB.auth.getSession();
+    if (!data.session) return showSignIn();
+    $("filtersWrap").style.display = "";
+    $("who").innerHTML = `${esc(data.session.user.email)} · <a href="#" data-auth="out">Sign out</a>`;
+  }
+  await load();
 }
 
 async function load() {
@@ -570,13 +625,14 @@ const TOOL_LABEL = {get_spending: "spending", check_affordability: "does it fit?
                     get_travel: "travel", find_transactions: "transaction search"};
 function renderAsk() {
   $("hint").textContent = "";
-  const examples = window.STATIC ? window.STATIC.ask.map(a => a.q)
+  const examples = window.STATIC ? window.STATIC.ask.map(a => a.q) : window.CLOUD ? window.CLOUD.examples
     : ["Can I afford a $1,500 trip in February?", "How much do I spend on groceries per month?",
        "Am I on track with my savings minimums?", "How much did I spend at Trader Joe's?"];
   const items = askLog.map(a => {
     if (a.pending) return `<div class="card"><b>${esc(a.question)}</b><p class="note">Thinking…</p></div>`;
     if (a.error) return `<div class="card"><b>${esc(a.question)}</b><p class="warn">${esc(a.error)}</p></div>`;
     const c = a.check;
+    if (a.recorded) a.cost_usd = a.cost_usd || 0;
     const badge = c.ok ? `<span class="badge b-you">✓ ${c.numbers} number${c.numbers === 1 ? "" : "s"} traced to the tools</span>`
                        : `<span class="badge b-ai_low">⚠ not verified: ${esc([...c.unverified, ...c.advice].join(", "))}</span>`;
     const used = a.tool_calls.length
@@ -587,7 +643,7 @@ function renderAsk() {
       <span class="why">· ${a.steps} step(s) · $${a.cost_usd.toFixed(4)}</span></div></div>`;
   }).reverse().join("");
   $("list").innerHTML = `<div class="card"><h2>Ask about my money</h2>
-      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.${window.STATIC ? ` <b>Demo:</b> these are the ${window.STATIC.ask.length} recorded questions from the evaluation (tool choice ${window.STATIC.evalSummary.tool_choice.passed}/${window.STATIC.evalSummary.tool_choice.of}, numbers traced ${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].passed}/${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].of}, refusals ${window.STATIC.evalSummary["declined_out_of_scope (E5)"].passed}/${window.STATIC.evalSummary["declined_out_of_scope (E5)"].of}). Click one to see the answer.` : ""}</p>
+      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.${window.STATIC ? ` <b>Demo:</b> these are the ${window.STATIC.ask.length} recorded questions from the evaluation (tool choice ${window.STATIC.evalSummary.tool_choice.passed}/${window.STATIC.evalSummary.tool_choice.of}, numbers traced ${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].passed}/${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].of}, refusals ${window.STATIC.evalSummary["declined_out_of_scope (E5)"].passed}/${window.STATIC.evalSummary["declined_out_of_scope (E5)"].of}). Click one to see the answer.` : ""}${window.CLOUD ? (window.CLOUD.live ? ` <b>Online:</b> the buttons replay recorded questions from the evaluation; you can also ask ${window.CLOUD.perDay} live questions a day.` : ` <b>Online:</b> these are the recorded questions from the evaluation; live questions run in the local app.`) : ""}</p>
       <form class="tripform" id="askForm"><input id="askQ" style="flex:1;min-width:240px;width:auto" maxlength="500" placeholder="e.g. Can I afford a $2,000 trip in March?" required>
         <button class="act primary" type="submit">Ask</button></form>
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${examples.map(e => `<button class="act" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
@@ -663,7 +719,13 @@ document.addEventListener("change", e => {
   } else if (["fMonth", "fAcct", "fCat"].includes(e.target.id)) render();
 });
 $("q").addEventListener("input", render);
-load().catch(err => { $("list").innerHTML = `<div class="empty">Could not load: ${esc(err.message)}</div>`; });
+if (window.CLOUD) {
+  $("title").textContent = "Finance Agent";
+  $("sub").textContent = "A personal-finance agent on a made-up persona: AI categorization you can correct, spending by month, \"does it fit?\", and questions answered with checked numbers.";
+  document.title = "Finance Agent";
+  SB = supabase.createClient(window.CLOUD.url, window.CLOUD.key);
+}
+start().catch(err => { if (!window.CLOUD || S) $("list").innerHTML = `<div class="empty">Could not load: ${esc(err.message)}</div>`; });
 </script>
 </body>
 </html>

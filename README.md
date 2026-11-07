@@ -24,6 +24,19 @@ gitignored). Everything in this repository is synthetic.
 
 - [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
+## One idea from each MBA 290T assignment
+
+Each assignment from *From Zero to AI Agents* gave this project one idea.
+
+| Assignment | What I learned there | How it shows up here | Evidence |
+|---|---|---|---|
+| **Custom LLM** (nanoGPT, fixed 48-question test) | Score the model on a fixed test, before and after every change, and never edit the test. | A held-out **test world** of unseen merchants, frozen and never tuned on. Every version of the categorizer, verifier and local model is scored on it. | E1: LLM 92.2% vs rules 29.0%. Rules had scored 97% on the dev world, which is why the frozen test matters. |
+| **Ms. Pac-Man** (DQN) | An agent learns from experience. Measure that learning over episodes with fixed seeds, and judge the outcome, not a proxy. | The **learning curve**: each month is an episode. My answers become merchant memory, and the next month is replayed with that memory. The outcome is how much I must review and how many errors slip through silently, not the model's accuracy alone. | E2: review queue **14.2% → 3.1%** by month 3, 0 wrong memory hits. The curve also exposed a bug: one answer about `PAYPAL *X` became a rule for every PayPal merchant. |
+| **Personal wiki** (local Gemma, offline) | A small local model keeps private data on the laptop. | A **private mode** that categorizes with Gemma 4 through MLX, with no network calls. | E6: 80.5% vs 92.2% for the cloud model, at $0, but 71 silent errors vs 2. The cloud model stays the default. |
+| **Spotify insight pipeline** (LLM classifier at scale) | Use an LLM classifier with a strict schema, keep golden labels apart from tuning, add a verifier, and record the cost of every call. | The **categorizer** (strict JSON, confidence, batches, retries), the **review queue**, my **blind golden labels**, a second-opinion verifier, and a cost ledger. | E7: under $0.01 per user per month. The verifier was a negative result (silent errors 2 → 28 on test), so it stays off. Golden labels: pending. |
+| **Networking tracker** (full stack, Postgres RLS, Vercel) | A real app keeps each user's data separate, and the database enforces it. | The local **review and dashboard app**, and a static demo on synthetic data. Login and per-user isolation are not built yet. | — |
+
+
 ## Screens (synthetic demo persona; nothing real)
 
 | Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |
