@@ -24,6 +24,19 @@ gitignored). Everything in this repository is synthetic.
 
 - [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
+## Screens (synthetic demo persona; nothing real)
+
+| Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |
+|---|---|
+| ![Overview](docs/img/overview.jpg) | ![Spending](docs/img/spending.jpg) |
+| **Does it fit?** Cash projection against my minimums | **Ask:** the agent picks a tool; every number is checked |
+| ![Does it fit](docs/img/does_it_fit.jpg) | ![Ask](docs/img/ask.jpg) |
+
+Review queue: approve with ✓ or correct, and optionally remember the correction for similar
+transactions after previewing every change:
+
+![Review](docs/img/review.jpg)
+
 ## How it is built
 
 | Part | File | Idea from MBA 290T |

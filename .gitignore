@@ -10,3 +10,4 @@ data/private/
 
 # Built static demo (scripts/export_static.py)
 dist/
+data/demo/runs/agent/

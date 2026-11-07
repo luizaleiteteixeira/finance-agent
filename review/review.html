@@ -474,9 +474,9 @@ function renderTrip(result = tripResult) {
     </div>
     <div class="card"><h2>Balances now</h2>
       <table class="acct-table"><tr><th>Account</th><th>Balance</th><th>Minimum I want</th><th>Source</th></tr>
-        <tr><td>Checking</td><td>${usd2(parseFloat(B.checking.balance))}</td><td>${usd2(I.floors.bofa_checking)}</td><td>BofA statement ${asof("checking")}</td></tr>
-        <tr><td>Savings</td><td>${usd2(parseFloat(B.savings.balance))}</td><td>${usd2(I.floors.bofa_savings)}</td><td>BofA statement ${asof("savings")}</td></tr>
-        <tr><td>Card bill (owed)</td><td>−${usd2(parseFloat(B.card.balance))}</td><td></td><td>BofA statement ${asof("card")}</td></tr>
+        <tr><td>Checking</td><td>${usd2(parseFloat(B.checking.balance))}</td><td>${usd2(I.floors.bofa_checking)}</td><td>statement ${asof("checking")}</td></tr>
+        <tr><td>Savings</td><td>${usd2(parseFloat(B.savings.balance))}</td><td>${usd2(I.floors.bofa_savings)}</td><td>statement ${asof("savings")}</td></tr>
+        <tr><td>Card bill (owed)</td><td>−${usd2(parseFloat(B.card.balance))}</td><td></td><td>statement ${asof("card")}</td></tr>
         ${B.investments ? `<tr><td>${esc(B.investments.name || "Investments")}</td><td>${usd2(parseFloat(B.investments.balance))}</td><td>not used</td><td>entered by me ${asof("investments")}</td></tr>` : ""}
       </table></div>
     <div class="card"><h2>How this is calculated</h2><ul class="how">
