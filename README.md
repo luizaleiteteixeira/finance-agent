@@ -66,7 +66,22 @@ The Ask tab online replays the 30 recorded evaluation questions. Live questions 
 
 ### First real use online (2026-11-07)
 
-I created an account and uploaded one of my own statements. Three things went wrong, and each is now fixed and tested:
+**Sign-up and login worked on the first try** — the part of this project that comes from the networking tracker
+assignment. I created an account with my email and a password (Supabase Auth), stayed signed in across page
+loads, and switched between "Demo persona" and "My statements" in the header. Everything I uploaded is stored under
+my user id and protected by Row Level Security. Evidence from the production database (counts only):
+
+| Check | Result |
+|---|---|
+| Accounts created / signed in | 1 / 1 active session |
+| Statements and transactions saved, all under that one user | 1 statement, 17 transactions |
+| Upload logged for the per-user daily limit | 1 |
+| Model cost of the upload | $0.0004 |
+| Same data requested without signing in | refused ("Sign in to upload your statements", HTTP 401) |
+| A forged token | refused ("Your session has expired", HTTP 401) |
+| Another user reading or changing these rows | 0 rows visible, 0 changed (`cloud/rls_proof.sql`, results in `docs/RESULTS.md`) |
+
+Then I uploaded one of my own statements. Three things went wrong, and each is now fixed and tested:
 
 | What happened | Cause | Fix |
 |---|---|---|

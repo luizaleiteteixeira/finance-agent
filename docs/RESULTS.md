@@ -321,3 +321,11 @@ Supabase's security advisor reports no issues. The live API rejects a missing or
   and no rows.
 - **Tests:** `tests/test_upload.py` (refuses non-PDFs, other banks, duplicates and statements that don't reconcile;
   another user sees nothing; delete removes only the caller's data).
+
+### First real sign-up and upload (2026-11-07)
+
+Sign-up and login (Supabase Auth, email + password) worked on the first try; the session persisted across page
+loads. Production database, counts only: 1 account, 1 active session, 1 statement and 17 transactions, all owned by
+that user; 1 upload logged; model cost $0.0004. Requests without a session, or with a forged token, are refused (401).
+The upload itself needed two fixes (API key with a trailing newline; screens before a full month of data); see the
+README section "First real use online".
