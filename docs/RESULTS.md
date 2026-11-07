@@ -108,7 +108,7 @@ no transaction was dropped or duplicated by the parser.
   abroad that I count as travel.
 
 **Limits and next test:**
-- The 36% of transactions the LLM filed confidently and no rule touched have not been checked
+- The 225 transactions (49%) the LLM filed confidently and no rule touched have not been checked
   yet, so overall accuracy on my data is still unknown.
 - LLM agreement with my answers (104/220) is not a fair score: *social*, *reimbursable* and
   *other* did not exist when the LLM ran.
