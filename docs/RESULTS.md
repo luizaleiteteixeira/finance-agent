@@ -427,6 +427,7 @@ decided myself or through my rules):
 | No rules of thumb | 80 of 112 (71%) | 8 |
 | With the rules of thumb I filled in | **75 of 112 (67%)** | 8 |
 | After accepting AI-suggested rules and editing mine (3 own rules) | **87 of 115 (76%)** | 7 |
+| After I re-checked my 28 flagged answers (13 changed to the rule, 15 kept mine) | **104 of 119 (87%)** | **0** |
 
 **It got worse, and the reason is the finding.** The AI followed my stated rules; my stated rules contradicted my
 own reviews. I said a group dinner is "friends & gifts", but in review I filed 8 of them as "eating out". I said
@@ -450,3 +451,13 @@ every transaction where my earlier answer (or a memory rule) disagrees with my c
 rules": keep mine, or use the rule). After the rules above, 28 of 115 differ, most of them group dinners I filed as
 "eating out" before deciding that shared meals are "friends & gifts" (7). Each one I resolve either fixes an old
 answer or tells me a rule is wrong; both are recorded.
+
+**After the re-check** (all 28 resolved): the AI with my rules agrees with my final categories on 104 of 119 (87%),
+and none of its confident answers contradicts me. **Caveat:** this last step is partly circular. I changed 13 old
+answers to match my rules, so the gain mixes "the AI follows my rules" with "my labels now follow my rules". What it
+does show is that rules + labels are now consistent, which is the point of a rubric. The independent test is the
+next month I import: the AI files it with these rules before I see it (`python -m agent.monthly`, held-out).
+
+The 15 I kept are where my rules are still incomplete, mostly group-trip Zelles that the AI files as "transfer"
+even though one of my rules says group-trip paybacks are "travel" (5): the memos don't say "trip", so the AI can't
+tell. That is a limit of text-only categorization, not of the rule.
