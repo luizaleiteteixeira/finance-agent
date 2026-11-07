@@ -83,6 +83,20 @@ class Store:
                        "start_month": today}
         return to_json(r)
 
+    def categories_list(self):
+        return categories()
+
+    def ask(self, question):
+        from datetime import date
+        from agent.agent import ask
+        from agent.llm_categorizer import client
+        r = ask(question, self, client(), today=date.today().isoformat(), run_id="agent-real")
+        log = PRIVATE / "runs" / "agent"
+        log.mkdir(parents=True, exist_ok=True)
+        with (log / "questions.jsonl").open("a") as f:
+            f.write(json.dumps({"ts": now(), **{k: v for k, v in r.items() if k != "facts"}}, ensure_ascii=False) + "\n")
+        return r
+
     def plan_inputs(self):
         plan = json.loads((PRIVATE / "plan.json").read_text())
         rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
@@ -294,6 +308,11 @@ def make_handler(store, port):
                     return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
                 if self.path == "/api/summary":
                     return self._json(200, store.summary())
+                if self.path == "/api/ask":
+                    q = str(body.get("question", "")).strip()
+                    if not (2 <= len(q) <= 500):
+                        return self._json(400, {"error": "question must be 2-500 characters"})
+                    return self._json(200, store.ask(q))
                 if self.path == "/api/trip":
                     try:
                         cost = float(body.get("cost"))

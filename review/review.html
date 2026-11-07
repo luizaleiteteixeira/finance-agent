@@ -144,6 +144,7 @@
 
 <script>
 const TABS = [
+  {id: "ask", label: "Ask", hint: ""},
   {id: "review", label: "Needs review", hint: "The AI was unsure about these. Approve or correct each one."},
   {id: "auto", label: "AI filed, not checked", hint: "The AI filed these on its own with high confidence. Skim them: every ✓ or correction here measures how often its confident answers are right."},
   {id: "memory", label: "From my memory", hint: "Filed by a rule made from my earlier answers. Change one if a rule got it wrong."},
@@ -195,11 +196,12 @@ function render() {
     [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("bar").style.width = (100 * (n - review) / n) + "%";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: ""};
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: ""};
   $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = ["rules", "spending", "trip"].includes(tab) ? "none" : "";
-  $("list").className = (tab === "spending" || tab === "trip") ? "spend" : "list";
+  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask"].includes(tab) ? "none" : "";
+  $("list").className = ["spending", "trip", "ask"].includes(tab) ? "spend" : "list";
+  if (tab === "ask") return renderAsk();
   if (tab === "trip") return renderTrip();
   if (tab === "rules") return renderRules();
   if (tab === "spending") return renderSpending();
@@ -495,6 +497,46 @@ function summaryCard(SUM) {
     ${has ? `<p style="margin:0 0 8px">${esc(SUM.text)}</p><div>${badge} <span class="why">${esc((SUM.created_at || "").slice(0, 16).replace("T", " "))} · ${SUM.attempts} attempt(s)</span></div>` : ""}
     <div style="margin-top:10px"><button class="act ${has ? "" : "primary"}" data-act="summarize">${has ? "Rewrite summary" : "Write summary"}</button></div></div>`;
 }
+
+let askLog = [];
+const TOOL_LABEL = {get_spending: "spending", check_affordability: "does it fit?", get_goal_status: "savings goal",
+                    get_travel: "travel", find_transactions: "transaction search"};
+function renderAsk() {
+  $("hint").textContent = "";
+  const examples = ["Can I afford a $1,500 trip in February?", "How much do I spend on groceries per month?",
+                    "Am I on track with my savings minimums?", "How much did I spend at Trader Joe's?"];
+  const items = askLog.map(a => {
+    if (a.pending) return `<div class="card"><b>${esc(a.question)}</b><p class="note">Thinking…</p></div>`;
+    if (a.error) return `<div class="card"><b>${esc(a.question)}</b><p class="warn">${esc(a.error)}</p></div>`;
+    const c = a.check;
+    const badge = c.ok ? `<span class="badge b-you">✓ ${c.numbers} number${c.numbers === 1 ? "" : "s"} traced to the tools</span>`
+                       : `<span class="badge b-ai_low">⚠ not verified: ${esc([...c.unverified, ...c.advice].join(", "))}</span>`;
+    const used = a.tool_calls.length
+      ? a.tool_calls.map(t => `<span class="badge b-memory" title="${esc(JSON.stringify(t.args))}">${esc(TOOL_LABEL[t.tool] || t.tool)}</span>`).join(" ")
+      : `<span class="why">no tool used</span>`;
+    return `<div class="card"><b>${esc(a.question)}</b><p style="margin:8px 0">${esc(a.answer)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${badge} <span class="why">used:</span> ${used}
+      <span class="why">· ${a.steps} step(s) · $${a.cost_usd.toFixed(4)}</span></div></div>`;
+  }).reverse().join("");
+  $("list").innerHTML = `<div class="card"><h2>Ask about my money</h2>
+      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.</p>
+      <form class="tripform" id="askForm"><input id="askQ" style="flex:1;min-width:240px;width:auto" maxlength="500" placeholder="e.g. Can I afford a $2,000 trip in March?" required>
+        <button class="act primary" type="submit">Ask</button></form>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${examples.map(e => `<button class="act" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+    </div>${items}`;
+}
+async function submitAsk(q) {
+  const entry = {question: q, pending: true};
+  askLog.push(entry); renderAsk();
+  try { Object.assign(entry, await api("/api/ask", {question: q}), {pending: false}); }
+  catch (err) { Object.assign(entry, {pending: false, error: err.message}); }
+  if (tab === "ask") renderAsk();
+}
+document.addEventListener("submit", e => {
+  if (e.target.id !== "askForm") return;
+  e.preventDefault(); const q = $("askQ").value.trim(); if (q) submitAsk(q);
+});
+document.addEventListener("click", e => { const x = e.target.closest("[data-example]"); if (x) submitAsk(x.dataset.example); });
 
 function renderRules() {
   $("list").innerHTML = S.rules.map(r => `<div class="row">

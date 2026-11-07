@@ -50,6 +50,9 @@ def numbers_in(text):
     for m in NUMBER.finditer(text):
         tok = m.group().rstrip(".,")
         norm = tok.replace("$", "").replace(",", "").rstrip("%")
+        if "." in norm:
+            norm = norm.rstrip("0").rstrip(".") if norm.split(".")[1].strip("0") == "" else norm
+        norm = norm.lstrip("0") or "0"   # "05" (from a date) and "5" are the same number
         if re.fullmatch(r"20\d\d", norm) and "$" not in tok:
             continue   # a year
         out.append((tok, norm))
