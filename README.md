@@ -140,14 +140,16 @@ cp .env.example .env                        # add OPENAI_API_KEY
 .venv/bin/python -m review.app --demo       # synthetic demo at http://127.0.0.1:8766
 ```
 
-The app has these tabs:
-- **Ask:** the agent.
-- **Needs review:** approve or correct; a correction can become a rule for similar transactions.
-- **AI filed / From my memory / Decided by me / All:** go back and change anything.
-- **Spending:** charts by category and month; travel counted when paid or when taken; goal
-  status; AI summary.
-- **Does it fit?:** the trip and purchase check.
-- **Memory rules:** every rule, deletable.
+The app has five tabs. The flow is: upload a statement, clear **To review**, read **Home**.
+- **Home:** spending by category and month (travel counted when paid or when taken), next actions, savings goal,
+  and an AI summary whose numbers are all checked.
+- **To review:** one queue with one count, in order: what the AI is unsure about; a one-time check of what it
+  filed on its own, grouped by merchant; and (online, own data) earlier answers my rules of thumb disagree with.
+  Every answer teaches the app.
+- **Ask:** the tool-using agent.
+- **Does it fit?:** the trip and purchase check against my minimums.
+- **My data:** all transactions (filter by source: AI, memory, me), memory rules, and online, my statements, rules
+  of thumb and plan.
 
 With my real data, the same app runs without `--demo` on `data/private/`:
 1. `python -m agent.import_bofa`

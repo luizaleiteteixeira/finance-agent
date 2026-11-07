@@ -143,6 +143,8 @@
     <select id="fMonth"><option value="">All months</option></select>
     <select id="fAcct"><option value="">All accounts</option></select>
     <select id="fCat"><option value="">All categories</option></select>
+    <select id="fSrc"><option value="">Any source</option><option value="ai_high">AI, sure</option>
+      <option value="ai_unsure">AI, unsure</option><option value="memory">My memory</option><option value="you">Decided by me</option></select>
   </div>
   <p class="hint" id="hint"></p>
   <div id="learned"></div>
@@ -152,26 +154,21 @@
 
 <script>
 const TABS = [
-  {id: "ask", label: "Ask", hint: ""},
-  {id: "review", label: "Needs review", hint: "The AI was unsure about these. Approve or correct each one."},
-  {id: "audit", label: "Check the AI's work", hint: ""},
-  {id: "auto", label: "AI filed, not checked", hint: "The AI filed these on its own with high confidence. Skim them: every ✓ or correction here measures how often its confident answers are right."},
-  {id: "memory", label: "From my memory", hint: "Filed by a rule made from my earlier answers. Change one if a rule got it wrong."},
-  {id: "you", label: "Decided by me", hint: "Transactions I approved or corrected one by one. Undo puts them back to memory or AI."},
-  {id: "all", label: "All", hint: "Every transaction."},
-  {id: "spending", label: "Spending", hint: ""},
-  {id: "trip", label: "Does it fit?", hint: ""},
-  {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
-  {id: "mine", label: "My statements", hint: ""},
-  {id: "differs", label: "Differs from my rules", hint: "Transactions where your earlier answer (or a memory rule) disagrees with what your current rules of thumb say. Pick one; the list shrinks as you go."},
+  {id: "home", label: "Home"},
+  {id: "review", label: "To review"},
+  {id: "ask", label: "Ask"},
+  {id: "trip", label: "Does it fit?"},
+  {id: "data", label: "My data"},
 ];
+let dataView = "all", auditLeft = null, firstLoad = true;
 let SESSION = null, DATASET = "demo";
 try { DATASET = localStorage.getItem("dataset") === "mine" ? "mine" : "demo"; } catch (e) {}
-const differs = t => (t.src === "you" || t.src === "memory") && t.ai_category && t.ai_category !== t.category
+// Only where the AI follows my rules of thumb (my own uploaded data online); elsewhere the AI never saw rules.
+const differs = t => window.CLOUD && SESSION && DATASET === "mine"
+  && (t.src === "you" || t.src === "memory") && t.ai_category && t.ai_category !== t.category
   && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
-const visibleTabs = () => TABS.filter(x => (x.id !== "mine" || (window.CLOUD && SESSION))
-  && (x.id !== "differs" || (window.CLOUD && SESSION && DATASET === "mine" && S && S.txns.some(differs))));
-let S = null, tab = (window.STATIC || window.CLOUD) ? "spending" : "review", openDrawer = null;
+const visibleTabs = () => TABS;
+let S = null, tab = "home", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -274,7 +271,7 @@ document.addEventListener("click", e => {
   else if (a.dataset.auth === "guest") start();
   else if (a.dataset.auth === "demo" || a.dataset.auth === "mine") {
     DATASET = a.dataset.auth; try { localStorage.setItem("dataset", DATASET); } catch (err) {}
-    tab = DATASET === "mine" ? "mine" : "spending"; start();
+    tab = DATASET === "mine" ? "data" : "home"; dataView = "statements"; start();
   }
   else showSignIn("", a.dataset.auth);
 });
@@ -289,7 +286,7 @@ document.addEventListener("submit", async e => {
   if (error) return showSignIn(error.message, mode);
   if (!data.session) return showSignIn("Check your email to confirm the account, then sign in.", "in");
   DATASET = "mine"; try { localStorage.setItem("dataset", DATASET); } catch (err) {}
-  tab = "mine"; start();
+  tab = "data"; dataView = "statements"; start();
 });
 async function start() {
   if (window.CLOUD) {
@@ -377,7 +374,6 @@ document.addEventListener("click", async e => {
   } catch (err) { toast("Error: " + err.message); }
 });
 async function renderMine() {
-  $("hint").textContent = "";
   if (!mineInfo) { try { mineInfo = await api("/api/my/statements"); } catch (err) { mineInfo = {statements: [], error: err.message}; } }
   if (!rubric) { try { rubric = await api("/api/my/rubric"); } catch (err) { rubric = null; } }
   const st = mineInfo.statements || [];
@@ -422,7 +418,7 @@ document.addEventListener("submit", async e => {
     if (uploading.some(u => !u.error)) {
       DATASET = "mine"; try { localStorage.setItem("dataset", "mine"); } catch (err) {}
       toast("Uploaded. Next: check the AI's work once, by merchant."); await start();
-      tab = S.txns.some(t => t.src === "ai_high") ? "audit" : "mine"; render();
+      tab = "review"; render();
     } else renderMine();
   } else if (e.target.id === "rubricForm") {
     e.preventDefault();
@@ -442,7 +438,7 @@ document.addEventListener("submit", async e => {
 document.addEventListener("click", async e => {
   if (e.target.id !== "recat") return;
   e.target.disabled = true; e.target.textContent = "Re-filing… (about 30 seconds)";
-  try { const r = await api("/api/my/recategorize", {}); toast(`Re-filed ${r.recategorized} transactions`); mineInfo = null; await start(); tab = "mine"; render(); }
+  try { const r = await api("/api/my/recategorize", {}); toast(`Re-filed ${r.recategorized} transactions`); mineInfo = null; await start(); tab = "data"; dataView = "statements"; render(); }
   catch (err) { toast("Error: " + err.message); e.target.disabled = false; e.target.textContent = "Re-file the AI's answers with my rules"; }
 });
 document.addEventListener("click", async e => {
@@ -465,45 +461,49 @@ async function load() {
 }
 
 function inTab(t) {
-  if (tab === "review") return t.src === "ai_medium" || t.src === "ai_low";
-  if (tab === "auto") return t.src === "ai_high";
-  if (tab === "memory") return t.src === "memory";
-  if (tab === "you") return t.src === "you";
-  if (tab === "differs") return differs(t);
-  return true;
+  const f = $("fSrc").value;
+  if (!f) return true;
+  if (f === "ai_unsure") return t.src === "ai_medium" || t.src === "ai_low";
+  return t.src === f;
 }
 
 function render() {
   const T = S.txns, n = T.length, cnt = s => T.filter(t => s.includes(t.src)).length;
-  const review = cnt(["ai_medium", "ai_low"]), you = cnt(["you"]), mem = cnt(["memory"]), auto = cnt(["ai_high"]);
-  $("stats").innerHTML = [
-    [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
-  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("bar").style.width = n ? (100 * (n - review) / n) + "%" : "0";
-  if (!visibleTabs().some(x => x.id === tab)) tab = "spending";
-  if (window.CLOUD && DATASET === "mine" && !n) tab = "mine";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: "", audit: auto,
-                  differs: T.filter(differs).length};
-  $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
-  $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = ["rules", "spending", "trip", "ask", "mine", "audit"].includes(tab) ? "none" : "";
-  $("list").className = ["spending", "trip", "ask", "mine", "audit"].includes(tab) ? "spend" : "list";
-  if (tab === "mine") return renderMine();
-  if (tab === "audit") return renderAudit();
+  const unsure = cnt(["ai_medium", "ai_low"]), mine = cnt(["you", "memory"]), auto = cnt(["ai_high"]);
+  const toReview = unsure + T.filter(differs).length + (auditLeft ?? auto);
+  if (firstLoad) { firstLoad = false;   // open on what needs me, for my own data; on Home for the demo
+    if (!window.STATIC && (!window.CLOUD || (SESSION && DATASET === "mine")) && toReview) tab = "review"; }
+  $("stats").innerHTML = [[toReview, "to review"], [auto, "filed by the AI"], [mine, "filed by you or your memory"]]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("bar").style.width = n ? (100 * (n - unsure) / n) + "%" : "0";
+  if (window.CLOUD && DATASET === "mine" && !n) { tab = "data"; dataView = "statements"; }
+  const counts = {review: toReview};
+  $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] ? `<span class="n">${counts[x.id]}</span>` : ""}</button>`).join("");
+  $("hint").textContent = "";
+  const listView = tab === "data" && dataView === "all";
+  $("filtersWrap").style.display = listView ? "" : "none";
+  $("list").className = listView || (tab === "data" && dataView === "rules") ? "list" : "spend";
+  if (tab === "home") return renderSpending();
   if (tab === "ask") return renderAsk();
   if (tab === "trip") return renderTrip();
-  if (tab === "rules") return renderRules();
-  if (tab === "spending") return renderSpending();
-
+  if (tab === "review") return renderReview();
+  const views = [["all", "All transactions"], ["rules", `Memory rules (${S.rules.length})`]]
+    .concat(window.CLOUD && SESSION ? [["statements", "My statements & rules of thumb"]] : []);
+  $("hint").innerHTML = views.map(([id, l]) => id === dataView ? `<b>${l}</b>` : `<a href="#" data-dview="${id}">${l}</a>`).join(" · ");
+  if (dataView === "rules") return renderRules();
+  if (dataView === "statements") return renderMine();
   const q = $("q").value.toLowerCase(), m = $("fMonth").value, a = $("fAcct").value, c = $("fCat").value;
   const rows = T.filter(t => inTab(t)
       && (!q || (t.description + " " + t.memo).toLowerCase().includes(q))
       && (!m || t.date.startsWith(m)) && (!a || t.account_name === a) && (!c || t.category === c))
     .sort((x, y) => y.date.localeCompare(x.date));
-  if (!rows.length) { $("list").innerHTML = `<div class="empty">${tab === "review" ? "Nothing left to review 🎉" : "No transactions here."}</div>`; return; }
+  $("list").innerHTML = rows.length ? rowsHtml(rows) : `<div class="empty">No transactions here.</div>`;
+}
+
+function rowsHtml(rows, mode) {
   const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("")
                     + (id ? "" : `<option value="" selected>— none —</option>`);
-  $("list").innerHTML = rows.map(t => {
+  return rows.map(t => {
     const amt = parseFloat(t.amount);
     return `<div class="row" data-id="${t.txn_id}">
       <div class="date">${t.date}</div>
@@ -516,13 +516,36 @@ function render() {
       <div>${t.src === "you"
         ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
         : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
-      ${tab === "differs" ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
+      ${mode === "differs" ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
         You: <b>${esc(catLabel(t.category))}</b> · Your rules: <b>${esc(catLabel(t.ai_category))}</b>
         <button class="act primary" data-act="useRules">Use my rules (${esc(catLabel(t.ai_category))})</button>
         <button class="act" data-act="keepMine">Keep mine</button></div>` : ""}
       ${openDrawer && openDrawer.id === t.txn_id ? drawerHtml(t) : ""}
     </div>`;
   }).join("");
+}
+
+// "To review": one queue, in the order that matters. 1) what the AI is unsure about, 2) a one-time check of
+// what it filed on its own, by merchant, 3) earlier answers that my current rules disagree with.
+async function renderReview() {
+  const T = S.txns;
+  const need = T.filter(t => t.src === "ai_medium" || t.src === "ai_low").sort((x, y) => y.date.localeCompare(x.date));
+  const dif = T.filter(differs);
+  let A = {groups: [], trusted: []};
+  try { A = await api("/api/audit"); } catch (err) { /* the static demo has no check */ }
+  if (tab !== "review") return;
+  auditGroups = A.groups;
+  auditLeft = A.groups.reduce((a, g) => a + g.n, 0);
+  const badge = document.querySelector('[data-tab="review"] .n');
+  const total = need.length + dif.length + auditLeft;
+  if (badge) badge.textContent = total;
+  const sec = (title, note) => `<div class="card"><h2>${title}</h2><p class="note" style="margin:0">${note}</p></div>`;
+  $("list").innerHTML = (total ? "" : `<div class="card"><h2>Nothing to review 🎉</h2><p class="note" style="margin:0">Everything is filed. New statements will bring new items here.</p></div>`)
+    + (need.length ? sec(`The AI is unsure (${need.length})`, "Approve with ✓ or pick the right category. Each answer teaches the app, and similar ones are filed for you.")
+        + `<div class="list" style="margin-bottom:16px">${rowsHtml(need)}</div>` : "")
+    + (A.groups.length ? auditHtml(A) : "")
+    + (dif.length ? sec(`Differs from my rules (${dif.length})`, "Your earlier answer, or a memory rule, disagrees with your current rules of thumb. Keep yours or use the rule.")
+        + `<div class="list" style="margin-bottom:16px">${rowsHtml(dif, "differs")}</div>` : "");
 }
 
 function drawerHtml(t) {
@@ -577,13 +600,12 @@ function renderLearned() {
 // Why: with only the review queue, memory never learns my conventions where the AI was confidently "right"
 // by the generic definition (E2 with my golden labels: 3-7% silent errors a month vs ~1% after one audit).
 let auditGroups = null;
-async function renderAudit() {
-  $("hint").textContent = "";
-  let A; try { A = await api("/api/audit"); auditGroups = A.groups; } catch (err) { $("list").innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
-  const left = auditGroups.reduce((a, g) => a + g.n, 0), checked = S.txns.filter(t => t.src === "you" || t.src === "memory").length;
+function auditHtml(A) {
+  const left = A.groups.reduce((a, g) => a + g.n, 0), checked = S.txns.filter(t => t.src === "you" || t.src === "memory").length;
   const keyLabel = k => k.replace(/^\^/, "").replace(/\\(.)/g, "$1");
   const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("");
-  $("list").innerHTML = `<div class="card"><h2>Check the AI's work, once</h2>
+  const auditGroups = A.groups;
+  return `<div class="card"><h2>Check the AI's work, once (${left})</h2>
       <p class="note">The AI filed these on its own because it was sure. Sure by the general definition is not always right for you
       (is grocery delivery "groceries" or a "subscription"?). Check each merchant once: your answer becomes memory, so next month is filed your way.
       Testing with my own labels showed this one-time check cuts silent errors from 3–7% a month to about 1%.</p>
@@ -609,7 +631,8 @@ document.addEventListener("click", async e => {
   if (!b || !auditGroups) return;
   const g = auditGroups[+(b.dataset.auditOk ?? b.dataset.auditFix ?? b.dataset.auditOne)];
   if (b.dataset.auditOne !== undefined) {
-    tab = "auto"; $("q").value = g.examples[0].description.split(/\s+/).slice(0, 2).join(" "); return render();
+    tab = "data"; dataView = "all"; $("fSrc").value = "ai_high";
+    $("q").value = g.examples[0].description.split(/\s+/).slice(0, 2).join(" "); return render();
   }
   const cat = b.dataset.auditFix !== undefined ? document.querySelector(`[data-audit-cat="${b.dataset.auditFix}"]`).value : g.category;
   b.disabled = true;
@@ -632,7 +655,7 @@ let spendView = "paid";
 async function renderSpending() {
   $("list").innerHTML = `<div class="empty">Loading…</div>`;
   const [D, G, SUM, ACT] = await Promise.all([api(`/api/spending?view=${spendView}`), api("/api/goal"), api("/api/summary"), api("/api/actions")]);
-  if (tab !== "spending") return;
+  if (tab !== "home") return;
   const num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
   const months = D.months.map(m => ({...m, gross: num(m.gross), paidback: num(m.paidback), net: num(m.net),
                                       total_net: parseFloat(m.total_net)}));
@@ -989,12 +1012,16 @@ document.addEventListener("click", async e => {
   } catch (err) { toast("Error: " + err.message); }
 });
 
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-dview]");
+  if (v) { e.preventDefault(); dataView = v.dataset.dview; openDrawer = null; render(); }
+});
 document.addEventListener("change", e => {
   if (e.target.dataset.act === "change") {
     const id = e.target.closest(".row").dataset.id, t = S.txns.find(x => x.txn_id === id);
     openDrawer = {id, category: e.target.value, pattern: t.pattern, preview: null};
     render();
-  } else if (["fMonth", "fAcct", "fCat"].includes(e.target.id)) render();
+  } else if (["fMonth", "fAcct", "fCat", "fSrc"].includes(e.target.id)) render();
 });
 $("q").addEventListener("input", render);
 if (window.CLOUD) {

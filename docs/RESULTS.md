@@ -525,3 +525,11 @@ procedure on my real Aug–Oct data, private):
 
 On synthetic data merchants repeat, so the check already shrinks on its own and trust adds little. On my real data,
 with about 10 new merchants a month, it halves the monthly check with no loss of precision.
+
+### Simpler app: twelve tabs to five (2026-11-07)
+
+The features above had grown the app to twelve tabs, many of them views I needed for evaluation rather than for
+using it. Goal stated by me: more precision with less effort, not more features. Now: **Home, To review, Ask, Does
+it fit?, My data**. "To review" merges the review queue, the merchant check and the rules conflicts into one queue
+with one count; the per-source views (AI filed, from memory, decided by me, all) became one filter in My data.
+No feature that improves precision was removed.
