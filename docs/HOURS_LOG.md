@@ -13,6 +13,7 @@ activity lines from the work done in a session, but the hours must be your real 
 | 2026-11-06 (evening) | 3 | Implementation & testing | (With Claude Code.) Built the spending view on my real data: net spending by category and month, with the roommate's half of the rent and friends' paybacks netted out. Partial months are excluded from averages, rent paid at month end counts for the next month, and Venmo cash-outs are a flagged estimate until I import Venmo. Broke down travel (flights, lodging, on the trip, paybacks) with a view by month of the trip, which showed the average is about $4.5k, not $5.2k. Found a $1,245 Copa charge for a ticket I never took and started a dispute. Built "Does it fit?" (cash projection against my minimums), the savings-goal status, and an AI summary whose numbers are all checked against the code's results. Wrote 26 unit tests worked out by hand; one caught a rounding bug. |
 | 2026-11-07 | 1 | Testing, evaluation, and iteration | Online version: created my account (login worked on the first try), uploaded 9 of my Bank of America statements (Aug–Oct, 225 transactions), and reviewed every transaction the app asked about. My answers taught the app as I went: 76 answers; 36 more transactions were filed by the 54 rules it learned. Comparing with my earlier local review showed my own labels differ on some conventions (group dinners: eating out or friends & gifts; reimbursements: income or reimbursable). |
 | 2026-11-07 (evening) | 4 | Testing, evaluation, and iteration | Rules of thumb for my categories. Answered the 7-question rubric and re-filed my 225 online transactions with it: agreement with my own labels fell from 71% to 67%, because my stated rules contradicted my reviews (group dinners, school paybacks). Reviewed the AI's suggested rules (accepted some, rejected others), wrote my own, and re-checked the 28 earlier answers that disagreed with my new rules (changed 13, kept 15). Final: 87% agreement and no confident contradictions. Decided that rules must be learned from what I do, not only from what I say. |
+| 2026-11-07 (night) | 0.5 | Testing, evaluation, and iteration | Blind golden labels: labeled all 76 descriptors of the held-out synthetic test world without seeing the generator's or the model's answers (715 transactions). My labels differ from the generator's on 13%, mostly conventions (pharmacy is health, streaming is entertainment, cloud storage is education). |
 
 ## Totals by phase
 
@@ -21,6 +22,6 @@ activity lines from the work done in a session, but the hours must be your real 
 | Project selection and problem definition | 4 | 15 |
 | Focused research and project design | 6 | 5.5 |
 | Implementation | 20 | 7.5 (combined with testing: 1.5 on 10-26, 3 + 3 on 11-06) |
-| Testing, evaluation, and iteration | 10 | 5 (11-07: 1 online review + 4 rules of thumb) |
+| Testing, evaluation, and iteration | 10 | 5.5 (11-07: 1 online review + 4 rules of thumb + 0.5 golden labels) |
 | Documentation, log, and submission | 5 | |
-| **Total** | **45** | **33** |
+| **Total** | **45** | **33.5** |
