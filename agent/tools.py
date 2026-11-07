@@ -278,3 +278,23 @@ def travel_breakdown(rows, today):
                                         "net": sum((by[m][k] for k in kinds), Decimal(0))} for m in months],
             "flights": sorted(flights, key=lambda f: f.get("travel_date") or f["paid_on"]),
             "prepaid_upcoming": sum((f["amount"] for f in flights if f["upcoming"]), Decimal(0))}
+
+
+ARRIVAL = _re.compile(r"ARRIVAL DATE (\d\d)/(\d\d)/(\d\d)")
+
+
+def trip_month(row):
+    """The month a travel expense is used: a flight's travel date, a hotel's arrival date,
+    otherwise the month it was paid (e.g. Airbnb, whose statement line has no stay dates)."""
+    info = flight_info(row) if travel_kind(row) == "flights" else None
+    if info:
+        return info["travel_date"][:7]
+    m = ARRIVAL.search(row.get("memo") or "")
+    if m:
+        return f"20{m[3]}-{m[1]}"
+    return row.get("month") or row["date"][:7]
+
+
+def by_trip_month(rows):
+    """Copy of rows where travel counts in the month of the trip instead of the month paid."""
+    return [{**r, "month": trip_month(r)} if r["category"] == "travel" else r for r in rows]

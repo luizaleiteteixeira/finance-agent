@@ -262,9 +262,10 @@ function niceStep(range) {
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
 
+let spendView = "paid";
 async function renderSpending() {
   $("list").innerHTML = `<div class="empty">Loading…</div>`;
-  const D = await api("/api/spending");
+  const D = await api(`/api/spending?view=${spendView}`);
   if (tab !== "spending") return;
   const num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
   const months = D.months.map(m => ({...m, gross: num(m.gross), paidback: num(m.paidback), net: num(m.net),
@@ -334,7 +335,16 @@ async function renderSpending() {
 
   const cov = D.coverage ? `${fmtRange(D.coverage[0])} – ${fmtRange(D.coverage[1])}` : "";
   $("list").className = "spend";
+  const viewNote = spendView === "trip"
+    ? "Travel counts in the month of the trip (flight date, hotel arrival). Months after my last statement only show trips I already paid for."
+    : "Travel counts in the month I paid for it (what left my accounts).";
   $("list").innerHTML = `
+    <div class="filters" style="align-items:center">
+      <span class="why">Count travel in:</span>
+      <button class="act ${spendView === "paid" ? "primary" : ""}" data-view="paid">the month I paid</button>
+      <button class="act ${spendView === "trip" ? "primary" : ""}" data-view="trip">the month of the trip</button>
+      <span class="why">${viewNote}</span>
+    </div>
     <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
     <div class="card">
       <h2>What I really spent each month</h2>
@@ -470,6 +480,8 @@ function renderRules() {
 }
 
 document.addEventListener("click", async e => {
+  const v = e.target.closest("[data-view]");
+  if (v) { spendView = v.dataset.view; return renderSpending(); }
   const b = e.target.closest("[data-tab],[data-act]");
   if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; openDrawer = null; return render(); }

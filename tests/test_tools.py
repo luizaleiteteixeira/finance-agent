@@ -7,7 +7,7 @@ import unittest
 from datetime import date
 from decimal import Decimal as D
 
-from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month, travel_breakdown, trip_fit
+from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month, travel_breakdown, trip_fit, by_trip_month
 
 
 class Coverage(unittest.TestCase):
@@ -169,6 +169,23 @@ class Travel(unittest.TestCase):
         self.assertFalse(f["SFO/ORD"]["upcoming"])
         self.assertEqual(f["PTY/SFO"]["travel_date"], "2027-01-03")    # flight dated before purchase -> next year
         self.assertEqual(r["prepaid_upcoming"], D("1799.03"))
+
+
+
+class TripMonth(unittest.TestCase):
+    def test_flights_and_hotels_move_to_trip_month(self):
+        rows = [
+            {"date": "2026-09-27", "amount": "-1499.03", "category": "travel", "description": "COPA AIR 23",
+             "memo": "LUIZA LEITETEIXEIRA 12/05 SFO/PTY ONEWAY"},
+            {"date": "2026-08-01", "amount": "-240.07", "category": "travel", "description": "COURTYARD SEDONA",
+             "memo": "ARRIVAL DATE 07/31/26"},
+            {"date": "2026-08-23", "amount": "-6957.81", "category": "travel", "description": "AIRBNB * H", "memo": ""},
+            {"date": "2026-09-27", "amount": "-20.00", "category": "dining", "description": "COPA AIR", "memo": "LUIZA 12/05 SFO/PTY"},
+        ]
+        got = [r.get("month") for r in by_trip_month(rows)]
+        self.assertEqual(got, ["2026-12", "2026-07", "2026-08", None])
+        r = spending_by_month(by_trip_month(rows))
+        self.assertEqual({m["month"] for m in r["months"]}, {"2026-07", "2026-08", "2026-09", "2026-12"})
 
 
 if __name__ == "__main__":

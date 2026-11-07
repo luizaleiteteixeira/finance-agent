@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
-from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit  # noqa: E402
+from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -83,9 +83,10 @@ class Store:
                        "start_month": today}
         return to_json(r)
 
-    def spending(self):
+    def spending(self, view="paid"):
         rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
-        result = spending_by_month(rows, *self.coverage)
+        result = spending_by_month(by_trip_month(rows) if view == "trip" else rows, *self.coverage)
+        result["view"] = view
         for m in result["months"]:
             m["estimated"] = m["month"] in estimated
         from datetime import date
@@ -189,8 +190,8 @@ def make_handler(store, port):
                         for c in categories()]
                 rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
                 self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules})
-            elif self.path == "/api/spending":
-                self._json(200, store.spending())
+            elif self.path in ("/api/spending", "/api/spending?view=paid", "/api/spending?view=trip"):
+                self._json(200, store.spending("trip" if self.path.endswith("=trip") else "paid"))
             else:
                 self._json(404, {"error": "not found"})
 
