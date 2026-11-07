@@ -156,12 +156,13 @@ class CloudStore(Store):
             st = cls.__new__(cls)
             st._load_mine(db)
         st.db, st.uid, st.dataset = db, uid, dataset
-        rows = db.select("user_state", f"select=memory,actions,plan&dataset=eq.{dataset}")
+        rows = db.select("user_state", f"select=memory,actions,plan,rubric&dataset=eq.{dataset}")
         if rows:
             st._memory, st._actions, st._plan = rows[0]["memory"], rows[0]["actions"], rows[0]["plan"]
+            st._rubric = rows[0].get("rubric")
         else:   # first visit: the demo starts from the persona's memory, "mine" from nothing
             st._memory = json.loads((DEMO / "memory.json").read_text()) if dataset == "demo" else {"rules": []}
-            st._actions, st._plan = {}, None
+            st._actions, st._plan, st._rubric = {}, None, None
         st._decisions = {d["txn_id"]: {"category": d["category"], "decided_at": d["decided_at"]}
                          for d in db.select("decisions", f"select=txn_id,category,decided_at&dataset=eq.{dataset}")}
         return st
@@ -188,7 +189,8 @@ class CloudStore(Store):
     # --- storage hooks -------------------------------------------------------------------------
     def _save_state(self):
         self.db.upsert("user_state", {"user_id": self.uid, "dataset": self.dataset, "memory": self._memory,
-                                      "actions": self._actions, "plan": self._plan, "updated_at": now()},
+                                      "actions": self._actions, "plan": self._plan, "rubric": self._rubric,
+                                      "updated_at": now()},
                        "user_id,dataset")
 
     def reconciliation(self):
@@ -210,6 +212,15 @@ class CloudStore(Store):
         inc = sum(float(t["amount"]) for t in self.resolve() if t["category"] == "income"
                   and start.isoformat() <= t["date"] <= end.isoformat())
         return round(inc / max(1, len(months)), 2)
+
+    def rubric(self):
+        return self._rubric or {}
+
+    def save_rubric(self, answers):
+        from agent.rubric import clean
+        self._rubric = clean(answers)
+        self._save_state()
+        return self._rubric
 
     def save_plan(self, inflow, checking_min, savings_min):
         self._plan = {"floors": {"bofa_checking": checking_min, "bofa_savings": savings_min},

@@ -27,7 +27,7 @@ def safe_name(name):
     return "".join(c for c in name if c.isalnum() or c in "._- ")[:120] or "statement.pdf"
 
 
-def categorize(rows, use_llm):
+def categorize(rows, use_llm, conventions=None):
     """{txn_id: {category, confidence, reason}}, cost."""
     if not use_llm:
         from agent.rules import categorize as rule
@@ -42,7 +42,7 @@ def categorize(rows, use_llm):
     cli = client()
     out, cost = {}, 0.0
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for good, c in pool.map(lambda b: categorize_batch(cli, b, "upload-online", RUN_DIR), batches):
+        for good, c in pool.map(lambda b: categorize_batch(cli, b, "upload-online", RUN_DIR, conventions), batches):
             out.update(good)
             cost += c
     return out, cost
@@ -82,8 +82,9 @@ def upload(db, uid, data, filename):
             check_budget(db)
         except ValueError:
             use_llm = False
+    conventions = my_conventions(db)
     try:
-        answers, cost = categorize(new, use_llm)
+        answers, cost = categorize(new, use_llm, conventions)
     except Exception as e:   # the AI is a convenience: never lose an upload because of it
         print(f"categorization failed, using rules: {type(e).__name__}: {e}", flush=True)
         use_llm = False
@@ -103,6 +104,37 @@ def upload(db, uid, data, filename):
     unsure = sum(1 for r in new if answers[r["txn_id"]]["confidence"] != "high" or needs_context(r))
     return {"kind": kind, "period": check["period"], "transactions": len(rows), "new": len(new),
             "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5)}
+
+
+def my_conventions(db):
+    """The user's rules of thumb as categorizer instructions (defaults where unanswered)."""
+    from agent.rubric import instructions
+    rows = db.select("user_state", "select=rubric&dataset=eq.mine")
+    return instructions((rows[0].get("rubric") if rows else None) or {})
+
+
+def recategorize(db, uid):
+    """Re-file the AI layer of all my uploaded transactions with my current rules of thumb.
+    My decisions and memory rules are untouched (they still win)."""
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise ValueError("AI categorization is not switched on.")
+    check_budget(db)
+    since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    if len(db.select("usage", "select=id&kind=eq.upload&at=gte." + q(since))) >= UPLOADS_PER_DAY:
+        raise ValueError("You have reached today's limit of AI runs; please continue tomorrow.")
+    rows = db.select("my_transactions", "select=*&limit=20000")
+    if not rows:
+        raise ValueError("Upload a statement first.")
+    txns = [{"txn_id": r["txn_id"], "account_id": r["account_id"], "date": r["date"], "description": r["description"],
+             "memo": r["memo"], "amount": f"{float(r['amount']):.2f}", "currency": "USD"} for r in rows]
+    answers, cost = categorize(txns, True, my_conventions(db))
+    db.upsert("my_transactions", [{**{k: r[k] for k in ("user_id", "txn_id", "account_id", "date", "description",
+                                                          "memo", "amount", "source")},
+                                   "category": answers[r["txn_id"]]["category"],
+                                   "confidence": answers[r["txn_id"]]["confidence"],
+                                   "reason": answers[r["txn_id"]]["reason"][:1000]} for r in rows], "user_id,txn_id")
+    db.insert("usage", {"user_id": uid, "kind": "upload", "cost_usd": round(cost, 6)})
+    return {"recategorized": len(rows), "cost_usd": round(cost, 5)}
 
 
 def statements(db):

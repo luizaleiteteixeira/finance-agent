@@ -87,6 +87,15 @@ class handler(BaseHTTPRequestHandler):
                 db.user_id()
                 delete_all(db)
                 return self._json(200, {"ok": True})
+            if path == "/api/my/recategorize" and method == "POST":
+                from cloud.upload import recategorize
+                return self._json(200, recategorize(db, db.user_id()))
+            if path.startswith("/api/my/rubric"):
+                from agent.rubric import questions
+                mine = CloudStore.for_user(db, "mine")
+                if method == "POST":
+                    mine.save_rubric((json.loads(raw or b"{}") or {}).get("answers", {}))
+                return self._json(200, {"questions": questions(), "answers": mine.rubric()})
             store = CloudStore.for_user(db, dataset)
             body = json.loads(raw or b"{}") if method == "POST" else None
             if path == "/api/my/plan" and method == "POST":

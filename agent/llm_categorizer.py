@@ -77,9 +77,13 @@ def client():
     return OpenAI(api_key=key, max_retries=2, timeout=120.0)
 
 
-def system_prompt():
+def system_prompt(conventions=None):
     cats = "\n".join(f"- {c['id']}: {c['description']}" for c in categories())
-    return SYSTEM.format(categories=cats)
+    out = SYSTEM.format(categories=cats)
+    if conventions:   # the user's own rules of thumb (agent/rubric.py) win over the general guidance
+        out += ("\n\nTHE USER'S OWN CONVENTIONS. Follow these over the general guidance above when they apply. "
+                "Use the memo to tell what a payment between people was for:\n" + conventions)
+    return out
 
 
 def user_prompt(batch):
@@ -89,11 +93,11 @@ def user_prompt(batch):
     return "Transactions (JSON, one per line):\n" + "\n".join(json.dumps(x, ensure_ascii=False) for x in lines)
 
 
-def call(cli, batch, run_id, run_dir):
+def call(cli, batch, run_id, run_dir, conventions=None):
     t0 = time.time()
     resp = cli.responses.create(
         model=MODEL, reasoning={"effort": "none"}, max_output_tokens=60 * len(batch) + 200,
-        input=[{"role": "system", "content": system_prompt()},
+        input=[{"role": "system", "content": system_prompt(conventions)},
                {"role": "user", "content": user_prompt(batch)}],
         text={"format": {"type": "json_schema", "name": "categories", "schema": SCHEMA, "strict": True}},
     )
@@ -130,17 +134,17 @@ def validate(batch, items):
     return {batch[i]["txn_id"]: it for i, it in good.items()}, missing
 
 
-def categorize_batch(cli, batch, run_id, run_dir):
+def categorize_batch(cli, batch, run_id, run_dir, conventions=None):
     """One batch: call, validate, one retry in halves for anything missing; never guess.
     Returns ({txn_id: answer}, cost_usd)."""
-    items, cost = call(cli, batch, run_id, run_dir)
+    items, cost = call(cli, batch, run_id, run_dir, conventions)
     good, missing = validate(batch, items)
     if missing:
         half = (len(missing) + 1) // 2
         still = []
         for part in (missing[:half], missing[half:]):
             if part:
-                items2, cost2 = call(cli, part, run_id, run_dir)
+                items2, cost2 = call(cli, part, run_id, run_dir, conventions)
                 good2, left = validate(part, items2)
                 good.update(good2)
                 still += left

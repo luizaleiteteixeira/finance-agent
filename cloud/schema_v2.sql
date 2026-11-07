@@ -98,3 +98,8 @@ as $$
 $$;
 revoke all on function public.app_spend_today() from public, anon;
 grant execute on function public.app_spend_today() to authenticated;
+
+-- v3 (2026-11-07): each user's rules of thumb (config/rubric.json answers), kept with their own data.
+alter table public.user_state add column if not exists rubric jsonb;
+alter table public.user_state add constraint user_state_rubric_shape
+  check (rubric is null or (jsonb_typeof(rubric) = 'object' and pg_column_size(rubric) < 4000));

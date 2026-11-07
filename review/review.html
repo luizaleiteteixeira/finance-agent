@@ -305,13 +305,29 @@ async function start() {
 }
 
 // "My statements" (online, signed in): upload BofA PDFs, set my plan, delete everything.
-let mineInfo = null, uploading = [];
+let mineInfo = null, uploading = [], rubric = null;
+function rubricCard(st) {
+  if (!rubric) return "";
+  const set = Object.keys(rubric.answers || {}).length > 0;
+  return `<div class="card" style="${set ? "" : "border:2px solid var(--accent)"}"><h2>${set ? "My rules of thumb" : "Start here: my rules of thumb"}</h2>
+    <p class="note">Some categories are personal conventions: a dinner with friends can be "eating out" for one person and "friends & gifts" for another. Tell the app yours once; the AI follows them when it files your transactions. You can change them any time.</p>
+    <form id="rubricForm">${rubric.questions.map(q => {
+      const pick = (rubric.answers || {})[q.id] || q.default;
+      return `<fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:600;margin-bottom:4px">${esc(q.situation)}</legend>
+        ${q.options.map(o => `<label style="display:block;font-size:13.5px;margin:2px 0"><input type="radio" name="${q.id}" value="${o.id}" ${o.id === pick ? "checked" : ""}> ${esc(o.label)}${o.id === q.default ? ' <span class="why">(default)</span>' : ""}</label>`).join("")}
+      </fieldset>`; }).join("")}
+      <button class="act primary" type="submit">Save my rules</button>
+      ${st.length && window.CLOUD.live ? `<button class="act" type="button" id="recat">Re-file the AI's answers with my rules</button>
+        <span class="why">Keeps every decision and memory rule of yours; only the AI's own answers change.</span>` : ""}
+    </form></div>`;
+}
 async function renderMine() {
   $("hint").textContent = "";
   if (!mineInfo) { try { mineInfo = await api("/api/my/statements"); } catch (err) { mineInfo = {statements: [], error: err.message}; } }
+  if (!rubric) { try { rubric = await api("/api/my/rubric"); } catch (err) { rubric = null; } }
   const st = mineInfo.statements || [];
   const live = window.CLOUD.live;
-  $("list").innerHTML = `<div class="card"><h2>My statements</h2>
+  $("list").innerHTML = rubricCard(st) + `<div class="card"><h2>My statements</h2>
       <p class="note">Upload Bank of America PDF statements (checking, savings or Visa). Each statement must reconcile to the cent before anything is saved, and the PDF itself is not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} statements a day.</p>
       <p class="note"><b>Private:</b> only you can see these rows. Every table has Row Level Security, so the database refuses anyone else's request, including the app's own if it asked for someone else's data.</p>
       <form id="upForm" class="tripform"><input id="upFiles" type="file" accept="application/pdf,.pdf" multiple required style="flex:1;min-width:220px;width:auto">
@@ -352,6 +368,12 @@ document.addEventListener("submit", async e => {
       DATASET = "mine"; try { localStorage.setItem("dataset", "mine"); } catch (err) {}
       toast("Uploaded. Your data is under My statements."); await start(); tab = "mine"; render();
     } else renderMine();
+  } else if (e.target.id === "rubricForm") {
+    e.preventDefault();
+    const answers = {};
+    rubric.questions.forEach(q => { const x = e.target.querySelector(`input[name="${q.id}"]:checked`); if (x) answers[q.id] = x.value; });
+    try { rubric = await api("/api/my/rubric", {answers}); toast("Rules of thumb saved"); renderMine(); }
+    catch (err) { toast("Error: " + err.message); }
   } else if (e.target.id === "planForm") {
     e.preventDefault();
     if (DATASET !== "mine") return toast("Switch to My statements first");
@@ -360,6 +382,12 @@ document.addEventListener("submit", async e => {
       toast("Plan saved");
     } catch (err) { toast("Error: " + err.message); }
   }
+});
+document.addEventListener("click", async e => {
+  if (e.target.id !== "recat") return;
+  e.target.disabled = true; e.target.textContent = "Re-filing… (about 30 seconds)";
+  try { const r = await api("/api/my/recategorize", {}); toast(`Re-filed ${r.recategorized} transactions`); mineInfo = null; await start(); tab = "mine"; render(); }
+  catch (err) { toast("Error: " + err.message); e.target.disabled = false; e.target.textContent = "Re-file the AI's answers with my rules"; }
 });
 document.addEventListener("click", async e => {
   if (e.target.id !== "delMine") return;
