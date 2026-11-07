@@ -32,6 +32,10 @@ class Verify(unittest.TestCase):
         self.assertTrue(r["advice"])
         self.assertFalse(verify("Move $322 from savings to checking.", FACTS)["ok"])
 
+    def test_declining_sentence_is_not_advice(self):
+        self.assertTrue(verify("I can\u2019t advise on whether or when to buy Bitcoin. You are $322 above your minimums.", FACTS)["ok"])
+        self.assertFalse(verify("I can't predict prices. You should buy bitcoin now.", FACTS)["ok"])   # advice in its own sentence
+
     def test_allowed_numbers_walks_nested_facts(self):
         self.assertTrue({"4453", "3835", "322", "4", "5"} <= allowed_numbers(FACTS))
 

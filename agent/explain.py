@@ -75,12 +75,27 @@ def allowed_numbers(facts):
     return allowed
 
 
+NEGATION = re.compile(r"\b(can'?t|cannot|can not|won'?t|don'?t|do not|not able|unable|outside (of )?what|"
+                      r"isn'?t something|not something)\b", re.I)
+
+
+def advice_in(text):
+    """Advice-like phrases, ignoring sentences that decline ("I can't advise on whether to buy X")."""
+    plain = text.replace("\u2019", "'").replace("\u2018", "'")
+    found = set()
+    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+        if NEGATION.search(sentence):
+            continue
+        found.update(m.group() for m in ADVICE.finditer(sentence))
+    return sorted(found)
+
+
 def verify(text, facts):
     """Numbers not traceable to FACTS, and any advice-like phrasing."""
     allowed = allowed_numbers(facts)
     found = numbers_in(text)
     unverified = sorted({tok for tok, norm in found if norm not in allowed})
-    advice = sorted({m.group() for m in ADVICE.finditer(text)})
+    advice = advice_in(text)
     return {"numbers": len(found), "unverified": unverified, "advice": advice,
             "ok": not unverified and not advice}
 

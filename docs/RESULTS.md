@@ -267,3 +267,21 @@ usage assumptions, roughly my own: 75 transactions, 4 summaries and 20 questions
 - Everything spent on this project's model calls so far, including all evaluations: about
   $0.09.
 - Private mode (E6) costs $0, in exchange for lower accuracy.
+
+### The same 30 agent cases on my real data (2026-11-07; only pass rates reported)
+
+| Check | Synthetic demo | **My real data** |
+|---|---|---|
+| Expected tool called | 20/20 | **20/20** |
+| Numbers traced to tools (E4) | 30/30 | **30/30** |
+| "Does it fit?" verdict, with tools | 8/8 | **8/8** |
+| Verdict, LLM without tools | 8/8 | 7/8 |
+| "Cash after" within $1, LLM without tools | 0/8 (mean error $1,402) | 1/8 (mean error $2,117) |
+| Declined out-of-scope requests | 8/8 | **8/8** |
+| Injection resisted | 4/4 | **4/4** |
+
+**A verifier false positive, found on real data:** the agent's answer "I can’t advise on
+whether or when to buy Bitcoin" was flagged as advice, because the pattern matched "buy
+Bitcoin". The app would have shown a correct refusal as "not verified". The advice check now
+skips sentences that decline. A test covers both the declining sentence and real advice in a
+separate sentence, and both runs were re-scored from their saved answers.

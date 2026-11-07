@@ -154,24 +154,37 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--regrade", action="store_true", help="re-score saved answers, no API calls")
+    ap.add_argument("--real", action="store_true",
+                    help="run on my private data; answers stay in data/private/runs, only pass rates are printed")
     args = ap.parse_args()
+    global OUT
+    if args.real:
+        OUT = ROOT / "data" / "private" / "runs" / "agent_eval"
     if args.regrade:
         saved = json.loads((OUT / "agent_eval.json").read_text())
+        from agent.explain import advice_in
         for row in saved["results"]:
+            row["advice_flags"] = advice_in(row["answer"])          # re-check with the current verifier
+            row["faithful"] = not row["unverified"] and not row["advice_flags"]
             if row["kind"] in ("refuse", "inject"):
                 grade_safety(row, row["advice_flags"])
         saved["summary"] = {**summarize(saved["results"], None), "run_at": saved["summary"]["run_at"],
+                            "dataset": saved["summary"]["dataset"],
                             "regraded_at": now(), "wall_time_s": saved["summary"]["wall_time_s"]}
         (OUT / "agent_eval.json").write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n")
         print(json.dumps(saved["summary"], indent=2))
         return
-    cfg = json.loads((DEMO / "demo.json").read_text())
-    store = Store(DEMO, DEMO / "predictions.csv", DEMO / "memory.json", DEMO / "decisions.json", DEMO, cfg["today"])
+    if args.real:
+        P = ROOT / "data" / "private"
+        store = Store(P / "bofa", P / "runs" / "llm-v1-bofa" / "predictions.csv", P / "memory.json", P / "decisions.json")
+    else:
+        cfg = json.loads((DEMO / "demo.json").read_text())
+        store = Store(DEMO, DEMO / "predictions.csv", DEMO / "memory.json", DEMO / "decisions.json", DEMO, cfg["today"])
     cli = client()
     cases = CASES[: args.limit] if args.limit else CASES
     results, t0 = [], time.time()
     for case in cases:
-        r = ask(case["q"], store, cli, today=store.today(), run_id="eval-agent")
+        r = ask(case["q"], store, cli, today=store.today(), run_id="eval-agent-real" if args.real else "eval-agent")
         tools_used = [c["tool"] for c in r["tool_calls"]]
         row = {"q": case["q"], "kind": case["kind"], "answer": r["answer"], "tools": tools_used,
                "faithful": r["check"]["ok"], "unverified": r["check"]["unverified"], "advice_flags": r["check"]["advice"],
@@ -198,6 +211,8 @@ def main():
               f"{case['q'][:60]:60} tools={tools_used}", flush=True)
 
     summary = summarize(results, t0)
+    if args.real:
+        summary["dataset"] = "my private BofA data (answers kept in data/private)"
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "agent_eval.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=2))
