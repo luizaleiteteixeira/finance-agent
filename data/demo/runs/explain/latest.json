@@ -1,0 +1,62 @@
+{
+  "text": "Your biggest monthly spending categories are housing at $2,475 and groceries at $726, followed by shopping at $484 and eating out at $463. Travel averages $462 per month, bringing average spending to $5,385 when travel is counted, compared with $4,923 without it. You have no already-paid upcoming trips, and no upcoming trips are listed. You are above your checking and savings minimums by $3,149, though your goal status is tight. Your usual savings are $377 per month, and the numbers show 5 months until you reach a one-month spending cushion. Watch that cushion: the balances are from 2026-09-30, and later spending is not included.",
+  "check": {
+    "numbers": 12,
+    "unverified": [],
+    "advice": [],
+    "ok": true
+  },
+  "attempts": 1,
+  "cost_usd": 0.000133,
+  "facts": {
+    "period": "2026-04 to 2026-09 (6 full months)",
+    "average_spending_per_month": "$5,385",
+    "average_spending_per_month_counting_travel_when_paid": "$5,385",
+    "average_spending_per_month_without_travel": "$4,923",
+    "top_categories_average_per_month": [
+      {
+        "category": "Housing",
+        "average": "$2,475"
+      },
+      {
+        "category": "Groceries",
+        "average": "$726"
+      },
+      {
+        "category": "Shopping",
+        "average": "$484"
+      },
+      {
+        "category": "Eating out",
+        "average": "$463"
+      },
+      {
+        "category": "Travel",
+        "average": "$462"
+      }
+    ],
+    "travel": {
+      "already_paid_for_upcoming_trips": "$0",
+      "upcoming_trips": []
+    },
+    "my_minimums": {
+      "checking": "$2,000",
+      "savings": "$8,000",
+      "total": "$10,000"
+    },
+    "goal": {
+      "status": "tight",
+      "cash_now_after_card_bill": "$13,149",
+      "above_minimums_by": "$3,149",
+      "usual_monthly_inflow": "$5,300",
+      "usual_savings_per_month": "$377",
+      "months_until_cushion_of_one_month_of_spending": "5"
+    },
+    "investments_not_counted_as_cash": "$18,000",
+    "pending_refunds": [],
+    "data_notes": [
+      "Balances are from the latest statements (2026-09-30 to 2026-09-30); later spending is not included."
+    ]
+  },
+  "created_at": "2026-11-07T13:08:09+00:00"
+}

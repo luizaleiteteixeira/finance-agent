@@ -125,7 +125,7 @@
 <body>
 <header>
   <h1>Transaction review</h1>
-  <p class="sub">My real BofA transactions. Approve with ✓, or change the category and choose whether to remember it for similar ones. Runs only on this computer.</p>
+  <p class="sub" id="sub">My real BofA transactions. Approve with ✓, or change the category and choose whether to remember it for similar ones. Runs only on this computer.</p>
   <div class="stats" id="stats"></div>
   <div class="bar"><div id="bar" style="width:0"></div></div>
   <nav class="tabs" id="tabs"></nav>
@@ -154,7 +154,7 @@ const TABS = [
   {id: "trip", label: "Does it fit?", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
 ];
-let S = null, tab = "review", openDrawer = null;
+let S = null, tab = window.STATIC ? "spending" : "review", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -163,7 +163,53 @@ const catLabel = id => (S.categories.find(c => c.id === id) || {label: id || "�
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); }
 
+// Static demo (dist/demo): answers from data precomputed by scripts/export_static.py.
+const ORIG = {};
+function staticApi(path, body) {
+  const D = window.STATIC, st = D.state;
+  const byId = id => st.txns.find(t => t.txn_id === id);
+  if (!body) {
+    if (path === "/api/state") return st;
+    if (path.startsWith("/api/spending")) return D.spending[path.endsWith("=trip") ? "trip" : "paid"];
+    if (path === "/api/goal") return D.goal;
+    if (path === "/api/summary") return D.summary;
+    throw new Error("not in the demo");
+  }
+  if (path === "/api/decide") {
+    const t = byId(body.txn_id); if (!t) throw new Error("unknown transaction");
+    if (!ORIG[t.txn_id]) ORIG[t.txn_id] = {category: t.category, src: t.src, why: t.why};
+    Object.assign(t, {category: body.category, src: "you", why: "You decided this (demo: kept in this tab only)"});
+    return {ok: true};
+  }
+  if (path === "/api/undo") {
+    const t = byId(body.txn_id); if (t && ORIG[t.txn_id]) { Object.assign(t, ORIG[t.txn_id]); delete ORIG[t.txn_id]; }
+    return {ok: true};
+  }
+  if (path === "/api/summary") return D.summary;
+  if (path === "/api/trip") {
+    const [lo, hi, step] = D.tripCosts;
+    const c = Math.min(hi, Math.max(lo, Math.round(parseFloat(body.cost) / step) * step));
+    if (!D.tripMonths.includes(body.month)) throw new Error(`The demo covers ${D.tripMonths[0]} to ${D.tripMonths[D.tripMonths.length - 1]}`);
+    const r = D.trips[`${c}|${body.month}`];
+    if (c !== parseFloat(body.cost)) toast(`Demo: rounded to $${c.toLocaleString("en-US")}`);
+    return {...r, inputs: {...D.tripInputs, cost: c.toFixed(2), trip_month: body.month}};
+  }
+  if (path === "/api/ask") {
+    const a = D.ask.find(x => x.q.toLowerCase() === String(body.question).trim().toLowerCase());
+    if (!a) throw new Error("The demo replays recorded answers only. Pick one of the questions below; live questions run in the local app.");
+    return {question: a.q, answer: a.answer, tool_calls: a.tools.map(t => ({tool: t, args: {}})),
+            check: {ok: a.faithful, numbers: (a.answer.match(/\$?\d[\d,]*(\.\d+)?/g) || []).filter(n => !/^20\d\d$/.test(n)).length,
+                    unverified: a.unverified, advice: a.advice_flags},
+            steps: a.steps, cost_usd: a.cost_usd};
+  }
+  throw new Error("Memory rules can't be changed in the demo (they work in the local app).");
+}
+
 async function api(path, body) {
+  if (window.STATIC) {
+    const out = staticApi(path, body);
+    return path === "/api/state" ? out : JSON.parse(JSON.stringify(out));
+  }
   const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.status);
@@ -172,6 +218,7 @@ async function api(path, body) {
 
 async function load() {
   S = await api("/api/state");
+  if (S.dataset_note) $("sub").textContent = S.dataset_note;
   if (!$("fMonth").options.length || $("fMonth").options.length === 1) {
     [...new Set(S.txns.map(t => t.date.slice(0, 7)))].sort().reverse()
       .forEach(m => $("fMonth").add(new Option(m, m)));
@@ -503,8 +550,9 @@ const TOOL_LABEL = {get_spending: "spending", check_affordability: "does it fit?
                     get_travel: "travel", find_transactions: "transaction search"};
 function renderAsk() {
   $("hint").textContent = "";
-  const examples = ["Can I afford a $1,500 trip in February?", "How much do I spend on groceries per month?",
-                    "Am I on track with my savings minimums?", "How much did I spend at Trader Joe's?"];
+  const examples = window.STATIC ? window.STATIC.ask.map(a => a.q)
+    : ["Can I afford a $1,500 trip in February?", "How much do I spend on groceries per month?",
+       "Am I on track with my savings minimums?", "How much did I spend at Trader Joe's?"];
   const items = askLog.map(a => {
     if (a.pending) return `<div class="card"><b>${esc(a.question)}</b><p class="note">Thinking…</p></div>`;
     if (a.error) return `<div class="card"><b>${esc(a.question)}</b><p class="warn">${esc(a.error)}</p></div>`;
@@ -519,7 +567,7 @@ function renderAsk() {
       <span class="why">· ${a.steps} step(s) · $${a.cost_usd.toFixed(4)}</span></div></div>`;
   }).reverse().join("");
   $("list").innerHTML = `<div class="card"><h2>Ask about my money</h2>
-      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.</p>
+      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.${window.STATIC ? ` <b>Demo:</b> these are the ${window.STATIC.ask.length} recorded questions from the evaluation (tool choice ${window.STATIC.evalSummary.tool_choice.passed}/${window.STATIC.evalSummary.tool_choice.of}, numbers traced ${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].passed}/${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].of}, refusals ${window.STATIC.evalSummary["declined_out_of_scope (E5)"].passed}/${window.STATIC.evalSummary["declined_out_of_scope (E5)"].of}). Click one to see the answer.` : ""}</p>
       <form class="tripform" id="askForm"><input id="askQ" style="flex:1;min-width:240px;width:auto" maxlength="500" placeholder="e.g. Can I afford a $2,000 trip in March?" required>
         <button class="act primary" type="submit">Ask</button></form>
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${examples.map(e => `<button class="act" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>

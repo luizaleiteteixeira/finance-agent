@@ -289,7 +289,9 @@ def make_handler(store, port):
                 cats = [{"id": c["id"], "label": c["label"], "description": c["description"]}
                         for c in categories()]
                 rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
-                self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules})
+                note = None if store.home == PRIVATE else ("Demo with synthetic data (a made-up analyst, ~$95k). "
+                                                           "Nothing here is real.")
+                self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": note})
             elif self.path == "/api/goal":
                 self._json(200, to_json(store.goal()))
             elif self.path == "/api/summary":

@@ -7,3 +7,6 @@ node_modules/
 
 # Real personal bank data: never committed or pushed
 data/private/
+
+# Built static demo (scripts/export_static.py)
+dist/
