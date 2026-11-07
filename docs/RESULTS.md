@@ -389,3 +389,25 @@ are confirmed and harden. Over three months the benefit is understated: the next
 
 On my local app, where my memory already covers most merchants, the guardrail sent only 6 more transactions to
 review (3 payments between people, 3 airline charges). Tests: `tests/test_learning.py` (7).
+
+### Real review with learning on (2026-11-07)
+
+I reviewed my 225 uploaded transactions online with learning on, in about an hour, until nothing was left to review.
+
+| Measure | Result |
+|---|---|
+| My answers (each ✓, correction or "approve all") | 76 |
+| Filed for me by rules learned from those answers | 36 |
+| Filed by the AI on its own (confident, not a person or airline) | 113 |
+| Rules: learned automatically / written by me | 54 / 6 |
+| Learned rules still suggest-only / confirmed at least once / hardened by two confirmations | 34 / 9 / 3 |
+| Left to review | 0 |
+
+**My own consistency.** The same 225 transactions were reviewed by me twice: in the local app (with 34 rules) and
+online. Where both final categories came from me (a decision or one of my rules), they agree on **72 of 105 (69%)**.
+The disagreements are conventions, not mistakes: a dinner I paid for a group is "eating out" in one review and
+"friends & gifts" in the other (10 + 5 cases), a payback is "reimbursable" or "income" (5), a trip cost
+"reimbursable" or "travel" (3). The categories that need context are also the ones where I am least consistent, so
+an "accuracy" against my labels has a ceiling well below 100%. This matches the synthetic finding that the leftover
+"errors" were label conventions only the user can settle. Next step: let the user fix such conventions once (e.g.
+"a group dinner I paid is eating out, net of what friends paid back") instead of per transaction.
