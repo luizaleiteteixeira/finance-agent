@@ -116,7 +116,7 @@ no transaction was dropped or duplicated by the parser.
 
 ## Deterministic tools: unit tests (E3, 2026-11-06/07)
 
-`tests/` holds 27 unit tests, each with an answer worked out by hand before running:
+`tests/` holds 35 tests (27 unit tests with answers worked out by hand, 4 for next actions, and an endpoint smoke test of the app on a copy of the demo):
 - coverage of statements and partial months;
 - net spending by category with paybacks, in cents;
 - rent paid at month end counting for the next month;
