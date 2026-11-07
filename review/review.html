@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction Review</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
+    --accent: #2f6f4f; --accent-soft: #e5f0ea; --warn: #8a5a00; --warn-soft: #fbf1dc;
+    --bad: #a3322a; --bad-soft: #f8e4e1; --info: #2c5d8f; --info-soft: #e3edf7; --in: #2f7a46;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --panel: #1f1f1d; --text: #ecebe6; --muted: #9b9a94; --line: #34332f;
+      --accent: #7cc39b; --accent-soft: #23362b; --warn: #e6b65c; --warn-soft: #3a2f1a;
+      --bad: #ef8a80; --bad-soft: #3d2220; --info: #8ab8e6; --info-soft: #1d2b3a; --in: #7cc39b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { padding: 20px clamp(16px, 4vw, 40px) 0; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+  .bar > div { height: 100%; background: var(--accent); transition: width .2s; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tab { padding: 8px 12px; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit;
+         border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab .n { background: var(--line); border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 14px clamp(16px, 4vw, 40px) 60px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filters input, .filters select, select.cat { font: inherit; padding: 6px 8px; border: 1px solid var(--line);
+         border-radius: 7px; background: var(--panel); color: var(--text); }
+  .filters input { flex: 1; min-width: 180px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .row { display: grid; grid-template-columns: 82px 1fr 110px 170px 150px 64px; gap: 10px; align-items: center;
+         padding: 9px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .date { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .desc { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-word; }
+  .memo { color: var(--warn); font-family: inherit; font-size: 12px; }
+  .acct { color: var(--muted); font-size: 12px; }
+  .amt { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .amt.in { color: var(--in); }
+  select.cat { width: 100%; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; cursor: help; }
+  .b-you { background: var(--accent-soft); color: var(--accent); }
+  .b-memory { background: var(--info-soft); color: var(--info); }
+  .b-ai_high { background: var(--line); color: var(--muted); }
+  .b-ai_medium, .b-ai_low { background: var(--warn-soft); color: var(--warn); }
+  .why { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  button.act { font: inherit; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+               background: var(--panel); color: var(--text); cursor: pointer; }
+  button.ok { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+  .drawer { grid-column: 1 / -1; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .drawer .opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .drawer input { font: 12.5px ui-monospace, Menlo, monospace; padding: 6px 8px; border: 1px solid var(--line);
+                  border-radius: 7px; background: var(--panel); color: var(--text); flex: 1; min-width: 220px; }
+  .preview { margin-top: 10px; font-size: 13px; }
+  .preview table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .preview td { padding: 3px 6px; border-top: 1px solid var(--line); font-size: 12.5px; }
+  .preview tr.risky td { background: var(--bad-soft); }
+  .warn { color: var(--bad); font-weight: 600; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); }
+  .rules .row { grid-template-columns: 120px 1fr 140px 1fr 70px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 860px) {
+    .row { grid-template-columns: 1fr auto; }
+    .row .date { grid-column: 1 / -1; }
+    .row .acct { display: none; }
+    .rules .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Transaction review</h1>
+  <p class="sub">My real BofA transactions. Approve with ✓, or change the category and choose whether to remember it for similar ones. Runs only on this computer.</p>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><div id="bar" style="width:0"></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main>
+  <div id="filtersWrap" class="filters">
+    <input id="q" type="search" placeholder="Search description or memo">
+    <select id="fMonth"><option value="">All months</option></select>
+    <select id="fAcct"><option value="">All accounts</option></select>
+    <select id="fCat"><option value="">All categories</option></select>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="list" id="list"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TABS = [
+  {id: "review", label: "Needs review", hint: "The AI was unsure about these. Approve or correct each one."},
+  {id: "auto", label: "AI filed, not checked", hint: "The AI filed these on its own with high confidence. Skim them: every ✓ or correction here measures how often its confident answers are right."},
+  {id: "memory", label: "From my memory", hint: "Filed by a rule made from my earlier answers. Change one if a rule got it wrong."},
+  {id: "you", label: "Decided by me", hint: "Transactions I approved or corrected one by one. Undo puts them back to memory or AI."},
+  {id: "all", label: "All", hint: "Every transaction."},
+  {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
+];
+let S = null, tab = "review", openDrawer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const SRC = {you: "You", memory: "Memory", ai_high: "AI · sure", ai_medium: "AI · unsure", ai_low: "AI · unsure"};
+const catLabel = id => (S.categories.find(c => c.id === id) || {label: id || "—"}).label;
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); }
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+async function load() {
+  S = await api("/api/state");
+  if (!$("fMonth").options.length || $("fMonth").options.length === 1) {
+    [...new Set(S.txns.map(t => t.date.slice(0, 7)))].sort().reverse()
+      .forEach(m => $("fMonth").add(new Option(m, m)));
+    [...new Set(S.txns.map(t => t.account_name))].forEach(a => $("fAcct").add(new Option(a, a)));
+    S.categories.forEach(c => $("fCat").add(new Option(c.label, c.id)));
+  }
+  render();
+}
+
+function inTab(t) {
+  if (tab === "review") return t.src === "ai_medium" || t.src === "ai_low";
+  if (tab === "auto") return t.src === "ai_high";
+  if (tab === "memory") return t.src === "memory";
+  if (tab === "you") return t.src === "you";
+  return true;
+}
+
+function render() {
+  const T = S.txns, n = T.length, cnt = s => T.filter(t => s.includes(t.src)).length;
+  const review = cnt(["ai_medium", "ai_low"]), you = cnt(["you"]), mem = cnt(["memory"]), auto = cnt(["ai_high"]);
+  $("stats").innerHTML = [
+    [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("bar").style.width = (100 * (n - review) / n) + "%";
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length};
+  $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}<span class="n">${counts[x.id]}</span></button>`).join("");
+  $("hint").textContent = TABS.find(x => x.id === tab).hint;
+  $("filtersWrap").style.display = tab === "rules" ? "none" : "";
+  if (tab === "rules") return renderRules();
+
+  const q = $("q").value.toLowerCase(), m = $("fMonth").value, a = $("fAcct").value, c = $("fCat").value;
+  const rows = T.filter(t => inTab(t)
+      && (!q || (t.description + " " + t.memo).toLowerCase().includes(q))
+      && (!m || t.date.startsWith(m)) && (!a || t.account_name === a) && (!c || t.category === c))
+    .sort((x, y) => y.date.localeCompare(x.date));
+  if (!rows.length) { $("list").innerHTML = `<div class="empty">${tab === "review" ? "Nothing left to review 🎉" : "No transactions here."}</div>`; return; }
+  const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("")
+                    + (id ? "" : `<option value="" selected>— none —</option>`);
+  $("list").innerHTML = rows.map(t => {
+    const amt = parseFloat(t.amount);
+    return `<div class="row" data-id="${t.txn_id}">
+      <div class="date">${t.date}</div>
+      <div><div class="desc">${esc(t.description)}</div>${t.memo ? `<div class="memo">${esc(t.memo)}</div>` : ""}
+        ${t.src !== "ai_high" && t.src !== "you" ? `<div class="why">${esc(t.why)}</div>` : ""}</div>
+      <div class="acct">${esc(t.account_name)}</div>
+      <div class="amt ${amt > 0 ? "in" : ""}">${money(amt)}</div>
+      <div><select class="cat" data-act="change">${opts(t.category)}</select>
+        <div style="margin-top:4px"><span class="badge b-${t.src}" title="${esc(t.why)}">${SRC[t.src]}</span></div></div>
+      <div>${t.src === "you"
+        ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
+        : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
+      ${openDrawer && openDrawer.id === t.txn_id ? drawerHtml(t) : ""}
+    </div>`;
+  }).join("");
+}
+
+function drawerHtml(t) {
+  const d = openDrawer, p = d.preview;
+  let prev = "";
+  if (p) {
+    const risky = new Set(p.risky);
+    prev = `<div class="preview">This rule matches <b>${p.matches}</b> transaction(s) and would change <b>${p.changes.length}</b>
+      ${p.kept_by_you ? ` (${p.kept_by_you} decided by me stay as they are)` : ""}.
+      ${p.risky.length ? `<div class="warn">⚠ ${p.risky.length} of these were already filed confidently (by memory or the AI). Check them before saving: the rule may be too broad.</div>` : ""}
+      ${p.changes.length ? `<table>${p.changes.slice(0, 40).map(r => `<tr class="${risky.has(r.txn_id) ? "risky" : ""}">
+        <td>${r.date}</td><td class="desc">${esc(r.description.slice(0, 70))}</td><td>${money(parseFloat(r.amount))}</td>
+        <td>${esc(catLabel(r.category))} → <b>${esc(catLabel(d.category))}</b></td></tr>`).join("")}</table>` : ""}
+      ${p.changes.length > 40 ? `<div class="why">…and ${p.changes.length - 40} more</div>` : ""}
+      <div class="opts"><button class="act primary" data-act="saveRule">Save rule</button></div></div>`;
+  }
+  return `<div class="drawer">Change to <b>${esc(catLabel(d.category))}</b>:
+    <div class="opts">
+      <button class="act primary" data-act="justThis">Only this transaction</button>
+      <span class="why">or remember for similar ones:</span>
+      <input id="pattern" value="${esc(d.pattern)}" title="Regular expression matched against the description">
+      <button class="act" data-act="preview">Preview</button>
+      <button class="act" data-act="cancel">Cancel</button>
+    </div>${prev}</div>`;
+}
+
+function renderRules() {
+  $("list").innerHTML = S.rules.map(r => `<div class="row">
+      <div class="desc"><b>${esc(r.id)}</b></div>
+      <div class="desc">${esc(r.match)}${r.memo_match ? ` <span class="why">or memo ${esc(r.memo_match)}</span>` : ""}
+        ${r.amounts ? `<div class="why">amounts ${r.amounts.join(", ")}</div>` : ""}${r.date_from ? `<div class="why">${r.date_from} → ${r.date_to || ""}</div>` : ""}</div>
+      <div><span class="badge b-memory">${esc(catLabel(r.category))}</span></div>
+      <div class="why">${esc(r.note || "")}</div>
+      <div><button class="act" data-act="delRule" data-rule="${esc(r.id)}">Delete</button></div>
+    </div>`).join("") || `<div class="empty">No rules yet.</div>`;
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-tab],[data-act]");
+  if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; openDrawer = null; return render(); }
+  const row = b.closest(".row"), id = row && row.dataset.id, act = b.dataset.act;
+  const t = id && S.txns.find(x => x.txn_id === id);
+  try {
+    if (act === "approve") {
+      if (!t.category) return toast("Pick a category first");
+      await api("/api/decide", {txn_id: id, category: t.category}); toast("Approved"); await load();
+    } else if (act === "undo") {
+      await api("/api/undo", {txn_id: id}); toast("Undone"); await load();
+    } else if (act === "justThis") {
+      await api("/api/decide", {txn_id: id, category: openDrawer.category}); openDrawer = null; toast("Saved for this transaction"); await load();
+    } else if (act === "preview") {
+      openDrawer.pattern = $("pattern").value;
+      openDrawer.preview = await api("/api/rule/preview", {pattern: openDrawer.pattern, category: openDrawer.category}); render();
+    } else if (act === "saveRule") {
+      const r = await api("/api/rule/save", {pattern: openDrawer.pattern, category: openDrawer.category,
+                                             note: `${catLabel(openDrawer.category)} (from ${t.description.slice(0, 40)})`});
+      await api("/api/decide", {txn_id: id, category: openDrawer.category});
+      openDrawer = null; toast(`Rule ${r.id} saved`); await load();
+    } else if (act === "cancel") {
+      openDrawer = null; render();
+    } else if (act === "delRule") {
+      if (!confirm(`Delete rule ${b.dataset.rule}? Transactions it filed go back to the AI's answer.`)) return;
+      await api("/api/rule/delete", {id: b.dataset.rule}); toast("Rule deleted"); await load();
+    }
+  } catch (err) { toast("Error: " + err.message); }
+});
+
+document.addEventListener("change", e => {
+  if (e.target.dataset.act === "change") {
+    const id = e.target.closest(".row").dataset.id, t = S.txns.find(x => x.txn_id === id);
+    openDrawer = {id, category: e.target.value, pattern: t.pattern, preview: null};
+    render();
+  } else if (["fMonth", "fAcct", "fCat"].includes(e.target.id)) render();
+});
+$("q").addEventListener("input", render);
+load().catch(err => { $("list").innerHTML = `<div class="empty">Could not load: ${esc(err.message)}</div>`; });
+</script>
+</body>
+</html>

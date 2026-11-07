@@ -1,0 +1,205 @@
+"""Review screen for my real transactions: approve or correct each category, and turn a
+correction into a memory rule that applies to similar transactions.
+
+Final category, in order of precedence:
+  1. my decision on that exact transaction (data/private/decisions.json)
+  2. a memory rule (data/private/memory.json; newest rule first)
+  3. the LLM's answer (predictions.csv)
+
+Before a new rule is saved, the page shows every transaction it would change and flags
+any confident answer it would overwrite, so an over-broad rule cannot pass silently.
+Everything runs on 127.0.0.1 and reads and writes only data/private/.
+
+    .venv/bin/python -m review.app            # then open http://127.0.0.1:8766
+"""
+
+import argparse
+import json
+import re
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from agent.common import categories, now, read_csv  # noqa: E402
+from agent.memory import load as load_rules, lookup  # noqa: E402
+
+PRIVATE = ROOT / "data" / "private"
+PAGE = Path(__file__).with_name("review.html")
+
+
+def atomic_write(path, obj):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def suggest_pattern(desc):
+    """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers)."""
+    key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
+    key = key.rstrip(" *-#.")
+    return "^" + re.escape(key)
+
+
+class Store:
+    def __init__(self, data, preds, memory, decisions):
+        self.txns = read_csv(data / "transactions.csv")
+        self.accounts = {a["account_id"]: a for a in read_csv(data / "accounts.csv")}
+        self.preds = {p["txn_id"]: p for p in read_csv(preds)}
+        self.memory_path, self.decisions_path = memory, decisions
+        self.cat_ids = {c["id"] for c in categories()}
+
+    def memory(self):
+        return json.loads(self.memory_path.read_text())
+
+    def decisions(self):
+        return json.loads(self.decisions_path.read_text()) if self.decisions_path.exists() else {}
+
+    def resolve(self, rules=None, decisions=None):
+        rules = load_rules(self.memory_path) if rules is None else rules
+        decisions = self.decisions() if decisions is None else decisions
+        out = []
+        for t in self.txns:
+            p = self.preds[t["txn_id"]]
+            d = decisions.get(t["txn_id"])
+            r = lookup(rules, t)
+            if d:
+                cat, src, why = d["category"], "you", "You decided this"
+            elif r:
+                cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
+            else:
+                cat, src, why = p["category"], f"ai_{p['confidence']}", p["reason"]
+            out.append({**t, "category": cat, "src": src, "why": why,
+                        "rule": r["id"] if r and not d else "",
+                        "ai_category": p["category"], "ai_confidence": p["confidence"],
+                        "account_name": self.accounts[t["account_id"]]["name"],
+                        "pattern": suggest_pattern(t["description"])})
+        return out
+
+    def decide(self, txn_id, category):
+        d = self.decisions()
+        d[txn_id] = {"category": category, "decided_at": now()}
+        atomic_write(self.decisions_path, d)
+
+    def undo(self, txn_id):
+        d = self.decisions()
+        d.pop(txn_id, None)
+        atomic_write(self.decisions_path, d)
+
+    def preview_rule(self, pattern, category):
+        rx = re.compile(pattern, re.I)
+        rows = self.resolve()
+        hits = [r for r in rows if rx.search(r["description"])]
+        changes = [r for r in hits if r["src"] != "you" and r["category"] != category]
+        risky = [r for r in changes if r["src"] in ("memory", "ai_high")]
+        slim = lambda r: {k: r[k] for k in ("txn_id", "date", "description", "amount", "category", "src")}
+        return {"matches": len(hits), "changes": [slim(r) for r in changes],
+                "risky": [r["txn_id"] for r in risky],
+                "kept_by_you": sum(1 for r in hits if r["src"] == "you")}
+
+    def save_rule(self, pattern, category, note):
+        mem = self.memory()
+        n = 1 + sum(1 for r in mem["rules"] if r["id"].startswith("user_"))
+        rule = {"id": f"user_{n}", "match": pattern, "category": category,
+                "note": note or "Added in the review screen", "added_at": now()}
+        mem["rules"].insert(0, rule)   # newest correction wins
+        atomic_write(self.memory_path, mem)
+        return rule["id"]
+
+    def delete_rule(self, rule_id):
+        mem = self.memory()
+        mem["rules"] = [r for r in mem["rules"] if r["id"] != rule_id]
+        atomic_write(self.memory_path, mem)
+
+
+def make_handler(store, port):
+    allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code, body, ctype="application/json"):
+            data = body.encode() if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _json(self, code, obj):
+            self._send(code, json.dumps(obj, ensure_ascii=False))
+
+        def _host_ok(self):
+            # Real bank data: refuse requests addressed to any other host name (DNS rebinding).
+            if self.headers.get("Host") in allowed_hosts:
+                return True
+            self._json(403, {"error": "forbidden host"})
+            return False
+
+        def do_GET(self):
+            if not self._host_ok():
+                return
+            if self.path == "/":
+                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            elif self.path == "/api/state":
+                cats = [{"id": c["id"], "label": c["label"], "description": c["description"]}
+                        for c in categories()]
+                rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
+                self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules})
+            else:
+                self._json(404, {"error": "not found"})
+
+        def do_POST(self):
+            if not self._host_ok():
+                return
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
+            except json.JSONDecodeError:
+                return self._json(400, {"error": "bad json"})
+            known = {t["txn_id"] for t in store.txns}
+            cat = body.get("category")
+            try:
+                if self.path == "/api/decide":
+                    if body.get("txn_id") not in known or cat not in store.cat_ids:
+                        return self._json(400, {"error": "unknown transaction or category"})
+                    store.decide(body["txn_id"], cat)
+                    return self._json(200, {"ok": True})
+                if self.path == "/api/undo":
+                    store.undo(body.get("txn_id"))
+                    return self._json(200, {"ok": True})
+                if self.path in ("/api/rule/preview", "/api/rule/save"):
+                    pattern = body.get("pattern", "")
+                    if not pattern or len(pattern) > 200 or cat not in store.cat_ids:
+                        return self._json(400, {"error": "pattern (1-200 chars) and a valid category are required"})
+                    re.compile(pattern)
+                    if self.path.endswith("preview"):
+                        return self._json(200, store.preview_rule(pattern, cat))
+                    return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
+                if self.path == "/api/rule/delete":
+                    store.delete_rule(body.get("id"))
+                    return self._json(200, {"ok": True})
+            except re.error as e:
+                return self._json(400, {"error": f"invalid pattern: {e}"})
+            self._json(404, {"error": "not found"})
+
+        def log_message(self, *args):
+            pass
+
+    return Handler
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8766)
+    ap.add_argument("--data", type=Path, default=PRIVATE / "bofa")
+    ap.add_argument("--preds", type=Path, default=PRIVATE / "runs" / "llm-v1-bofa" / "predictions.csv")
+    ap.add_argument("--memory", type=Path, default=PRIVATE / "memory.json")
+    ap.add_argument("--decisions", type=Path, default=PRIVATE / "decisions.json")
+    a = ap.parse_args()
+    store = Store(ROOT / a.data, ROOT / a.preds, ROOT / a.memory, ROOT / a.decisions)
+    print(f"Review screen on http://127.0.0.1:{a.port}  ({len(store.txns)} transactions)", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store, a.port)).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
