@@ -253,3 +253,17 @@ It was designed on the dev world and run once on the test world.
 **Decision:** the verifier stays off by default. Fewer questions are not worth silent errors,
 and memory brings the queue to ~3% within two months anyway. I'll revisit it after my golden
 labels, possibly as a pre-filled suggestion in the review screen rather than an auto-file.
+
+## E7: cost per user per month (2026-11-07)
+
+`evals/eval_cost.py` takes unit costs from the ledger of real calls (`runs/ledger.jsonl`). The
+usage assumptions, roughly my own: 75 transactions, 4 summaries and 20 questions a month.
+
+- Unit costs:
+  - about $0.000018 per transaction categorized;
+  - about $0.00014 per summary;
+  - about $0.0002 per agent question.
+- **That comes to under $0.01 per user per month, about 99% below a $5/month subscription.**
+- Everything spent on this project's model calls so far, including all evaluations: about
+  $0.09.
+- Private mode (E6) costs $0, in exchange for lower accuracy.

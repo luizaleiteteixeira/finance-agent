@@ -1,0 +1,34 @@
+{
+  "assumptions": {
+    "transactions_per_month": 75,
+    "summaries_per_month": 4,
+    "questions_per_month": 20,
+    "model": "gpt-6-luna (Standard tier)"
+  },
+  "unit_costs_usd": {
+    "per_transaction_categorized": 1.81e-05,
+    "per_summary": 0.000143,
+    "per_question": 0.000181
+  },
+  "per_user_per_month_usd": {
+    "categorize": 0.00136,
+    "summaries": 0.00057,
+    "questions": 0.00362,
+    "total": 0.0056
+  },
+  "ledger_totals_usd": {
+    "categorize": 0.0727,
+    "explain": 0.0003,
+    "agent": 0.0071,
+    "baseline": 0.0004,
+    "verify": 0.0109,
+    "all": 0.0913
+  },
+  "ledger_calls": {
+    "categorize": 103,
+    "explain": 2,
+    "agent": 76,
+    "baseline": 12,
+    "verify": 15
+  }
+}
