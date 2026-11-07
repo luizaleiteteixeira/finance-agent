@@ -532,6 +532,7 @@ async function renderReview() {
   const need = T.filter(t => t.src === "ai_medium" || t.src === "ai_low").sort((x, y) => y.date.localeCompare(x.date));
   const dif = T.filter(differs);
   let A = {groups: [], trusted: []};
+  $("list").innerHTML = `<div class="empty">Loading…</div>`;
   try { A = await api("/api/audit"); } catch (err) { /* the static demo has no check */ }
   if (tab !== "review") return;
   auditGroups = A.groups;
