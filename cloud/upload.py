@@ -82,7 +82,12 @@ def upload(db, uid, data, filename):
             check_budget(db)
         except ValueError:
             use_llm = False
-    answers, cost = categorize(new, use_llm)
+    try:
+        answers, cost = categorize(new, use_llm)
+    except Exception as e:   # the AI is a convenience: never lose an upload because of it
+        print(f"categorization failed, using rules: {type(e).__name__}: {e}", flush=True)
+        use_llm = False
+        answers, cost = categorize(new, False)
 
     db.insert("my_statements", {"user_id": uid, "kind": kind, "period": check["period"], "source": name,
                                 "begin_amount": f"{check['begin']:.2f}", "end_amount": f"{check['end']:.2f}",

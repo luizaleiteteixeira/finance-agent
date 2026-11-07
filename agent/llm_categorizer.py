@@ -71,7 +71,10 @@ def client():
     load_dotenv(ROOT / ".env")
     if not os.environ.get("OPENAI_API_KEY"):
         raise SystemExit("OPENAI_API_KEY is not set (see .env.example).")
-    return OpenAI(max_retries=2, timeout=120.0)
+    # A key pasted into a dashboard often carries a trailing newline or quotes; httpx rejects that
+    # header and the SDK reports it as a "connection error".
+    key = os.environ["OPENAI_API_KEY"].strip().strip("'\"").strip()
+    return OpenAI(api_key=key, max_retries=2, timeout=120.0)
 
 
 def system_prompt():
