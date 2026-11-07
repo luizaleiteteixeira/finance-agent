@@ -461,3 +461,42 @@ next month I import: the AI files it with these rules before I see it (`python -
 The 15 I kept are where my rules are still incomplete, mostly group-trip Zelles that the AI files as "transfer"
 even though one of my rules says group-trip paybacks are "travel" (5): the memos don't say "trip", so the AI can't
 tell. That is a limit of text-only categorization, not of the rule.
+
+## E1, E2, E6 against my blind golden labels (2026-11-07)
+
+I labeled all 76 descriptors of the held-out synthetic test world blind (715 transactions; 38 more take the
+generator's answer where I chose "can't tell"). After seeing the context, I corrected two of my labels: a monthly
+payroll deposit (income, not transfer) and three credit-card payments from checking (transfer, not travel or dining;
+counting them as spending would count the card's purchases twice). Those changes were mine; nothing was tuned on
+these labels. My labels agree with the generator on 90.6%; the rest are conventions (pharmacy = health,
+streaming = entertainment, cloud storage = education, train = transportation, grocery delivery = groceries).
+
+**E1 categorization** (same frozen predictions, new truth):
+
+| | Rules | LLM (cloud) | Gemma 4 (local) |
+|---|---|---|---|
+| Accuracy vs. generator labels | 29.0% | 92.2% | 80.5% |
+| **Accuracy vs. my labels** | **27.2%** | **90.2%** | **79.7%** |
+| Auto-filed / accuracy of auto-filed | 753 / 27.2% | 651 / 95.1% | 609 / 86.4% |
+| Errors filed silently | 548 | **32** | 83 |
+| Errors caught by review | 0 | 42 of 74 | 70 of 153 |
+
+Against my labels the LLM loses only 2 points, but its silent errors go from 2 to 32. Almost all of them are my
+conventions (grocery delivery filed as a subscription, 18; streaming 10; cloud storage 10; PayPal 11). The model
+was confident because by the generic definition it was right. Same lesson as on my real data: "accuracy" depends on
+whose conventions count, which is why each user now has rules of thumb.
+
+**E2 learning curve** (answers = my golden labels):
+
+| Month | Review-only: queue / silent errors | Full audit: queue / silent errors |
+|---|---|---|
+| 1 | 14.2% / 5.2% | 14.2% / 5.2% |
+| 2 | 7.6% / 3.4% | 6.8% / 0.9% |
+| 3 | 3.1% / 5.5% | 2.4% / 1.6% |
+| 4 | 3.6% / 2.9% | 2.9% / 0.0% |
+| 6 | 1.8% / 4.5% | 0.9% / 0.9% |
+
+With my own labels, answering only what the AI asks keeps the queue small but leaves 3–7% silent errors every
+month: memory can only learn from what I see. If I also check the AI's confident answers once (full audit), memory
+learns my conventions and silent errors fall to about 1%. On my real data I did exactly that (the "AI filed" tab),
+so the app should ask a new user to skim "AI filed" once. Wrong memory hits stay rare (0–3 a month).

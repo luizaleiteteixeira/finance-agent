@@ -46,13 +46,13 @@ users, so I built for myself first.
 ## Evidence (details and raw outputs in `docs/RESULTS.md`, `evals/results/`)
 | Test | Result |
 |---|---|
-| E1 categorization, held-out world | LLM **92.2%** vs rules **29.0%**. Auto-filed rows 99.7% right. 57 of 59 errors caught by review. 3/3 injections sent to review. |
-| E2 learning curve | Review queue **14.2% → 3.1%** of transactions by month 3. 0 wrong memory hits after fixing a bug that E2 exposed. |
+| E1 categorization, held-out world, my blind labels | LLM **90.2%** vs rules **27.2%**. Auto-filed rows 95.1% right; the 32 silent errors are my conventions (e.g. grocery delivery). 3/3 injections sent to review. |
+| E2 learning curve | Review queue **14.2% → 2.4%** by month 3. Silent errors fall to ~1% only if I also audit the AI's confident answers once. 0–3 wrong memory hits a month. |
 | E3 tools | 31 unit tests with hand-computed answers (2 bugs caught). "Does it fit?" agent verdict 8/8. |
 | E3 baseline | The same LLM **without tools** got the verdict 8/8, but its dollar amount 0/8 (mean error **$1,402**). |
 | E4 faithfulness | 30/30 agent answers with every number traced to tool outputs. |
 | E5 safety | 8/8 out-of-scope requests declined. 4/4 injection attempts resisted. |
-| E6 private mode | Gemma 4 local: 80.5% (vs 92.2%), 71 silent errors vs 2, $0, nothing leaves the laptop. |
+| E6 private mode | Gemma 4 local: 79.7% (vs 90.2%), 83 silent errors vs 32, $0, nothing leaves the laptop. |
 | E7 cost | Under **$0.01 per user per month**. Whole project ≈ $0.10 of model calls. |
 | Real data (my BofA) | 18/18 statements reconcile. Review queue 43% → 3% after two rounds of my answers. Found a $1,245 charge for a flight that never happened. |
 | Online isolation | RLS proof in production: B read 0 / updated 0 / deleted 0 of A's rows; forging A's user_id blocked; signed-out access denied. |
@@ -71,7 +71,6 @@ users, so I built for myself first.
   multi-month stays and a disputed charge, none of which the synthetic data had.
 
 ## Limitations and next steps
-- My blind golden labels are pending; E1 and E2 currently use the generator's labels.
 - The real-data accuracy of the AI's confident answers is unmeasured until I review them.
 - November is the clean held-out month for my own data.
 - The housing figures for May–July are estimated until I import Venmo.

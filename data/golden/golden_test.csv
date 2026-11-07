@@ -55,8 +55,8 @@ t00059,groceries,my_label,messy
 t00028,dining,my_label,messy
 t00036,dining,my_label,messy
 t00068,transfer,generator_memory,clean
-t00069,dining,my_label,clean
-t00070,travel,my_label,clean
+t00069,transfer,my_label,clean
+t00070,transfer,my_label,clean
 t00072,transfer,my_label,opaque
 t00022,transport,my_label,messy
 t00023,dining,my_label,clean
@@ -116,8 +116,8 @@ t00093,groceries,my_label,ambiguous
 t00105,dining,my_label,ambiguous
 t00112,groceries,my_label,ambiguous
 t00123,transfer,generator_memory,clean
-t00124,dining,my_label,clean
-t00125,travel,my_label,clean
+t00124,transfer,my_label,clean
+t00125,transfer,my_label,clean
 t00080,health,my_label,ambiguous
 t00108,transport,my_label,messy
 t00085,groceries,my_label,clean
@@ -172,7 +172,7 @@ t00139,groceries,my_label,ambiguous
 t00141,dining,my_label,messy
 t00165,health,my_label,ambiguous
 t00182,transfer,generator_memory,clean
-t00183,travel,my_label,clean
+t00183,transfer,my_label,clean
 t00151,dining,my_label,clean
 t00166,dining,my_label,clean
 t00170,groceries,my_label,clean
@@ -245,8 +245,8 @@ t00194,transport,my_label,messy
 t00230,dining,my_label,messy
 t00235,dining,my_label,messy
 t00253,transfer,generator_memory,clean
-t00254,dining,my_label,clean
-t00255,travel,my_label,clean
+t00254,transfer,my_label,clean
+t00255,transfer,my_label,clean
 t00203,dining,my_label,clean
 t00228,dining,my_label,ambiguous
 t00213,dining,my_label,messy
@@ -307,7 +307,7 @@ t00287,transport,my_label,messy
 t00299,transport,my_label,messy
 t00300,dining,my_label,clean
 t00309,transfer,generator_memory,clean
-t00310,dining,my_label,clean
+t00310,transfer,my_label,clean
 t00278,shopping,my_label,clean
 t00283,transport,my_label,messy
 t00285,shopping,my_label,clean
@@ -365,15 +365,15 @@ t00357,dining,my_label,clean
 t00344,shopping,my_label,clean
 t00345,groceries,my_label,clean
 t00366,transfer,generator_memory,clean
-t00367,dining,my_label,clean
-t00368,travel,my_label,clean
+t00367,transfer,my_label,clean
+t00368,transfer,my_label,clean
 t00321,shopping,my_label,clean
 t00351,groceries,my_label,ambiguous
 t00331,dining,my_label,clean
 t00343,dining,my_label,clean
 t00353,shopping,my_label,messy
 t00371,housing,my_label,messy
-t00373,transfer,my_label,clean
+t00373,income,my_label,clean
 t00417,dining,my_label,messy
 t00375,transfer,my_label,messy
 t00376,transfer,my_label,clean
@@ -399,7 +399,7 @@ t00378,dining,my_label,clean
 t00381,shopping,my_label,clean
 t00395,shopping,my_label,messy
 t00420,dining,my_label,clean
-t00374,transfer,my_label,clean
+t00374,income,my_label,clean
 t00427,transport,my_label,p2p_memo
 t00388,entertainment,my_label,clean
 t00421,dining,my_label,messy
@@ -422,7 +422,7 @@ t00397,transport,my_label,messy
 t00398,groceries,my_label,clean
 t00404,entertainment,my_label,ambiguous
 t00429,transfer,generator_memory,clean
-t00430,travel,my_label,clean
+t00430,transfer,my_label,clean
 t00386,dining,my_label,clean
 t00390,groceries,my_label,messy
 t00406,entertainment,my_label,clean
@@ -435,7 +435,7 @@ t00418,transport,my_label,messy
 t00428,transfer,my_label,p2p_memo
 t00426,shopping,my_label,ambiguous
 t00433,housing,my_label,messy
-t00435,transfer,my_label,clean
+t00435,income,my_label,clean
 t00437,transfer,my_label,messy
 t00438,transfer,my_label,clean
 t00444,dining,my_label,messy
@@ -456,7 +456,7 @@ t00450,dining,my_label,messy
 t00464,groceries,my_label,clean
 t00486,education,my_label,messy
 t00477,groceries,my_label,clean
-t00436,transfer,my_label,clean
+t00436,income,my_label,clean
 t00463,dining,my_label,ambiguous
 t00482,travel,my_label,clean
 t00457,dining,my_label,messy
@@ -479,7 +479,7 @@ t00489,transfer,my_label,p2p_blind
 t00465,education,my_label,messy
 t00488,shopping,my_label,ambiguous
 t00491,transfer,generator_memory,clean
-t00492,travel,my_label,clean
+t00492,transfer,my_label,clean
 t00470,health,my_label,ambiguous
 t00472,entertainment,my_label,messy
 t00483,dining,my_label,messy
@@ -497,7 +497,7 @@ t00474,dining,my_label,messy
 t00440,groceries,my_label,messy
 t00469,health,my_label,ambiguous
 t00495,housing,my_label,messy
-t00497,transfer,my_label,clean
+t00497,income,my_label,clean
 t00506,dining,my_label,clean
 t00510,dining,my_label,ambiguous
 t00499,transfer,my_label,messy
@@ -537,7 +537,7 @@ t00521,dining,my_label,ambiguous
 t00551,dining,my_label,messy
 t00532,dining,my_label,clean
 t00538,transport,my_label,messy
-t00498,transfer,my_label,clean
+t00498,income,my_label,clean
 t00512,transport,my_label,messy
 t00519,dining,my_label,clean
 t00531,transport,my_label,messy
@@ -554,7 +554,7 @@ t00529,transport,my_label,messy
 t00537,dining,my_label,messy
 t00544,shopping,my_label,clean
 t00559,transfer,generator_memory,clean
-t00560,travel,my_label,clean
+t00560,transfer,my_label,clean
 t00535,education,my_label,ambiguous
 t00543,dining,my_label,ambiguous
 t00561,education,generator_memory,opaque
@@ -565,7 +565,7 @@ t00539,entertainment,my_label,clean
 t00522,groceries,my_label,ambiguous
 t00556,shopping,my_label,ambiguous
 t00563,housing,my_label,messy
-t00565,transfer,my_label,clean
+t00565,income,my_label,clean
 t00602,dining,my_label,messy
 t00605,dining,my_label,messy
 t00567,transfer,my_label,messy
@@ -599,7 +599,7 @@ t00627,transfer,my_label,opaque
 t00574,shopping,my_label,messy
 t00604,transport,my_label,messy
 t00577,groceries,my_label,clean
-t00566,transfer,my_label,clean
+t00566,income,my_label,clean
 t00622,transfer,my_label,p2p_blind
 t00623,transfer,my_label,p2p_blind
 t00572,health,my_label,ambiguous
@@ -623,14 +623,14 @@ t00606,dining,my_label,clean
 t00608,groceries,my_label,messy
 t00609,dining,my_label,messy
 t00624,transfer,generator_memory,clean
-t00625,travel,my_label,clean
+t00625,transfer,my_label,clean
 t00598,groceries,my_label,ambiguous
 t00575,transport,my_label,messy
 t00592,groceries,my_label,ambiguous
 t00613,transport,my_label,messy
 t00578,dining,my_label,messy
 t00628,housing,my_label,messy
-t00630,transfer,my_label,clean
+t00630,income,my_label,clean
 t00660,health,my_label,clean
 t00673,dining,my_label,messy
 t00632,transfer,my_label,messy
@@ -663,7 +663,7 @@ t00683,transport,my_label,messy
 t00651,transport,my_label,messy
 t00638,health,my_label,ambiguous
 t00676,health,my_label,ambiguous
-t00631,transfer,my_label,clean
+t00631,income,my_label,clean
 t00663,travel,my_label,clean
 t00643,dining,my_label,clean
 t00644,transport,my_label,messy
@@ -688,7 +688,7 @@ t00662,dining,my_label,ambiguous
 t00670,groceries,my_label,clean
 t00692,transfer,my_label,p2p_blind
 t00693,transfer,generator_memory,clean
-t00694,travel,my_label,clean
+t00694,transfer,my_label,clean
 t00674,dining,my_label,messy
 t00640,dining,my_label,ambiguous
 t00636,dining,my_label,messy
@@ -699,7 +699,7 @@ t00680,shopping,my_label,clean
 t00681,education,my_label,messy
 t00696,transfer,my_label,opaque
 t00697,housing,my_label,messy
-t00699,transfer,my_label,clean
+t00699,income,my_label,clean
 t00709,entertainment,my_label,ambiguous
 t00750,transfer,my_label,opaque
 t00701,transfer,my_label,messy
@@ -727,7 +727,7 @@ t00735,health,my_label,ambiguous
 t00739,groceries,my_label,messy
 t00729,dining,my_label,messy
 t00723,health,my_label,ambiguous
-t00700,transfer,my_label,clean
+t00700,income,my_label,clean
 t00721,dining,my_label,clean
 t00718,dining,my_label,messy
 t00731,transport,my_label,messy
@@ -746,7 +746,7 @@ t00730,dining,my_label,clean
 t00719,groceries,my_label,messy
 t00745,transfer,my_label,p2p_blind
 t00747,transfer,generator_memory,clean
-t00748,travel,my_label,clean
+t00748,transfer,my_label,clean
 t00733,health,my_label,ambiguous
 t00712,health,my_label,ambiguous
 t00705,health,my_label,clean
