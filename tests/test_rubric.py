@@ -86,6 +86,11 @@ class TestSuggestions(unittest.TestCase):
                               "examples": [6, 7], "replaces": "made_up_rule"}])
         self.assertEqual((len(out), out[0]["replaces"]), (1, None))
 
+    def test_replaces_must_fit_and_example_refs_are_stripped(self):
+        out = self.run_with([{"rule": "Group trip Zelles are 'dining' (examples 1-3).", "category": "dining",
+                              "examples": [1, 2], "replaces": "family_money"}])
+        self.assertEqual((out[0]["replaces"], out[0]["rule"]), (None, "Group trip Zelles are 'dining'."))
+
     def test_custom_rules_reach_the_prompt(self):
         text = rubric.instructions_all({"custom": ["  Parking at school is 'education'.  ", ""]})
         self.assertIn("- Parking at school is 'education'.", text)
