@@ -162,10 +162,14 @@ const TABS = [
   {id: "trip", label: "Does it fit?", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
   {id: "mine", label: "My statements", hint: ""},
+  {id: "differs", label: "Differs from my rules", hint: "Transactions where your earlier answer (or a memory rule) disagrees with what your current rules of thumb say. Pick one; the list shrinks as you go."},
 ];
 let SESSION = null, DATASET = "demo";
 try { DATASET = localStorage.getItem("dataset") === "mine" ? "mine" : "demo"; } catch (e) {}
-const visibleTabs = () => TABS.filter(x => x.id !== "mine" || (window.CLOUD && SESSION));
+const differs = t => (t.src === "you" || t.src === "memory") && t.ai_category && t.ai_category !== t.category
+  && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
+const visibleTabs = () => TABS.filter(x => (x.id !== "mine" || (window.CLOUD && SESSION))
+  && (x.id !== "differs" || (window.CLOUD && SESSION && DATASET === "mine" && S && S.txns.some(differs))));
 let S = null, tab = (window.STATIC || window.CLOUD) ? "spending" : "review", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -463,6 +467,7 @@ function inTab(t) {
   if (tab === "auto") return t.src === "ai_high";
   if (tab === "memory") return t.src === "memory";
   if (tab === "you") return t.src === "you";
+  if (tab === "differs") return differs(t);
   return true;
 }
 
@@ -475,7 +480,8 @@ function render() {
   $("bar").style.width = n ? (100 * (n - review) / n) + "%" : "0";
   if (!visibleTabs().some(x => x.id === tab)) tab = "spending";
   if (window.CLOUD && DATASET === "mine" && !n) tab = "mine";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: ""};
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: "", ask: "", mine: "",
+                  differs: T.filter(differs).length};
   $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
   $("filtersWrap").style.display = ["rules", "spending", "trip", "ask", "mine"].includes(tab) ? "none" : "";
@@ -507,6 +513,10 @@ function render() {
       <div>${t.src === "you"
         ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
         : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
+      ${tab === "differs" ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
+        You: <b>${esc(catLabel(t.category))}</b> · Your rules: <b>${esc(catLabel(t.ai_category))}</b>
+        <button class="act primary" data-act="useRules">Use my rules (${esc(catLabel(t.ai_category))})</button>
+        <button class="act" data-act="keepMine">Keep mine</button></div>` : ""}
       ${openDrawer && openDrawer.id === t.txn_id ? drawerHtml(t) : ""}
     </div>`;
   }).join("");
@@ -892,6 +902,10 @@ document.addEventListener("click", async e => {
     } else if (act === "justThis") {
       const cat = openDrawer.category;
       const r = await api("/api/decide", {txn_id: id, category: cat}); openDrawer = null; await load(); showLearned(r.learned, t, cat);
+    } else if (act === "useRules") {
+      const r = await api("/api/decide", {txn_id: id, category: t.ai_category}); await load(); showLearned(r.learned, t, t.ai_category);
+    } else if (act === "keepMine") {
+      await api("/api/action", {id: `keep:${id}:${t.ai_category}`, status: "dismissed"}); toast("Kept yours"); await load();
     } else if (act === "onlyThis") {
       await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false}); openDrawer = null;
       learned = null; renderLearned(); toast("Saved for this transaction only"); await load();

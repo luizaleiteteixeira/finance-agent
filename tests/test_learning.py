@@ -100,6 +100,12 @@ class TestLearning(unittest.TestCase):
         self.assertEqual((code, out["learned"]), (200, None))
         self.assertEqual(store().memory()["rules"], [])
 
+    def test_keep_mine_is_remembered_in_state(self):
+        st = store()
+        t = st.resolve()[0]
+        handle(st, "POST", "/api/action", {"id": f"keep:{t['txn_id']}:dining", "status": "dismissed"})
+        self.assertIn(f"keep:{t['txn_id']}:dining", handle(store(), "GET", "/api/state", None)[1]["kept"])
+
     def test_decide_many_validates(self):
         st = store()
         self.assertEqual(handle(st, "POST", "/api/decide-many", {"txn_ids": ["nope"], "category": "other"})[0], 400)

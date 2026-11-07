@@ -400,7 +400,9 @@ def handle(store, method, path, body, dataset_note=None):
         if path == "/api/state":
             cats = [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in categories()]
             rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
-            return 200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": dataset_note}
+            kept = [k for k in store.action_state() if k.startswith("keep:")]
+            return 200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": dataset_note,
+                         "kept": kept}
         if path == "/api/actions":
             return 200, store.actions()
         if path == "/api/goal":

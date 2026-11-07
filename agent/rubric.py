@@ -75,7 +75,8 @@ SUGGEST_SCHEMA = {
 def clean_custom(rules):
     out = []
     for r in rules or []:
-        text = " ".join(str(r).split())[:CUSTOM_LEN]
+        text = re.sub(r"\s*\(?(e\.g\.,? )?examples? \d[^).]*[).]?", "", str(r), flags=re.I)
+        text = " ".join(text.split())[:CUSTOM_LEN]
         if text and text not in out:
             out.append(text)
     return out[:MAX_CUSTOM]
