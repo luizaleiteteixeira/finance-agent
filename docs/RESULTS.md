@@ -329,3 +329,33 @@ loads. Production database, counts only: 1 account, 1 active session, 1 statemen
 that user; 1 upload logged; model cost $0.0004. Requests without a session, or with a forged token, are refused (401).
 The upload itself needed two fixes (API key with a trailing newline; screens before a full month of data); see the
 README section "First real use online".
+
+## Real-data accuracy: the AI with no memory vs. my own answers (2026-11-07)
+
+I uploaded nine of my statements (Aug–Oct 2026, three accounts) to the online version, where the AI categorizes
+from scratch: no memory rules, no decisions. I had already reviewed the same transactions in the local app. Stable
+transaction IDs matched **all 225 of 225** across the two systems. The script is in the private folder; only these
+counts leave it.
+
+| Measure | Result |
+|---|---|
+| Transactions where the answer is mine (my decision or a rule I made) | 111 |
+| Fresh AI agrees with me | 63 of 111 (57%) |
+| Fresh AI filed with high confidence | 30 of 111; **16 of them wrong** (silent errors) |
+| Fresh AI asked me | 81 of 111 |
+| Transactions the local AI filed on its own (not checked by me) | 114; the fresh AI agrees on 112 (98%) |
+| Same answer as the local AI's first pass, all 225 | 205 (91%) |
+| **Review burden for these 225** | **86 without memory (38%) vs. 7 with my memory (3%)** |
+
+**What this shows.**
+- The transactions I had to answer are the hard ones, and the AI alone gets only 57% of them. Its confident
+  mistakes all need context it cannot see: whether a flight was mine or bought for someone who paid me back
+  (travel vs. reimbursable, 11 of 16), and whether a dinner was a group payment (eating out vs. friends & gifts, 5).
+- **Memory is what makes this usable on real data:** it cuts my review from 86 transactions to 7 for the same
+  three months, and it fixes exactly the cases the AI gets confidently wrong.
+- The 16 silent errors among 139 confident answers (at least 12%) are far more than the 0.3% on the synthetic test
+  world. Synthetic data understates how personal real categories are. Two responses: a new user should review
+  "AI filed" once, and P2P and airline charges should never be auto-filed without memory. That second one is the
+  next change to try.
+- Same model, same prompt, different day: 91% identical answers. Run-to-run variation is real, so a single
+  accuracy number on one run should be read as approximate.

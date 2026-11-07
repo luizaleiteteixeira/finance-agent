@@ -91,6 +91,12 @@ Then I uploaded one of my own statements. Three things went wrong, and each is n
 
 After the fixes: the savings statement was read (17 transactions, reconciled), the AI filed 9 on its own and sent 8 to review.
 
+Then I uploaded eight more (Aug–Oct, all three accounts: 225 transactions, $0.0065 of model calls) and compared the
+online AI, which has **no memory**, with my own answers from the local app. The AI alone agreed with me on 57% of
+the transactions I had to decide, and was confidently wrong on 16, all about context it can't see (was this flight
+for me or for a friend who paid me back?). With my memory rules, the review queue for the same three months is 7
+transactions instead of 86. Details: [Real-data accuracy](docs/RESULTS.md).
+
 ## Screens (synthetic demo persona; nothing real)
 
 | Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |
