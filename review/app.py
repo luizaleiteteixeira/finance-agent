@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
-from agent.tools import counts_for_month, coverage, spending_by_month, to_json  # noqa: E402
+from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -54,7 +54,11 @@ class Store:
         self.coverage = coverage(read_csv(rec)) if rec.exists() else (None, None)
 
     def spending(self):
-        return to_json(spending_by_month(self.resolve(), *self.coverage))
+        rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
+        result = spending_by_month(rows, *self.coverage)
+        for m in result["months"]:
+            m["estimated"] = m["month"] in estimated
+        return to_json(result)
 
     def memory(self):
         return json.loads(self.memory_path.read_text())

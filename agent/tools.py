@@ -127,3 +127,33 @@ def counts_for_month(txn_date, month_rule=None):
     if month_rule == "next_if_day>=25" and d >= 25:
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     return f"{y}-{m:02d}"
+
+
+def apply_splits(rows, rules):
+    """Split transactions whose memory rule has a 'split': up to cap_per_month (per counted month)
+    keeps the rule's category; the rest goes to 'rest'. Returns (rows, months that are estimates).
+
+    Used when one deposit mixes several things and the true breakdown is not in my data yet
+    (e.g. Venmo cash-outs before I import my Venmo statements).
+    """
+    by_id = {r["id"]: r for r in rules}
+    used, out, estimated = {}, [], set()
+    for row in sorted(rows, key=lambda r: r["date"]):
+        rule = by_id.get(row.get("rule") or "")
+        sp = rule.get("split") if rule else None
+        amt = _d(row["amount"])
+        if not sp or amt <= 0:
+            out.append(row)
+            continue
+        month = row.get("month") or row["date"][:7]
+        key = (rule["id"], month)
+        room = max(Decimal(0), _d(sp["cap_per_month"]) - used.get(key, Decimal(0)))
+        part = min(amt, room)
+        used[key] = used.get(key, Decimal(0)) + part
+        if part:
+            out.append({**row, "amount": f"{part:.2f}"})
+        if amt - part:
+            out.append({**row, "amount": f"{amt - part:.2f}", "category": sp["rest"]})
+        if sp.get("estimate"):
+            estimated.add(month)
+    return out, estimated

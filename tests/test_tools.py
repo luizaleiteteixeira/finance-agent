@@ -7,7 +7,7 @@ import unittest
 from datetime import date
 from decimal import Decimal as D
 
-from agent.tools import complete_months, counts_for_month, coverage, spending_by_month
+from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month
 
 
 class Coverage(unittest.TestCase):
@@ -91,6 +91,26 @@ class MonthRule(unittest.TestCase):
     def test_month_field_overrides_date(self):
         r = spending_by_month([{"date": "2026-04-29", "month": "2026-05", "amount": "-10", "category": "housing"}])
         self.assertEqual(r["months"][0]["month"], "2026-05")
+
+
+class Split(unittest.TestCase):
+    def test_cap_per_month_then_rest(self):
+        rules = [{"id": "v", "split": {"cap_per_month": 2250, "rest": "transfer", "estimate": True}}]
+        rows = [
+            {"date": "2026-06-04", "amount": "2273.29", "category": "housing", "rule": "v"},
+            {"date": "2026-06-16", "amount": "2500.00", "category": "housing", "rule": "v"},
+            {"date": "2026-07-02", "amount": "1000.00", "category": "housing", "rule": "v"},
+            {"date": "2026-07-03", "amount": "-5.00", "category": "dining", "rule": ""},
+        ]
+        out, est = apply_splits(rows, rules)
+        got = sorted((r["date"], r["category"], r["amount"]) for r in out)
+        self.assertEqual(got, [
+            ("2026-06-04", "housing", "2250.00"), ("2026-06-04", "transfer", "23.29"),
+            ("2026-06-16", "transfer", "2500.00"),
+            ("2026-07-02", "housing", "1000.00"), ("2026-07-03", "dining", "-5.00")])
+        self.assertEqual(est, {"2026-06", "2026-07"})
+        total_in = sum(float(r["amount"]) for r in rows); total_out = sum(float(r["amount"]) for r in out)
+        self.assertAlmostEqual(total_in, total_out)   # splitting never creates or loses money
 
 
 if __name__ == "__main__":

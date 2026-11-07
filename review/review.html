@@ -241,7 +241,7 @@ function drawerHtml(t) {
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const mlabel = (m, partial) => MON[+m.slice(5) - 1] + (partial ? "*" : "");
+const mlabel = (m, partial, est) => (est ? "~" : "") + MON[+m.slice(5) - 1] + (partial ? "*" : "");
 const usd0 = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
 function niceStep(range) {
   const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -257,8 +257,10 @@ async function renderSpending() {
                                       total_net: parseFloat(m.total_net)}));
   const avg = num(D.avg_net), full = months.filter(m => !m.partial);
   // Fixed identity: the six categories that cost the most on average get slots 1-6; the rest fold into Other.
-  const top = D.categories.filter(c => avg[c] > 0).slice(0, 6);
-  const series = [...top.map((c, i) => ({id: c, label: catLabel(c), color: `var(--s${i + 1})`})),
+  // Color follows the category, never its rank: a fixed slot per category, so colors never shift as numbers change.
+  const SLOTS = ["housing", "travel", "shopping", "groceries", "dining", "health"];
+  const top = SLOTS.filter(c => D.categories.includes(c));
+  const series = [...top.map(c => ({id: c, label: catLabel(c), color: `var(--s${SLOTS.indexOf(c) + 1})`})),
                   {id: "_other", label: "Other categories", color: "var(--s-other)"}];
   const val = (m, sid) => sid === "_other"
     ? D.categories.filter(c => !top.includes(c)).reduce((a, c) => a + m.net[c], 0) : m.net[sid];
@@ -269,7 +271,7 @@ async function renderSpending() {
   const kpis = [
     [usd0(parseFloat(D.avg_total_net)), `average per month (${full.length} full months)`],
     last ? [usd0(last.total_net), `${mlabel(last.month)} total` + (delta === null ? "" : ` · ${delta >= 0 ? "▲" : "▼"} ${usd0(Math.abs(delta))} vs ${mlabel(prev.month)}`)] : null,
-    top[0] ? [usd0(avg[top[0]]), `${catLabel(top[0])}: biggest category per month`] : null,
+    D.categories[0] ? [usd0(avg[D.categories[0]]), `${catLabel(D.categories[0])}: biggest category per month`] : null,
   ].filter(Boolean);
 
   // ---- stacked columns (positives up, negatives down) + net-total line ----
@@ -295,7 +297,7 @@ async function renderSpending() {
       const y1 = y(Math.max(a, b)), h = Math.max(1, Math.abs(y(a) - y(b)) - 2);
       svg += `<rect x="${x}" y="${y1 + (v > 0 ? 2 : 0)}" width="${bw}" height="${h}" rx="3" fill="${s.color}" opacity="${m.partial ? .4 : 1}"/>`;
     });
-    svg += `<text x="${L + band * i + band / 2}" y="${H - 8}" text-anchor="middle">${mlabel(m.month, m.partial)}</text>`;
+    svg += `<text x="${L + band * i + band / 2}" y="${H - 8}" text-anchor="middle">${mlabel(m.month, m.partial, m.estimated)}</text>`;
   });
   const pts = months.map((m, i) => [L + band * i + band / 2, y(m.total_net)]);
   svg += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="var(--text)" stroke-width="2"/>`;
@@ -310,7 +312,7 @@ async function renderSpending() {
     const a = Math.min(1, v / maxPos) * .85 + .06;
     return `<td class="${partial ? "partial" : ""}" style="background:rgba(var(--seq-rgb),${a.toFixed(2)});${a > .5 ? "color:#fff" : ""}">${usd0(v)}</td>`;
   };
-  const table = `<table class="heat"><thead><tr><th>Category</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial)}</th>`).join("")}<th>Avg / month</th></tr></thead><tbody>
+  const table = `<table class="heat"><thead><tr><th>Category</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial, m.estimated)}</th>`).join("")}<th>Avg / month</th></tr></thead><tbody>
     ${D.categories.map(c => `<tr><td>${esc(catLabel(c))}</td>${months.map(m => cell(m.net[c], m.partial)).join("")}<td class="avg">${usd0(avg[c])}</td></tr>`).join("")}
     <tr class="total"><td>Total</td>${months.map(m => `<td class="${m.partial ? "partial" : ""}">${usd0(m.total_net)}</td>`).join("")}<td class="avg">${usd0(parseFloat(D.avg_total_net))}</td></tr>
   </tbody></table>`;
@@ -321,7 +323,7 @@ async function renderSpending() {
     <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
     <div class="card">
       <h2>What I really spent each month</h2>
-      <p class="note">Net by category: money out minus what came back in the same category (my roommate's half of the rent, friends paying their share, refunds). Salary, family support, transfers, investing and reimbursable expenses are not spending. * Partial month (statements cover ${cov}): faded and left out of averages.</p>
+      <p class="note">Net by category: money out minus what came back in the same category (my roommate's half of the rent, friends paying their share, refunds). Salary, family support, transfers, investing and reimbursable expenses are not spending. * Partial month (statements cover ${cov}): faded and left out of averages.${months.some(m => m.estimated) ? " ~ Estimate: Venmo cash-outs count up to $2,250 a month as my old roommate's rent share until I import my Venmo statements." : ""}</p>
       <div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")}<span><i style="background:var(--text);border-radius:50%"></i>Net total</span></div>
       <div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly spending by category">${svg}</svg><div class="tip" id="tip"></div></div>
     </div>
@@ -337,7 +339,7 @@ async function renderSpending() {
     const rows = D.categories.filter(c => Math.abs(m.gross[c]) + Math.abs(m.paidback[c]) >= 0.5)
       .sort((a, b) => m.net[b] - m.net[a])
       .map(c => `<tr><td>${esc(catLabel(c))}</td><td>${usd0(m.gross[c])}</td><td>${m.paidback[c] ? "−" + usd0(m.paidback[c]) : ""}</td><td><b>${usd0(m.net[c])}</b></td></tr>`).join("");
-    tip.innerHTML = `<b>${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}${m.partial ? " (partial)" : ""}</b>
+    tip.innerHTML = `<b>${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}${m.partial ? " (partial)" : ""}${m.estimated ? " · housing estimated" : ""}</b>
       <table><tr><th></th><th>out</th><th>back</th><th>net</th></tr>${rows}
       <tr><td><b>Total</b></td><td></td><td></td><td><b>${usd0(m.total_net)}</b></td></tr></table>`;
     const r = wrap.getBoundingClientRect(), tw = tip.offsetWidth || 240;
