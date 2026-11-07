@@ -1,0 +1,6 @@
+user,account_id,name,type,currency
+persona_a,a_checking,Checking,checking,USD
+persona_a,a_savings,High-Yield Savings,savings,USD
+persona_a,a_flat2,Flat 2% Card,credit_card,USD
+persona_a,a_foodie,Dining & Grocery Card,credit_card,USD
+persona_a,a_travel,Travel Card,credit_card,USD

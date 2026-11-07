@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic demo persona: analyst, ~$95k salary.",
+  "monthly_inflow_estimate": 5300.0,
+  "inflow_note": "take-home pay",
+  "floors": {
+    "bofa_checking": 2000.0,
+    "bofa_savings": 8000.0
+  }
+}

@@ -24,13 +24,13 @@ def coverage(reconciliation):
     """
     spans = defaultdict(list)
     for r in reconciliation:
-        p = r["period"]
+        p, key = r["period"], r.get("account") or r["kind"]
         if p.startswith("closing "):
             close = date.fromisoformat(p.split()[1])
-            spans[r["kind"]].append((None, close))
+            spans[key].append((None, close))
         else:
             a, b = p.split("..")
-            spans[r["kind"]].append((date.fromisoformat(a), date.fromisoformat(b)))
+            spans[key].append((date.fromisoformat(a), date.fromisoformat(b)))
     starts, ends = [], []
     for kind, s in spans.items():
         s.sort(key=lambda x: x[1])

@@ -1,0 +1,31 @@
+source,kind,account,period,begin,end,sum,n,ok
+synthetic,checking,a_checking,2026-04-01..2026-04-30,9000.00,8826.33,-173.67,10,True
+synthetic,checking,a_checking,2026-05-01..2026-05-31,8826.33,6969.24,-1857.09,10,True
+synthetic,checking,a_checking,2026-06-01..2026-06-30,6969.24,5907.00,-1062.24,11,True
+synthetic,checking,a_checking,2026-07-01..2026-07-31,5907.00,5383.96,-523.04,10,True
+synthetic,checking,a_checking,2026-08-01..2026-08-31,5383.96,4162.43,-1221.53,10,True
+synthetic,checking,a_checking,2026-09-01..2026-09-30,4162.43,3023.88,-1138.55,10,True
+synthetic,savings,a_savings,2026-04-01..2026-04-30,9500.00,10100.00,600.00,1,True
+synthetic,savings,a_savings,2026-05-01..2026-05-31,10100.00,10700.00,600.00,1,True
+synthetic,savings,a_savings,2026-06-01..2026-06-30,10700.00,11300.00,600.00,1,True
+synthetic,savings,a_savings,2026-07-01..2026-07-31,11300.00,11900.00,600.00,1,True
+synthetic,savings,a_savings,2026-08-01..2026-08-31,11900.00,12500.00,600.00,1,True
+synthetic,savings,a_savings,2026-09-01..2026-09-30,12500.00,13100.00,600.00,1,True
+synthetic,card,a_flat2,closing 2026-04-30,0.00,1625.68,-1625.68,36,True
+synthetic,card,a_flat2,closing 2026-05-31,1625.68,3335.38,-3262.82,52,True
+synthetic,card,a_flat2,closing 2026-06-30,3335.38,2812.23,-2812.23,49,True
+synthetic,card,a_flat2,closing 2026-07-31,2812.23,1946.44,-1862.89,49,True
+synthetic,card,a_flat2,closing 2026-08-31,1946.44,2779.15,-2779.15,50,True
+synthetic,card,a_flat2,closing 2026-09-30,2779.15,2515.40,-2411.20,40,True
+synthetic,card,a_foodie,closing 2026-04-30,0.00,178.25,-178.25,3,True
+synthetic,card,a_foodie,closing 2026-05-31,178.25,87.50,-87.50,3,True
+synthetic,card,a_foodie,closing 2026-06-30,87.50,41.43,-41.43,1,True
+synthetic,card,a_foodie,closing 2026-07-31,41.43,328.82,-328.82,6,True
+synthetic,card,a_foodie,closing 2026-08-31,328.82,158.73,-158.73,2,True
+synthetic,card,a_foodie,closing 2026-09-30,158.73,102.77,-102.77,3,True
+synthetic,card,a_travel,closing 2026-04-30,0.00,223.79,-223.79,2,True
+synthetic,card,a_travel,closing 2026-05-31,223.79,290.00,-290.00,4,True
+synthetic,card,a_travel,closing 2026-06-30,290.00,182.75,-182.75,3,True
+synthetic,card,a_travel,closing 2026-07-31,182.75,183.97,-183.97,4,True
+synthetic,card,a_travel,closing 2026-08-31,183.97,137.61,-137.61,2,True
+synthetic,card,a_travel,closing 2026-09-30,137.61,356.54,-356.54,3,True

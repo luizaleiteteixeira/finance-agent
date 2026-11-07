@@ -44,7 +44,10 @@ def suggest_pattern(desc):
 
 
 class Store:
-    def __init__(self, data, preds, memory, decisions):
+    def __init__(self, data, preds, memory, decisions, home=PRIVATE, today=None):
+        """home holds my own inputs and outputs (balances.json, plan.json, AI logs);
+        today fixes the date for a demo dataset (YYYY-MM-DD), otherwise the real date is used."""
+        self.home, self._today = Path(home), today
         self.txns = read_csv(data / "transactions.csv")
         self.accounts = {a["account_id"]: a for a in read_csv(data / "accounts.csv")}
         self.preds = {p["txn_id"]: {**p, "category": canonical(p["category"])} for p in read_csv(preds)}
@@ -53,26 +56,36 @@ class Store:
         rec = data / "reconciliation.csv"
         self.coverage = coverage(read_csv(rec)) if rec.exists() else (None, None)
 
+    def today(self):
+        from datetime import date
+        return self._today or date.today().isoformat()
+
     def balances(self):
-        """Latest statement balances (bank and card) plus balances I entered (investments)."""
+        """Latest statement balances (checking, savings, all cards summed) plus balances I entered
+        (investments)."""
         last = {}
         for r in read_csv(self.data / "reconciliation.csv"):
-            last[r["kind"]] = r   # statements are in date order per account
-        bal = {k: {"balance": v["end"], "as_of": v["period"].split("..")[-1].replace("closing ", "")}
-               for k, v in last.items()}
-        extra = PRIVATE / "balances.json"
+            last[(r["kind"], r.get("account") or r["kind"])] = r   # statements are in date order
+        bal = {}
+        for (kind, _), v in last.items():
+            as_of = v["period"].split("..")[-1].replace("closing ", "")
+            if kind in bal:   # several cards: add up what I owe, keep the oldest date
+                bal[kind] = {"balance": f"{float(bal[kind]['balance']) + float(v['end']):.2f}",
+                             "as_of": min(bal[kind]["as_of"], as_of)}
+            else:
+                bal[kind] = {"balance": v["end"], "as_of": as_of}
+        extra = self.home / "balances.json"
         if extra.exists():
             for a in json.loads(extra.read_text())["accounts"]:
                 bal[a["type"]] = {"balance": f"{a['balance']:.2f}", "as_of": a["as_of"], "name": a["name"]}
         return bal
 
     def trip(self, cost, month):
-        plan = json.loads((PRIVATE / "plan.json").read_text())
+        plan = json.loads((self.home / "plan.json").read_text())
         sp = spending_by_month(apply_splits(self.resolve(), self.memory()["rules"])[0], *self.coverage)
         usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
         b = self.balances()
-        from datetime import date
-        today = date.today().strftime("%Y-%m")
+        today = self.today()[:7]
         r = trip_fit(checking=b["checking"]["balance"], savings=b["savings"]["balance"],
                      investments=b.get("investments", {}).get("balance", "0"), card_owed=b["card"]["balance"],
                      floors=plan["floors"], monthly_inflow=plan["monthly_inflow_estimate"],
@@ -87,18 +100,17 @@ class Store:
         return categories()
 
     def ask(self, question):
-        from datetime import date
         from agent.agent import ask
         from agent.llm_categorizer import client
-        r = ask(question, self, client(), today=date.today().isoformat(), run_id="agent-real")
-        log = PRIVATE / "runs" / "agent"
+        r = ask(question, self, client(), today=self.today(), run_id="agent-app")
+        log = self.home / "runs" / "agent"
         log.mkdir(parents=True, exist_ok=True)
         with (log / "questions.jsonl").open("a") as f:
             f.write(json.dumps({"ts": now(), **{k: v for k, v in r.items() if k != "facts"}}, ensure_ascii=False) + "\n")
         return r
 
     def plan_inputs(self):
-        plan = json.loads((PRIVATE / "plan.json").read_text())
+        plan = json.loads((self.home / "plan.json").read_text())
         rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
         sp = spending_by_month(rows, *self.coverage)
         usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
@@ -144,8 +156,9 @@ class Store:
             "investments_not_counted_as_cash": money(b["investments"]["balance"]) if "investments" in b else "none",
             "pending_refunds": pending,
             "data_notes": [
-                f"Balances are from the latest statements ({b['card']['as_of']} to {b['savings']['as_of']}); later spending is not included.",
-                "Housing for some months is an estimate until Venmo statements are imported."],
+                f"Balances are from the latest statements ({b['card']['as_of']} to {b['savings']['as_of']}); later spending is not included."]
+                + (["Housing for some months is an estimate until Venmo statements are imported."]
+                   if any(m.get("estimated") for m in paid["months"]) else []),
         }
 
     def summary(self):
@@ -154,13 +167,13 @@ class Store:
         facts = self.facts()
         r = summarize(facts, client(), run_id="explain-real")
         r["facts"], r["created_at"] = facts, now()
-        out = PRIVATE / "runs" / "explain"
+        out = self.home / "runs" / "explain"
         out.mkdir(parents=True, exist_ok=True)
         atomic_write(out / "latest.json", r)
         return r
 
     def last_summary(self):
-        p = PRIVATE / "runs" / "explain" / "latest.json"
+        p = self.home / "runs" / "explain" / "latest.json"
         return json.loads(p.read_text()) if p.exists() else None
 
     def spending(self, view="paid"):
@@ -170,8 +183,7 @@ class Store:
         result["view"] = view
         for m in result["months"]:
             m["estimated"] = m["month"] in estimated
-        from datetime import date
-        result["travel"] = travel_breakdown(rows, date.today().isoformat())
+        result["travel"] = travel_breakdown(rows, self.today())
         return to_json(result)
 
     def memory(self):
@@ -342,8 +354,16 @@ def main():
     ap.add_argument("--preds", type=Path, default=PRIVATE / "runs" / "llm-v1-bofa" / "predictions.csv")
     ap.add_argument("--memory", type=Path, default=PRIVATE / "memory.json")
     ap.add_argument("--decisions", type=Path, default=PRIVATE / "decisions.json")
+    ap.add_argument("--home", type=Path, default=PRIVATE, help="balances.json, plan.json and AI logs")
+    ap.add_argument("--today", default=None, help="fix the date (YYYY-MM-DD), for the synthetic demo")
+    ap.add_argument("--demo", action="store_true", help="serve the synthetic demo in data/demo")
     a = ap.parse_args()
-    store = Store(ROOT / a.data, ROOT / a.preds, ROOT / a.memory, ROOT / a.decisions)
+    if a.demo:
+        demo = ROOT / "data" / "demo"
+        cfg = json.loads((demo / "demo.json").read_text())
+        a.data, a.preds, a.memory, a.decisions, a.home, a.today = (
+            demo, demo / "predictions.csv", demo / "memory.json", demo / "decisions.json", demo, cfg["today"])
+    store = Store(ROOT / a.data, ROOT / a.preds, ROOT / a.memory, ROOT / a.decisions, ROOT / a.home, a.today)
     print(f"Review screen on http://127.0.0.1:{a.port}  ({len(store.txns)} transactions)", flush=True)
     ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store, a.port)).serve_forever()
 
