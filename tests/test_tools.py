@@ -7,7 +7,7 @@ import unittest
 from datetime import date
 from decimal import Decimal as D
 
-from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month
+from agent.tools import apply_splits, complete_months, counts_for_month, coverage, spending_by_month, travel_breakdown, trip_fit
 
 
 class Coverage(unittest.TestCase):
@@ -111,6 +111,64 @@ class Split(unittest.TestCase):
         self.assertEqual(est, {"2026-06", "2026-07"})
         total_in = sum(float(r["amount"]) for r in rows); total_out = sum(float(r["amount"]) for r in out)
         self.assertAlmostEqual(total_in, total_out)   # splitting never creates or loses money
+
+
+
+class TripFit(unittest.TestCase):
+    base = dict(checking="2515.19", savings="13379.25", investments="55000", card_owed="3072.71",
+                floors={"bofa_checking": 2500, "bofa_savings": 10000},
+                monthly_inflow=5000, monthly_spending="3835.00", start_month="2026-11", horizon=2)
+
+    def test_fits_by_hand(self):
+        # cash now = 2515.19 + 13379.25 - 3072.71 = 12821.73; surplus 1165/month
+        # Nov +1165 = 13986.73; Dec +1165 - 2000 = 13151.73; Jan 14316.73; Feb 15481.73
+        r = trip_fit(**self.base, cost=2000, trip_month="2026-12")
+        self.assertEqual(r["cash_now"], D("12821.73"))
+        self.assertEqual(r["cash_after_trip"], D("13151.73"))
+        self.assertEqual(r["margin_after_trip"], D("651.73"))
+        self.assertEqual(r["lowest"]["cash"], D("13151.73"))
+        self.assertTrue(r["fits"])
+        self.assertEqual(r["investments"], D("55000"))     # never touched
+
+    def test_does_not_fit_and_when_it_would(self):
+        # $5,000 in Dec: 13986.73 + 1165 - 5000 = 10151.73 < 12500 -> shortfall 2348.27
+        r = trip_fit(**self.base, cost=5000, trip_month="2026-12")
+        self.assertFalse(r["fits"])
+        self.assertEqual(r["shortfall"], D("2348.27"))
+        # needs 12821.73 + 1165*n - 5000 >= 12500 -> n >= 4.02 -> 5 months counted from Nov = March
+        self.assertEqual(r["wait_until"], "2027-03")
+
+    def test_trip_in_the_past_never_fits(self):
+        self.assertFalse(trip_fit(**self.base, cost=1, trip_month="2026-10")["fits"])
+
+
+
+class Travel(unittest.TestCase):
+    rows = [
+        {"date": "2026-09-27", "amount": "-1499.03", "category": "travel", "description": "COPA AIR 2300068739831COPAAIR.COM FL",
+         "memo": "LUIZA LEITETEIXEIRA 12/05 SFO/PTY ONEWAY"},
+        {"date": "2026-06-06", "amount": "-768.80", "category": "travel", "description": "AMERICAN AIR0012349065882FORT WORTH TX",
+         "memo": "TEIXEIRA/LUI 06/19 SFO/ORD RNDTRP ORD/SFO"},
+        {"date": "2026-12-20", "amount": "-300.00", "category": "travel", "description": "COPA AIR X", "memo": "LUIZA 01/03 PTY/SFO ONEWAY"},
+        {"date": "2026-08-23", "amount": "-6957.81", "category": "travel", "description": "AIRBNB * HMARZDSH9F AIRBNB.COM CA", "memo": ""},
+        {"date": "2026-08-26", "amount": "464.00", "category": "travel", "description": "Zelle payment from X", "memo": ""},
+        {"date": "2026-05-18", "amount": "-64.95", "category": "travel", "description": "ALFIE RESTAURANT 11000", "memo": "232,273.00 MNT"},
+        {"date": "2026-05-18", "amount": "-10.00", "category": "dining", "description": "COPA AIR lounge", "memo": ""},
+    ]
+
+    def test_kinds_and_prepaid(self):
+        r = travel_breakdown(self.rows, today="2026-11-06")
+        m = {x["month"]: x for x in r["months"]}
+        self.assertEqual(m["2026-08"]["lodging"], D("6957.81"))
+        self.assertEqual(m["2026-08"]["paidback"], D("-464.00"))
+        self.assertEqual(m["2026-08"]["net"], D("6493.81"))
+        self.assertEqual(m["2026-05"]["on_trip"], D("64.95"))          # dining row ignored
+        f = {x["route"]: x for x in r["flights"]}
+        self.assertEqual(f["SFO/PTY"]["travel_date"], "2026-12-05")
+        self.assertTrue(f["SFO/PTY"]["upcoming"])
+        self.assertFalse(f["SFO/ORD"]["upcoming"])
+        self.assertEqual(f["PTY/SFO"]["travel_date"], "2027-01-03")    # flight dated before purchase -> next year
+        self.assertEqual(r["prepaid_upcoming"], D("1799.03"))
 
 
 if __name__ == "__main__":

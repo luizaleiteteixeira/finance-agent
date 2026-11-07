@@ -99,6 +99,18 @@
   .heat tr.total td { font-weight: 600; border-top: 1px solid var(--line); }
   .heat td.avg { font-weight: 600; }
   .scroll { overflow-x: auto; }
+  .tripform { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .tripform label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .tripform input { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); width: 160px; }
+  .verdict { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 14px; }
+  .verdict.good { background: var(--accent-soft); color: var(--accent); }
+  .verdict.bad { background: var(--bad-soft); color: var(--bad); }
+  .verdict .ico { font-size: 18px; }
+  .acct-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .acct-table td, .acct-table th { padding: 6px 8px; border-top: 1px solid var(--line); text-align: right; }
+  .acct-table th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .acct-table td:first-child, .acct-table th:first-child { text-align: left; }
+  ul.how { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
            padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
@@ -138,6 +150,7 @@ const TABS = [
   {id: "you", label: "Decided by me", hint: "Transactions I approved or corrected one by one. Undo puts them back to memory or AI."},
   {id: "all", label: "All", hint: "Every transaction."},
   {id: "spending", label: "Spending", hint: ""},
+  {id: "trip", label: "Does it fit?", hint: ""},
   {id: "rules", label: "Memory rules", hint: "Rules made from my answers, newest first; the first match wins. Delete one to undo it everywhere."},
 ];
 let S = null, tab = "review", openDrawer = null;
@@ -182,11 +195,12 @@ function render() {
     [review, "need review"], [auto, "AI filed, not checked"], [mem, "filed by my memory"], [you, "decided by me"], [S.rules.length, "memory rules"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("bar").style.width = (100 * (n - review) / n) + "%";
-  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: ""};
+  const counts = {review, auto, memory: mem, you, all: n, rules: S.rules.length, spending: "", trip: ""};
   $("tabs").innerHTML = TABS.map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] === "" ? "" : `<span class="n">${counts[x.id]}</span>`}</button>`).join("");
   $("hint").textContent = TABS.find(x => x.id === tab).hint;
-  $("filtersWrap").style.display = (tab === "rules" || tab === "spending") ? "none" : "";
-  $("list").className = tab === "spending" ? "spend" : "list";
+  $("filtersWrap").style.display = ["rules", "spending", "trip"].includes(tab) ? "none" : "";
+  $("list").className = (tab === "spending" || tab === "trip") ? "spend" : "list";
+  if (tab === "trip") return renderTrip();
   if (tab === "rules") return renderRules();
   if (tab === "spending") return renderSpending();
 
@@ -270,6 +284,7 @@ async function renderSpending() {
   const fmtRange = d => { const [y, m, dd] = d.split("-"); return `${MON[+m - 1]} ${+dd}`; };
   const kpis = [
     [usd0(parseFloat(D.avg_total_net)), `average per month (${full.length} full months)`],
+    [usd0(parseFloat(D.avg_total_net) - (avg.travel || 0)), `average without travel`],
     last ? [usd0(last.total_net), `${mlabel(last.month)} total` + (delta === null ? "" : ` · ${delta >= 0 ? "▲" : "▼"} ${usd0(Math.abs(delta))} vs ${mlabel(prev.month)}`)] : null,
     D.categories[0] ? [usd0(avg[D.categories[0]]), `${catLabel(D.categories[0])}: biggest category per month`] : null,
   ].filter(Boolean);
@@ -329,7 +344,8 @@ async function renderSpending() {
     </div>
     <div class="card"><h2>By category</h2>
       <p class="note">Darker = more spent. Green with a minus sign: more came back than went out that month (a payback arrived after the expense).</p>
-      <div class="scroll">${table}</div></div>`;
+      <div class="scroll">${table}</div></div>
+    ${travelCard(D.travel, months)}`;
   $("hint").textContent = "";
 
   const wrap = document.querySelector(".chartwrap"), tip = $("tip");
@@ -347,6 +363,99 @@ async function renderSpending() {
     tip.style.left = Math.max(0, x) + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 20) + "px"; tip.style.display = "block";
   });
   wrap.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+
+let tripInput = {cost: "", month: ""}, tripResult = null;
+function renderTrip(result = tripResult) {
+  if (!tripInput.month) { const d = new Date(); d.setMonth(d.getMonth() + 1); tripInput.month = d.toISOString().slice(0, 7); }
+  $("hint").textContent = "";
+  const usd2 = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  let out = "";
+  if (result) {
+    const R = result, f = k => parseFloat(R[k]), I = R.inputs, B = I.balances;
+    const verdict = R.fits
+      ? `<div class="verdict good"><span class="ico">✓</span>Fits. After the trip I keep ${usd2(f("margin_after_trip"))} above my minimums (${usd2(f("floor"))} in checking + savings).</div>`
+      : `<div class="verdict bad"><span class="ico">✕</span>Doesn't fit yet: cash would fall ${usd2(f("shortfall"))} below my minimums in ${mlabel(R.lowest.month)}.${R.wait_until ? ` It would fit if the trip were in ${mlabel(R.wait_until)} ${R.wait_until.slice(0, 4)}.` : ""}</div>`;
+    // cash path chart: one series + the floor line
+    const P = R.path.map(p => ({m: p.month, v: parseFloat(p.cash)})), floor = f("floor");
+    const pts0 = [{m: "now", v: f("cash_now")}, ...P];
+    const W = 760, H = 220, L = 60, Rr = 14, T = 14, Bm = 26, iw = W - L - Rr, ih = H - T - Bm;
+    let hi = Math.max(floor, ...pts0.map(p => p.v)), lo = Math.min(floor, ...pts0.map(p => p.v), 0);
+    const st = niceStep(hi - lo); hi = Math.ceil(hi / st) * st; lo = Math.floor(lo / st) * st;
+    const y = v => T + (hi - v) / (hi - lo) * ih, x = i => L + (pts0.length === 1 ? iw / 2 : i * iw / (pts0.length - 1));
+    let svg = "";
+    for (let t = lo; t <= hi + 1e-6; t += st) svg += `<line x1="${L}" x2="${W - Rr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${usd0(t)}</text>`;
+    svg += `<line x1="${L}" x2="${W - Rr}" y1="${y(floor)}" y2="${y(floor)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="${W - Rr}" y="${y(floor) - 6}" text-anchor="end" style="fill:var(--bad)">my minimum ${usd0(floor)}</text>`;
+    svg += `<polyline points="${pts0.map((p, i) => `${x(i)},${y(p.v)}`).join(" ")}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+    pts0.forEach((p, i) => {
+      const trip = p.m === I.trip_month;
+      svg += `<circle cx="${x(i)}" cy="${y(p.v)}" r="${trip ? 6 : 4.5}" fill="${trip ? "var(--s2)" : "var(--s1)"}" stroke="var(--panel)" stroke-width="2"><title>${p.m === "now" ? "Now" : mlabel(p.m) + " " + p.m.slice(0, 4)}: ${usd0(p.v)}${trip ? " (after the trip)" : ""}</title></circle>
+              <text x="${x(i)}" y="${H - 8}" text-anchor="middle">${p.m === "now" ? "Now" : mlabel(p.m)}</text>`;
+      if (trip) svg += `<text x="${x(i)}" y="${y(p.v) + 20}" text-anchor="middle" style="fill:var(--text)">trip −${usd0(parseFloat(I.cost))}</text>`;
+    });
+    const asof = k => B[k] ? `as of ${B[k].as_of}` : "";
+    out = `<div class="card">${verdict}
+      <div class="stats">
+        <div class="stat"><b>${usd2(f("cash_before_trip"))}</b><span>cash before the trip (${mlabel(I.trip_month)})</span></div>
+        <div class="stat"><b>${usd2(f("cash_after_trip"))}</b><span>cash right after it</span></div>
+        <div class="stat"><b>${usd2(f("surplus_per_month"))}</b><span>I save per month, usually</span></div>
+        <div class="stat"><b>${usd2(f("investments"))}</b><span>investments, not touched</span></div>
+      </div>
+      <h2>My cash (checking + savings − card bill), month by month</h2>
+      <div class="chartwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Projected cash by month">${svg}</svg></div>
+    </div>
+    <div class="card"><h2>Balances now</h2>
+      <table class="acct-table"><tr><th>Account</th><th>Balance</th><th>Minimum I want</th><th>Source</th></tr>
+        <tr><td>Checking</td><td>${usd2(parseFloat(B.checking.balance))}</td><td>${usd2(I.floors.bofa_checking)}</td><td>BofA statement ${asof("checking")}</td></tr>
+        <tr><td>Savings</td><td>${usd2(parseFloat(B.savings.balance))}</td><td>${usd2(I.floors.bofa_savings)}</td><td>BofA statement ${asof("savings")}</td></tr>
+        <tr><td>Card bill (owed)</td><td>−${usd2(parseFloat(B.card.balance))}</td><td></td><td>BofA statement ${asof("card")}</td></tr>
+        ${B.investments ? `<tr><td>${esc(B.investments.name || "Investments")}</td><td>${usd2(parseFloat(B.investments.balance))}</td><td>not used</td><td>entered by me ${asof("investments")}</td></tr>` : ""}
+      </table></div>
+    <div class="card"><h2>How this is calculated</h2><ul class="how">
+      <li>Every month adds what comes in (${usd2(parseFloat(I.monthly_inflow))}: ${esc(I.inflow_note)}) and subtracts my usual spending without travel (${usd2(parseFloat(I.monthly_spending))}, the average of ${I.spending_months.map(m => mlabel(m)).join(", ")}).</li>
+      <li>The trip leaves cash in ${mlabel(I.trip_month)}. It fits if cash stays at or above my minimums from now until 6 months after the trip.</li>
+      <li>The math is done in code, not by the AI. Balances are from the latest statements, so spending since then is not included yet.</li>
+      <li>Investments are shown but never counted as spendable: whether to use them is my decision.</li></ul></div>`;
+  }
+  $("list").innerHTML = `<div class="card"><h2>Does this fit?</h2>
+      <p class="note">A trip or a big purchase: how much and when.</p>
+      <form class="tripform" id="tripForm">
+        <label>Cost (USD)<input id="tCost" type="number" min="1" step="1" required value="${esc(tripInput.cost)}" placeholder="2000"></label>
+        <label>Month<input id="tMonth" type="month" required value="${esc(tripInput.month)}"></label>
+        <button class="act primary" type="submit">Check</button>
+      </form></div>${out}`;
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "tripForm") return;
+  e.preventDefault();
+  tripInput = {cost: $("tCost").value, month: $("tMonth").value};
+  try { tripResult = await api("/api/trip", {cost: tripInput.cost, month: tripInput.month}); renderTrip(); }
+  catch (err) { toast("Error: " + err.message); }
+});
+
+function travelCard(T, months) {
+  if (!T || !T.months.length) return "";
+  const KL = {flights: "Flights", lodging: "Lodging", on_trip: "On the trip (food, tours, eSIM, visas, treks)", paidback: "Paid back by friends", net: "Travel, net"};
+  const by = Object.fromEntries(T.months.map(m => [m.month, m]));
+  const part = Object.fromEntries(months.map(m => [m.month, m.partial]));
+  const ms = months.map(m => m.month);
+  const full = ms.filter(m => !part[m]);
+  const avgOf = k => full.reduce((a, m) => a + parseFloat(by[m]?.[k] || 0), 0) / Math.max(1, full.length);
+  const row = k => `<tr${k === "net" ? ' class="total"' : ""}><td>${KL[k]}</td>${ms.map(m => {
+      const v = parseFloat(by[m]?.[k] || 0);
+      return `<td class="${part[m] ? "partial" : ""} ${v < 0 ? "neg" : ""}">${Math.abs(v) < 0.5 ? "–" : usd0(v)}</td>`; }).join("")}
+      <td class="avg">${usd0(avgOf(k))}</td></tr>`;
+  const fl = T.flights.map(f => `<tr><td>${f.travel_date ? f.travel_date : "—"}</td><td>${esc(f.route || "")}</td>
+      <td>${esc(f.passenger || "")}</td><td>${f.paid_on}</td><td>${usd0(parseFloat(f.amount))}</td>
+      <td>${f.upcoming ? '<span class="badge b-ai_medium">upcoming · already paid</span>' : ""}</td></tr>`).join("");
+  return `<div class="card"><h2>Travel, broken down</h2>
+    <p class="note">Flights are counted in the month I paid for them, which is often months before the trip. <b>${usd0(parseFloat(T.prepaid_upcoming))}</b> of what I spent is for trips that haven't happened yet.</p>
+    <div class="scroll"><table class="heat"><thead><tr><th>Kind</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial)}</th>`).join("")}<th>Avg / month</th></tr></thead>
+      <tbody>${["flights", "lodging", "on_trip", "paidback", "net"].map(row).join("")}</tbody></table></div>
+    <h2 style="margin-top:16px">Every flight, by travel date</h2>
+    <div class="scroll"><table class="acct-table"><tr><th>Travel date</th><th>Route</th><th>Passenger</th><th>Paid on</th><th>Amount</th><th></th></tr>${fl}</table></div>
+  </div>`;
 }
 
 function renderRules() {

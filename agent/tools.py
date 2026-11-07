@@ -157,3 +157,124 @@ def apply_splits(rows, rules):
         if sp.get("estimate"):
             estimated.add(month)
     return out, estimated
+
+
+def _next_month(ym):
+    y, m = int(ym[:4]), int(ym[5:])
+    return f"{y + (m == 12)}-{m % 12 + 1:02d}"
+
+
+def trip_fit(*, checking, savings, investments, card_owed, floors, monthly_inflow, monthly_spending,
+             cost, trip_month, start_month, horizon=6):
+    """Does a planned expense fit? A month-by-month projection of cash (checking + savings).
+
+    - Cash starts at checking + savings minus what I owe on the card (that bill is paid from cash).
+    - Each month adds monthly_inflow and subtracts monthly_spending (my usual spending without
+      travel, since the trip is the travel). The trip's cost leaves cash in trip_month.
+    - It fits when cash never drops below the floors (checking + savings minimums), from now
+      through horizon months after the trip. Investments are shown but never used: moving them
+      is my decision, not the tool's.
+    All inputs are Decimal-compatible; returns Decimals.
+    """
+    checking, savings, investments, card_owed = map(_d, (checking, savings, investments, card_owed))
+    inflow, spend, cost = _d(monthly_inflow), _d(monthly_spending), _d(cost)
+    floor = sum((_d(v) for v in floors.values()), Decimal(0))
+    surplus = inflow - spend
+
+    cash_now = checking + savings - card_owed
+    path, cash, m = [], cash_now, start_month
+    end = trip_month
+    for _ in range(horizon):
+        end = _next_month(end)
+    while m <= end:
+        cash += surplus
+        if m == trip_month:
+            cash -= cost
+        path.append({"month": m, "cash": cash})
+        m = _next_month(m)
+    low = min(path, key=lambda p: p["cash"]) if path else {"month": start_month, "cash": cash_now}
+    before_trip = next((p["cash"] + cost for p in path if p["month"] == trip_month), cash_now)
+    after_trip = before_trip - cost
+    fits = trip_month >= start_month and low["cash"] >= floor
+
+    # If it does not fit: the first month (within 24) when it would, keeping the same rule.
+    wait_until = None
+    if not fits and surplus > 0:
+        m = trip_month
+        for _ in range(24):
+            m = _next_month(m)
+            months_until = 0
+            k = start_month
+            while k <= m:
+                months_until += 1
+                k = _next_month(k)
+            if cash_now + surplus * months_until - cost >= floor:
+                wait_until = m
+                break
+    return {
+        "fits": fits,
+        "cash_now": cash_now, "floor": floor, "surplus_per_month": surplus,
+        "cash_before_trip": before_trip, "cash_after_trip": after_trip,
+        "margin_after_trip": after_trip - floor,
+        "lowest": low, "path": path,
+        "shortfall": max(Decimal(0), floor - low["cash"]),
+        "wait_until": wait_until,
+        "investments": investments,
+        "accounts_now": {"checking": checking, "savings": savings, "card_owed": card_owed},
+    }
+
+
+import re as _re
+
+AIRLINES = r"COPA AIR|AMERICAN AI|ALASKA AIR|SOUTHWES|UNITED|DELTA|JETBLUE|LATAM|AZUL|GOL LINHAS|AVIANCA|FRONTIER|SPIRIT|KOREAN AIR|MIAT"
+LODGING = r"AIRBNB|HOTEL|BOOKING\.COM|COURTYARD|MARRIOTT|HILTON|HYATT|VRBO|HOSTEL|INN\b"
+# Airline memos carry the passenger, the travel date and the route, e.g.
+# "LUIZA LEITETEIXEIRA 12/05 SFO/PTY ONEWAY" or "TEIXEIRA/LUI 06/19 SFO/ORD RNDTRP ORD/SFO".
+FLIGHT_MEMO = _re.compile(r"^(?P<who>.*?)\s+(?P<mm>\d\d)/(?P<dd>\d\d)\s+(?P<route>[A-Z]{3}/[A-Z]{3})\s*(?P<kind>ONEWAY|RNDTRP)?")
+
+
+def travel_kind(row):
+    """flights, lodging, on the trip, or paid back (friends' shares of a trip I paid)."""
+    if _d(row["amount"]) > 0:
+        return "paidback"
+    text = f"{row['description']} {row.get('memo', '')}".upper()
+    if _re.search(AIRLINES, text):
+        return "flights"
+    if _re.search(LODGING, text):
+        return "lodging"
+    return "on_trip"
+
+
+def flight_info(row):
+    """Travel date (YYYY-MM-DD), route and passenger from an airline memo, or None."""
+    m = FLIGHT_MEMO.match(row.get("memo") or "")
+    if not m:
+        return None
+    paid = row["date"]
+    y = int(paid[:4])
+    mm, dd = int(m["mm"]), int(m["dd"])
+    if (mm, dd) < (int(paid[5:7]), int(paid[8:10])):
+        y += 1   # a flight dated before the purchase is next year's
+    return {"travel_date": f"{y}-{mm:02d}-{dd:02d}", "route": m["route"], "passenger": m["who"].strip(),
+            "kind": (m["kind"] or "").lower()}
+
+
+def travel_breakdown(rows, today):
+    """Travel by kind and month, plus every flight with its travel date (to see what is prepaid)."""
+    kinds = ["flights", "lodging", "on_trip", "paidback"]
+    by = defaultdict(lambda: defaultdict(Decimal))
+    flights = []
+    for r in rows:
+        if r["category"] != "travel":
+            continue
+        k, m = travel_kind(r), r.get("month") or r["date"][:7]
+        by[m][k] += -_d(r["amount"])          # paid back shows as negative spending
+        if k == "flights":
+            info = flight_info(r)
+            flights.append({"paid_on": r["date"], "amount": -_d(r["amount"]), **(info or {}),
+                            "upcoming": bool(info and info["travel_date"] > today)})
+    months = sorted(by)
+    return {"kinds": kinds, "months": [{"month": m, **{k: by[m][k] for k in kinds},
+                                        "net": sum((by[m][k] for k in kinds), Decimal(0))} for m in months],
+            "flights": sorted(flights, key=lambda f: f.get("travel_date") or f["paid_on"]),
+            "prepaid_upcoming": sum((f["amount"] for f in flights if f["upcoming"]), Decimal(0))}

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.memory import load as load_rules, lookup  # noqa: E402
-from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json  # noqa: E402
+from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -48,16 +48,48 @@ class Store:
         self.txns = read_csv(data / "transactions.csv")
         self.accounts = {a["account_id"]: a for a in read_csv(data / "accounts.csv")}
         self.preds = {p["txn_id"]: {**p, "category": canonical(p["category"])} for p in read_csv(preds)}
-        self.memory_path, self.decisions_path = memory, decisions
+        self.memory_path, self.decisions_path, self.data = memory, decisions, data
         self.cat_ids = {c["id"] for c in categories()}
         rec = data / "reconciliation.csv"
         self.coverage = coverage(read_csv(rec)) if rec.exists() else (None, None)
+
+    def balances(self):
+        """Latest statement balances (bank and card) plus balances I entered (investments)."""
+        last = {}
+        for r in read_csv(self.data / "reconciliation.csv"):
+            last[r["kind"]] = r   # statements are in date order per account
+        bal = {k: {"balance": v["end"], "as_of": v["period"].split("..")[-1].replace("closing ", "")}
+               for k, v in last.items()}
+        extra = PRIVATE / "balances.json"
+        if extra.exists():
+            for a in json.loads(extra.read_text())["accounts"]:
+                bal[a["type"]] = {"balance": f"{a['balance']:.2f}", "as_of": a["as_of"], "name": a["name"]}
+        return bal
+
+    def trip(self, cost, month):
+        plan = json.loads((PRIVATE / "plan.json").read_text())
+        sp = spending_by_month(apply_splits(self.resolve(), self.memory()["rules"])[0], *self.coverage)
+        usual = sp["avg_total_net"] - sp["avg_net"].get("travel", 0)
+        b = self.balances()
+        from datetime import date
+        today = date.today().strftime("%Y-%m")
+        r = trip_fit(checking=b["checking"]["balance"], savings=b["savings"]["balance"],
+                     investments=b.get("investments", {}).get("balance", "0"), card_owed=b["card"]["balance"],
+                     floors=plan["floors"], monthly_inflow=plan["monthly_inflow_estimate"],
+                     monthly_spending=usual, cost=cost, trip_month=month, start_month=today)
+        r["inputs"] = {"balances": b, "floors": plan["floors"], "monthly_inflow": plan["monthly_inflow_estimate"],
+                       "inflow_note": plan.get("inflow_note", ""), "monthly_spending": usual,
+                       "spending_months": sp["complete_months"], "cost": cost, "trip_month": month,
+                       "start_month": today}
+        return to_json(r)
 
     def spending(self):
         rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
         result = spending_by_month(rows, *self.coverage)
         for m in result["months"]:
             m["estimated"] = m["month"] in estimated
+        from datetime import date
+        result["travel"] = travel_breakdown(rows, date.today().isoformat())
         return to_json(result)
 
     def memory(self):
@@ -188,6 +220,15 @@ def make_handler(store, port):
                     if self.path.endswith("preview"):
                         return self._json(200, store.preview_rule(pattern, cat))
                     return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
+                if self.path == "/api/trip":
+                    try:
+                        cost = float(body.get("cost"))
+                    except (TypeError, ValueError):
+                        cost = -1
+                    month = str(body.get("month", ""))
+                    if not (0 < cost < 1e7) or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month):
+                        return self._json(400, {"error": "cost must be a positive number and month YYYY-MM"})
+                    return self._json(200, store.trip(f"{cost:.2f}", month))
                 if self.path == "/api/rule/delete":
                     store.delete_rule(body.get("id"))
                     return self._json(200, {"ok": True})
