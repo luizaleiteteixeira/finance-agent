@@ -11,6 +11,7 @@ and the script exits non-zero, so a parsing gap can never pass silently.
 """
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -128,6 +129,15 @@ def parse_card(text, source):
     return rows, check
 
 
+def stable_id(r, seen):
+    """An ID that depends only on the transaction itself, so importing a new month never renumbers
+    old ones (my decisions and saved AI answers are keyed by it). Identical transactions on the same
+    day (same account, text and amount) are told apart by their order."""
+    key = "|".join([r["account_id"], r["date"], r["description"], r["memo"], f"{r['amount']:.2f}"])
+    seen[key] = seen.get(key, 0) + 1
+    return "b" + hashlib.sha1(f"{key}|{seen[key]}".encode()).hexdigest()[:12]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inbox", default=PRIVATE / "inbox")
@@ -153,12 +163,14 @@ def main():
         txns += rows
         checks.append(check)
 
-    txns.sort(key=lambda r: (r["date"], r["account_id"], str(r["amount"])))
-    out_rows = [{
-        "txn_id": f"r{i:05d}", "user": "me", "account_id": r["account_id"], "date": r["date"],
-        "description": r["description"], "memo": r["memo"], "amount": f"{r['amount']:.2f}",
-        "currency": "USD", "source": r["source"],
-    } for i, r in enumerate(txns, 1)]
+    txns.sort(key=lambda r: (r["date"], r["account_id"], str(r["amount"]), r["description"]))
+    seen = {}
+    out_rows = []
+    for r in txns:
+        out_rows.append({
+            "txn_id": stable_id(r, seen), "user": "me", "account_id": r["account_id"], "date": r["date"],
+            "description": r["description"], "memo": r["memo"], "amount": f"{r['amount']:.2f}",
+            "currency": "USD", "source": r["source"]})
 
     out = Path(args.out)
     write_csv(out / "transactions.csv", out_rows)
