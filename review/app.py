@@ -103,6 +103,38 @@ class Store:
                        "start_month": today}
         return to_json(r)
 
+    def actions(self, top=3):
+        from agent.actions import candidates, rank
+        rules = {r["id"]: r for r in self.memory()["rules"]}
+        rows = self.resolve()
+        pending = [{"id": t["rule"], "amount": f"{-float(t['amount']):.2f}", "what": rules[t["rule"]]["note"].split(";")[0]}
+                   for t in rows if t["rule"] and rules[t["rule"]].get("pending_refund")]
+        paid, trip = self.spending("paid"), self.spending("trip")
+        b = self.balances()
+        ends = [v["as_of"] for k, v in b.items() if k != "investments"]
+        acts = candidates(goal=to_json(self.goal()), spending=trip, pending_refunds=pending,
+                          unchecked_ai=sum(1 for t in rows if t["src"] == "ai_high"),
+                          estimated_months=[m["month"] for m in paid["months"] if m.get("estimated")],
+                          statements_end=min(ends) if ends else None, today=self.today(),
+                          labels={c["id"]: c["label"] for c in categories()})
+        p = self.home / "actions.json"
+        state = json.loads(p.read_text()) if p.exists() else {}
+        shown, live = rank(acts, state, self.today(), top=top)
+        return {"top": shown, "live": live}
+
+    def set_action(self, action_id, status):
+        from datetime import date, timedelta
+        p = self.home / "actions.json"
+        state = json.loads(p.read_text()) if p.exists() else {}
+        if status == "reset":
+            state.pop(action_id, None)
+        else:
+            entry = {"status": status, "at": now()}
+            if status == "snoozed":
+                entry["until"] = (date.fromisoformat(self.today()) + timedelta(days=7)).isoformat()
+            state[action_id] = entry
+        atomic_write(p, state)
+
     def categories_list(self):
         return categories()
 
@@ -292,6 +324,8 @@ def make_handler(store, port):
                 note = None if store.home == PRIVATE else ("Demo with synthetic data (a made-up analyst, ~$95k). "
                                                            "Nothing here is real.")
                 self._json(200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": note})
+            elif self.path == "/api/actions":
+                self._json(200, store.actions())
             elif self.path == "/api/goal":
                 self._json(200, to_json(store.goal()))
             elif self.path == "/api/summary":
@@ -329,6 +363,11 @@ def make_handler(store, port):
                     return self._json(200, {"ok": True, "id": store.save_rule(pattern, cat, body.get("note", ""))})
                 if self.path == "/api/summary":
                     return self._json(200, store.summary())
+                if self.path == "/api/action":
+                    if body.get("status") not in ("done", "snoozed", "dismissed", "reset") or not body.get("id"):
+                        return self._json(400, {"error": "id and status (done|snoozed|dismissed|reset) required"})
+                    store.set_action(str(body["id"])[:200], body["status"])
+                    return self._json(200, store.actions())
                 if self.path == "/api/ask":
                     q = str(body.get("question", "")).strip()
                     if not (2 <= len(q) <= 500):

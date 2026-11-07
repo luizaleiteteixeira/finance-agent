@@ -173,6 +173,10 @@ function staticApi(path, body) {
     if (path.startsWith("/api/spending")) return D.spending[path.endsWith("=trip") ? "trip" : "paid"];
     if (path === "/api/goal") return D.goal;
     if (path === "/api/summary") return D.summary;
+    if (path === "/api/actions") {
+      const live = D.actions.all.filter(a => !(D.actionState || {})[a.id]);
+      return {top: live.slice(0, 3), live: live.length};
+    }
     throw new Error("not in the demo");
   }
   if (path === "/api/decide") {
@@ -186,6 +190,7 @@ function staticApi(path, body) {
     return {ok: true};
   }
   if (path === "/api/summary") return D.summary;
+  if (path === "/api/action") { D.actionState = {...(D.actionState || {}), [body.id]: body.status}; return staticApi("/api/actions"); }
   if (path === "/api/trip") {
     const [lo, hi, step] = D.tripCosts;
     const c = Math.min(hi, Math.max(lo, Math.round(parseFloat(body.cost) / step) * step));
@@ -314,7 +319,7 @@ function niceStep(range) {
 let spendView = "paid";
 async function renderSpending() {
   $("list").innerHTML = `<div class="empty">Loading…</div>`;
-  const [D, G, SUM] = await Promise.all([api(`/api/spending?view=${spendView}`), api("/api/goal"), api("/api/summary")]);
+  const [D, G, SUM, ACT] = await Promise.all([api(`/api/spending?view=${spendView}`), api("/api/goal"), api("/api/summary"), api("/api/actions")]);
   if (tab !== "spending") return;
   const num = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseFloat(v)]));
   const months = D.months.map(m => ({...m, gross: num(m.gross), paidback: num(m.paidback), net: num(m.net),
@@ -395,6 +400,7 @@ async function renderSpending() {
       <span class="why">${viewNote}</span>
     </div>
     <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    ${actionsCard(ACT)}
     ${goalCard(G)}
     ${summaryCard(SUM)}
     <div class="card">
@@ -519,6 +525,20 @@ function travelCard(T, months) {
   </div>`;
 }
 
+function actionsCard(A) {
+  if (!A.top.length) return `<div class="card"><h2>Next actions</h2><p class="note" style="margin:0">Nothing needs your attention right now ✓</p></div>`;
+  return `<div class="card"><h2>Next actions</h2>
+    <p class="note">Ranked by money at stake, then urgency. From your own data and goals; never investment advice.${A.live > A.top.length ? ` Showing ${A.top.length} of ${A.live}.` : ""}</p>
+    ${A.top.map((a, i) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)">
+        <b style="color:var(--muted);width:18px">${i + 1}</b>
+        <div style="flex:1"><b>${esc(a.title)}</b><div class="why">${esc(a.reason)}</div></div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="act ok" data-action="${esc(a.id)}" data-status="done" title="Done">✓ Done</button>
+          <button class="act" data-action="${esc(a.id)}" data-status="snoozed" title="Hide for 7 days">Snooze</button>
+          <button class="act" data-action="${esc(a.id)}" data-status="dismissed" title="Never show again">Dismiss</button>
+        </div></div>`).join("")}</div>`;
+}
+
 function goalCard(G) {
   const f = k => parseFloat(G[k]);
   const ST = {on_track: ["good", "✓", "On track"], tight: ["warn", "!", "On track, but tight"], behind: ["bad", "✕", "Behind"]};
@@ -598,6 +618,8 @@ function renderRules() {
 }
 
 document.addEventListener("click", async e => {
+  const ac = e.target.closest("[data-action]");
+  if (ac) { try { await api("/api/action", {id: ac.dataset.action, status: ac.dataset.status}); toast("Saved"); renderSpending(); } catch (err) { toast("Error: " + err.message); } return; }
   const v = e.target.closest("[data-view]");
   if (v) { spendView = v.dataset.view; return renderSpending(); }
   const b = e.target.closest("[data-tab],[data-act]");

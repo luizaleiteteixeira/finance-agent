@@ -33,6 +33,11 @@ def next_months(start, n):
     return out
 
 
+def all_actions(st):
+    """Every live action, ranked; the page shows the top 3 and hides any I mark."""
+    return st.actions(top=99)["top"]
+
+
 def main():
     cfg = json.loads((DEMO / "demo.json").read_text())
     st = Store(DEMO, DEMO / "predictions.csv", DEMO / "memory.json", DEMO / "decisions.json", DEMO, cfg["today"])
@@ -60,7 +65,7 @@ def main():
     data = {"state": state, "spending": {"paid": st.spending("paid"), "trip": st.spending("trip")},
             "goal": to_json(st.goal()), "summary": summary, "trips": trips, "tripInputs": inputs,
             "tripCosts": [COSTS[0], COSTS[-1], 250], "tripMonths": months, "ask": ask,
-            "evalSummary": evals["summary"]}
+            "evalSummary": evals["summary"], "actions": {"all": all_actions(st)}}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = PAGE.read_text()
     marker = "<script>\nconst TABS"
