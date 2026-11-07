@@ -295,6 +295,25 @@ def trip_month(row):
     return row.get("month") or row["date"][:7]
 
 
-def by_trip_month(rows):
-    """Copy of rows where travel counts in the month of the trip instead of the month paid."""
-    return [{**r, "month": trip_month(r)} if r["category"] == "travel" else r for r in rows]
+def by_trip_month(rows, rules=()):
+    """Copy of rows where travel counts in the month of the trip instead of the month paid.
+
+    A memory rule with trip_months (e.g. a ski house for January and February) spreads each of
+    its transactions evenly over those months, to the cent.
+    """
+    spread = {r["id"]: r["trip_months"] for r in rules if r.get("trip_months")}
+    out = []
+    for r in rows:
+        if r["category"] != "travel":
+            out.append(r)
+        elif r.get("rule") in spread:
+            months = spread[r["rule"]]
+            cents = int((_d(r["amount"]) * 100).to_integral_value())
+            share, rem = divmod(abs(cents), len(months))
+            sign = -1 if cents < 0 else 1
+            for i, m in enumerate(months):
+                part = sign * (share + (1 if i < rem else 0))
+                out.append({**r, "month": m, "amount": f"{Decimal(part) / 100:.2f}"})
+        else:
+            out.append({**r, "month": trip_month(r)})
+    return out

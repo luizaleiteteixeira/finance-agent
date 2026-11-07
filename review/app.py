@@ -85,7 +85,8 @@ class Store:
 
     def spending(self, view="paid"):
         rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
-        result = spending_by_month(by_trip_month(rows) if view == "trip" else rows, *self.coverage)
+        rules = self.memory()["rules"]
+        result = spending_by_month(by_trip_month(rows, rules) if view == "trip" else rows, *self.coverage)
         result["view"] = view
         for m in result["months"]:
             m["estimated"] = m["month"] in estimated

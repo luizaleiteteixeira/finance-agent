@@ -188,5 +188,17 @@ class TripMonth(unittest.TestCase):
         self.assertEqual({m["month"] for m in r["months"]}, {"2026-07", "2026-08", "2026-09", "2026-12"})
 
 
+
+class Spread(unittest.TestCase):
+    def test_house_and_paybacks_spread_over_trip_months_to_the_cent(self):
+        rules = [{"id": "house", "trip_months": ["2027-01", "2027-02"]}]
+        rows = [{"date": "2026-08-23", "amount": "-6957.81", "category": "travel", "rule": "house", "description": "AIRBNB", "memo": ""},
+                {"date": "2026-08-26", "amount": "464.00", "category": "travel", "rule": "house", "description": "Zelle", "memo": ""}]
+        out = by_trip_month(rows, rules)
+        self.assertEqual([(r["month"], r["amount"]) for r in out],
+                         [("2027-01", "-3478.91"), ("2027-02", "-3478.90"), ("2027-01", "232.00"), ("2027-02", "232.00")])
+        self.assertEqual(sum(D(r["amount"]) for r in out), D("-6493.81"))   # nothing created or lost
+
+
 if __name__ == "__main__":
     unittest.main()
