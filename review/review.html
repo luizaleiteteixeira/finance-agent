@@ -908,6 +908,8 @@ function summaryCard(SUM) {
 let askLog = [];
 const TOOL_LABEL = {get_spending: "spending", check_affordability: "does it fit?", get_goal_status: "savings goal",
                     get_travel: "travel", find_transactions: "transaction search"};
+let askAll = false;
+document.addEventListener("click", e => { if (e.target.id === "askAll") { e.preventDefault(); askAll = true; renderAsk(); } });
 function renderAsk() {
   $("hint").textContent = "";
   const examples = window.STATIC ? window.STATIC.ask.map(a => a.q) : window.CLOUD ? (DATASET === "mine" ? (window.CLOUD.live ? ["How much do I spend on groceries per month?", "Am I on track with my savings minimums?", "Can I afford a $1,500 trip next month?"] : []) : window.CLOUD.examples)
@@ -928,10 +930,13 @@ function renderAsk() {
       <span class="why">· ${a.steps} step(s) · $${a.cost_usd.toFixed(4)}</span></div></div>`;
   }).reverse().join("");
   $("list").innerHTML = `<div class="card"><h2>Ask about my money</h2>
-      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.${window.STATIC ? ` <b>Demo:</b> these are the ${window.STATIC.ask.length} recorded questions from the evaluation (tool choice ${window.STATIC.evalSummary.tool_choice.passed}/${window.STATIC.evalSummary.tool_choice.of}, numbers traced ${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].passed}/${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].of}, refusals ${window.STATIC.evalSummary["declined_out_of_scope (E5)"].passed}/${window.STATIC.evalSummary["declined_out_of_scope (E5)"].of}). Click one to see the answer.` : ""}${window.CLOUD ? (window.CLOUD.live ? ` <b>Online:</b> the buttons replay recorded questions from the evaluation; you can also ask ${window.CLOUD.perDay} live questions a day.` : ` <b>Online:</b> these are the recorded questions from the evaluation; live questions run in the local app.`) : ""}</p>
+      <p class="note">The AI picks a tool, the code does the math, and every number in the answer is checked against the tool's output. It won't give investment advice or tell you to move money.${window.STATIC ? ` <b>Demo:</b> these are the ${window.STATIC.ask.length} recorded questions from the evaluation (tool choice ${window.STATIC.evalSummary.tool_choice.passed}/${window.STATIC.evalSummary.tool_choice.of}, numbers traced ${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].passed}/${window.STATIC.evalSummary["numbers_traced_to_tools (E4)"].of}, refusals ${window.STATIC.evalSummary["declined_out_of_scope (E5)"].passed}/${window.STATIC.evalSummary["declined_out_of_scope (E5)"].of}). Click one to see the answer.` : ""}${window.CLOUD ? (!SESSION ? ` <b>Demo:</b> the buttons replay recorded questions from the evaluation. Create a free account to ask your own.`
+      : window.CLOUD.live ? ` The buttons replay recorded questions from the evaluation; you can also ask ${window.CLOUD.perDay} live questions a day.`
+      : ` These are the recorded questions from the evaluation.`) : ""}</p>
       <form class="tripform" id="askForm"><input id="askQ" style="flex:1;min-width:240px;width:auto" maxlength="500" placeholder="e.g. Can I afford a $2,000 trip in March?" required>
         <button class="act primary" type="submit">Ask</button></form>
-      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${examples.map(e => `<button class="act" data-example="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${examples.slice(0, askAll ? examples.length : 8).map(e => `<button class="act" data-example="${esc(e)}">${esc(e)}</button>`).join("")}
+        ${!askAll && examples.length > 8 ? `<a href="#" id="askAll" style="align-self:center">show all ${examples.length}, including the ones it must refuse</a>` : ""}</div>
     </div>${items}`;
 }
 async function submitAsk(q) {
