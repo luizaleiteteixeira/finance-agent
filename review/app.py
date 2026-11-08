@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.guardrails import WHY as CONTEXT_WHY, needs_context  # noqa: E402
 from agent.memory import compile_rules, load as load_rules, lookup  # noqa: E402
-from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status  # noqa: E402
+from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status, month_detail  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -277,6 +277,17 @@ class Store:
         result["travel"] = travel_breakdown(rows, self.today())
         return to_json(result)
 
+    def month_detail(self, month, view="paid"):
+        """A month in detail for the Home page, from the same rows as the spending chart."""
+        rules = self.memory()["rules"]
+        rows, _ = apply_splits(self.resolve(), rules)
+        rows = by_trip_month(rows, rules) if view == "trip" else rows
+        sp = spending_by_month(rows, *self.coverage)
+        d = month_detail(rows, month, sp["complete_months"], sp["avg_net"], sp["avg_total_net"])
+        d["months"] = [m["month"] for m in sp["months"]]
+        d["view"] = view
+        return to_json(d)
+
     def memory(self):
         return json.loads(self.memory_path.read_text())
 
@@ -491,6 +502,13 @@ def handle(store, method, path, body, dataset_note=None):
                          "kept": kept}
         if path == "/api/actions":
             return 200, store.actions()
+        if path.startswith("/api/month?") or path == "/api/month":
+            from urllib.parse import parse_qs, urlparse
+            qs = parse_qs(urlparse(path).query)
+            month, view = (qs.get("m") or [""])[0], (qs.get("view") or ["paid"])[0]
+            if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month) or view not in ("paid", "trip"):
+                return 400, {"error": "m=YYYY-MM and view=paid|trip are required"}
+            return 200, store.month_detail(month, view)
         if path == "/api/audit":
             return 200, store.audit_groups(with_trust=True)
         if path == "/api/goal":

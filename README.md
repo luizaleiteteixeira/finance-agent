@@ -141,8 +141,9 @@ cp .env.example .env                        # add OPENAI_API_KEY
 ```
 
 The app has five tabs. The flow is: upload a statement, clear **To review**, read **Home**.
-- **Home:** spending by category and month (travel counted when paid or when taken), next actions, savings goal,
-  and an AI summary whose numbers are all checked.
+- **Home:** this month in detail (where it went against my averages, pace through the month against a typical
+  month, top merchants, biggest purchases; any month can be picked), spending by category and month (travel counted
+  when paid or when taken), next actions, savings goal, and an AI summary whose numbers are all checked.
 - **To review:** one queue with one count, in order: what the AI is unsure about; a one-time check of what it
   filed on its own, grouped by merchant; and (online, own data) earlier answers my rules of thumb disagree with.
   Every answer teaches the app.

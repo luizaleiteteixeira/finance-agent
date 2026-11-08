@@ -83,6 +83,17 @@
   .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin: 0 0 8px; color: var(--muted); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .chartwrap { position: relative; }
+  #monthCard svg { display: block; width: 100%; height: auto; }
+  #monthCard svg text { font-size: 13px; fill: var(--axis-text); font-variant-numeric: tabular-nums; }
+  .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin-top: 12px; }
+  @media (max-width: 720px) { .mgrid { grid-template-columns: 1fr; } }
+  .mgrid h3 { font-size: 13px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+  .mlist { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .mlist td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .mlist td.r { text-align: right; white-space: nowrap; }
+  .mbar { height: 8px; border-radius: 4px; background: var(--s-other); }
+  .mhead { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+  .mhead b.big { font-size: 26px; font-variant-numeric: tabular-nums; }
   .chartwrap svg { display: block; width: 100%; height: auto; overflow: visible; }
   .chartwrap text { font-size: 11px; fill: var(--axis-text); font-variant-numeric: tabular-nums; }
   .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
@@ -645,6 +656,80 @@ document.addEventListener("click", async e => {
   } catch (err) { toast("Error: " + err.message); b.disabled = false; }
 });
 
+// ---- This month in detail (Home) ----------------------------------------------------------------
+// Same rows and rules as the monthly chart (agent/tools.py month_detail). Color follows the category,
+// with the same fixed slots as the stacked chart; the average is a thin tick, never a second color.
+let monthPick = null;
+const CAT_SLOTS = ["housing", "travel", "shopping", "groceries", "dining", "health"];
+const catColor = c => CAT_SLOTS.includes(c) ? `var(--s${CAT_SLOTS.indexOf(c) + 1})` : "var(--s-other)";
+async function renderMonthCard(month, choices) {
+  const el = $("monthCard"); if (!el) return;
+  let M; try { M = await api(`/api/month?m=${month}&view=${spendView}`); } catch (err) { el.remove(); return; }
+  if (tab !== "home" || !$("monthCard")) return;
+  const f = v => parseFloat(v), total = f(M.total), avgT = M.avg_total == null ? null : f(M.avg_total);
+  const label = m => `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+  const delta = avgT == null ? "" : `<span class="why">${total >= avgT ? "▲" : "▼"} ${usd0(Math.abs(total - avgT))} vs. a usual month (${usd0(avgT)})</span>`;
+
+  // 1. Where it went: one bar per category (this month), with a tick at that category's average.
+  const cats = M.categories.map(c => ({...c, net: f(c.net), avg: c.avg == null ? null : f(c.avg)}));
+  const maxV = Math.max(1, ...cats.map(c => Math.max(c.net, c.avg || 0)));
+  const BW = 420, rowH = 26, LW = 118, VW = 64, bw = BW - LW - VW;
+  const bars = cats.map((c, i) => {
+    const y = i * rowH, w = Math.max(0, c.net) / maxV * bw, ax = c.avg != null ? LW + Math.max(0, c.avg) / maxV * bw : null;
+    return `<g class="hit"><title>${esc(catLabel(c.category))}: ${usd0(c.net)} this month${c.avg != null ? ` · average ${usd0(c.avg)}` : ""}</title>
+      <rect x="0" y="${y}" width="${BW}" height="${rowH}" fill="transparent"/>
+      <text x="${LW - 8}" y="${y + 17}" text-anchor="end" style="fill:var(--text)">${esc(catLabel(c.category))}</text>
+      ${w > 0 ? `<rect x="${LW}" y="${y + 7}" width="${Math.max(4, w)}" height="12" rx="4" fill="${catColor(c.category)}"/>` : ""}
+      ${ax != null ? `<line x1="${ax}" x2="${ax}" y1="${y + 3}" y2="${y + 23}" stroke="var(--text)" stroke-width="2"/>` : ""}
+      <text x="${BW}" y="${y + 17}" text-anchor="end" style="fill:var(--text)">${usd0(c.net)}</text></g>`;
+  }).join("");
+  const barsSvg = cats.length ? `<svg viewBox="0 0 ${BW} ${cats.length * rowH}" role="img" aria-label="Spending by category this month">${bars}</svg>
+    <p class="why" style="margin:4px 0 0">Bar: this month · <span style="display:inline-block;width:2px;height:10px;background:var(--text);vertical-align:-1px"></span> tick: your average for that category</p>` : `<p class="note">No spending this month.</p>`;
+
+  // 2. Pace: cumulative spending by day, this month vs. a typical full month.
+  const thisC = M.pace.this.map(f), typC = M.pace.typical ? M.pace.typical.map(f) : null;
+  let lastDay = 31; if (!M.full) { lastDay = 1; thisC.forEach((v, i) => { if (i && v !== thisC[i - 1]) lastDay = i + 1; }); }
+  const PW = 420, PH = 220, pl = 52, pr = 10, pt = 10, pb = 24;
+  const raw = Math.max(1, ...thisC.slice(0, lastDay), ...(typC || [0]));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * 10 ** Math.floor(Math.log10(raw / 3))).find(st => raw / st <= 4);
+  const yMax = Math.ceil(raw / step) * step;
+  const px = d => pl + (d - 1) / 30 * (PW - pl - pr), py = v => pt + (1 - Math.max(0, v) / yMax) * (PH - pt - pb);
+  const ticks = Array.from({length: Math.round(yMax / step) + 1}, (_, i) => i * step);
+  let pace = ticks.map(t => `<line x1="${pl}" x2="${PW - pr}" y1="${py(t)}" y2="${py(t)}" stroke="var(--grid)"/><text x="${pl - 6}" y="${py(t) + 4}" text-anchor="end">${usd0(t)}</text>`).join("");
+  pace += [1, 10, 20, 31].map(d => `<text x="${px(d)}" y="${PH - 6}" text-anchor="middle">${d}</text>`).join("");
+  if (typC) pace += `<polyline points="${typC.map((v, i) => `${px(i + 1)},${py(v)}`).join(" ")}" fill="none" stroke="var(--axis-text)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  pace += `<polyline points="${thisC.slice(0, lastDay).map((v, i) => `${px(i + 1)},${py(v)}`).join(" ")}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  pace += `<circle cx="${px(lastDay)}" cy="${py(thisC[lastDay - 1])}" r="4.5" fill="var(--s1)" stroke="var(--panel)" stroke-width="2"/>`;
+  pace += thisC.map((v, i) => `<rect class="hit" x="${px(i + 1) - (PW - pl - pr) / 60}" y="${pt}" width="${(PW - pl - pr) / 30}" height="${PH - pt - pb}" fill="transparent"><title>Day ${i + 1}: ${i < lastDay ? usd0(v) : "—"} this month${typC ? ` · ${usd0(typC[i])} in a typical month` : ""}</title></rect>`).join("");
+  const paceSvg = `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Cumulative spending by day">${pace}</svg>
+    <p class="why" style="margin:4px 0 0"><span style="display:inline-block;width:14px;height:2px;background:var(--s1);vertical-align:3px"></span> ${M.full ? "this month" : "this month so far"}
+      ${typC ? ` · <span style="display:inline-block;width:14px;border-top:2px dashed var(--axis-text);vertical-align:3px"></span> a typical month` : ""}</p>`;
+
+  // 3. Top merchants and biggest purchases (text, with a neutral inline bar for scale).
+  const mMax = Math.max(1, ...M.merchants.map(m => f(m.net)));
+  const merch = M.merchants.map(m => `<tr><td>${esc(m.merchant.slice(0, 34))}<div class="mbar" style="width:${(f(m.net) / mMax * 100).toFixed(0)}%;margin-top:3px"></div></td>
+    <td class="r why">${m.n}×</td><td class="r">${usd0(f(m.net))}</td></tr>`).join("");
+  const big = M.biggest.map(b => `<tr><td class="why">${b.date.slice(5)}</td><td>${esc(b.description.slice(0, 34))}<div class="why">${esc(catLabel(b.category))}</div></td>
+    <td class="r">${usd0(-f(b.amount))}</td></tr>`).join("");
+
+  $("monthCard").innerHTML = `<div class="mhead">
+      <div><h2 style="margin:0">This month in detail</h2>
+        <div><b class="big">${usd0(total)}</b> <span class="why">spent in ${label(M.month)}${M.full ? "" : " so far"}</span> ${delta}</div></div>
+      <select id="monthSel" aria-label="Month">${choices.slice().reverse().map(m => `<option value="${m}" ${m === M.month ? "selected" : ""}>${label(m)}</option>`).join("")}</select></div>
+    <div class="mgrid">
+      <div><h3>Where it went</h3>${barsSvg}</div>
+      <div><h3>Pace through the month</h3>${paceSvg}</div>
+      <div><h3>Top merchants</h3><table class="mlist">${merch || `<tr><td class="why">None</td></tr>`}</table></div>
+      <div><h3>Biggest purchases</h3><table class="mlist">${big || `<tr><td class="why">None</td></tr>`}</table></div>
+    </div>`;
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "monthSel") return;
+  monthPick = e.target.value;
+  const choices = [...e.target.options].map(o => o.value).reverse();
+  renderMonthCard(monthPick, choices);
+});
+
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const mlabel = (m, partial, est) => (est ? "~" : "") + MON[+m.slice(5) - 1] + (partial ? "*" : "");
 const usd0 = v => (v == null || Number.isNaN(+v)) ? "—" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
@@ -740,6 +825,7 @@ async function renderSpending() {
       <span class="why">${viewNote}</span>
     </div>
     <div class="stats">${kpis.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    <div class="card" id="monthCard"><p class="note">Loading this month…</p></div>
     ${actionsCard(ACT)}
     ${goalCard(G)}
     ${summaryCard(SUM)}
@@ -770,6 +856,9 @@ async function renderSpending() {
     tip.style.left = Math.max(0, x) + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 20) + "px"; tip.style.display = "block";
   });
   wrap.addEventListener("mouseleave", () => tip.style.display = "none");
+  const withData = months.filter(m => m.total_net !== 0).map(m => m.month);
+  if (!monthPick || !withData.includes(monthPick)) monthPick = withData[withData.length - 1];
+  if (monthPick) renderMonthCard(monthPick, withData); else $("monthCard").remove();
 }
 
 let tripInput = {cost: "", month: ""}, tripResult = null;

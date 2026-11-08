@@ -3,6 +3,7 @@
 All arithmetic uses Decimal on cents, so totals match the bank statements exactly.
 """
 
+import re
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import ROUND_CEILING, Decimal
@@ -344,3 +345,62 @@ def goal_status(*, checking, savings, card_owed, floors, monthly_inflow, monthly
     return {"status": status, "cash": cash, "floor": floor, "margin": margin,
             "surplus_per_month": surplus, "months_to_cushion": months_to_cushion,
             "usual_spending": spend, "per_account": per_account}
+
+
+def month_detail(rows, month, full_months, avg_net, avg_total):
+    """One month in detail, from the same rows and rules as spending_by_month:
+      categories: net spending per category this month, with that category's average per full month
+      pace:       cumulative net spending by day of month, this month and a typical full month
+      merchants:  the merchants that cost the most this month (net)
+      biggest:    the five largest single outflows
+    A payment that counts for another month (rent paid early, a trip spread over its months) counts on
+    day 1 of the month it counts for."""
+    def counts(r):
+        return r.get("month") or r["date"][:7]
+
+    def day(r):
+        return int(r["date"][8:10]) if r["date"][:7] == counts(r) else 1
+
+    spend = [r for r in rows if r.get("category") and r["category"] not in NOT_SPENDING]
+    mine = [r for r in spend if counts(r) == month]
+
+    cats = defaultdict(Decimal)
+    for r in mine:
+        cats[r["category"]] -= _d(r["amount"])
+    categories = sorted(({"category": c, "net": v, "avg": avg_net.get(c)} for c, v in cats.items() if v),
+                        key=lambda x: -x["net"])
+
+    def cumulative(rs):
+        daily = defaultdict(Decimal)
+        for r in rs:
+            daily[day(r)] -= _d(r["amount"])
+        out, run = [], Decimal(0)
+        for d in range(1, 32):
+            run += daily.get(d, Decimal(0))
+            out.append(run)
+        return out
+
+    this = cumulative(mine)
+    typical = None
+    if full_months:
+        curves = [cumulative([r for r in spend if counts(r) == m]) for m in full_months]
+        typical = [(sum((c[i] for c in curves), Decimal(0)) / len(curves)).quantize(Decimal("0.01")) for i in range(31)]
+
+    merch = defaultdict(lambda: {"net": Decimal(0), "n": 0, "category": None})
+    for r in mine:
+        key = re.sub(r"\\(.)", r"\1", (r.get("pattern") or "").lstrip("^")) or r.get("description", "")[:30]
+        m = merch[key]
+        m["net"] -= _d(r["amount"])
+        m["n"] += 1
+        m["category"] = m["category"] or r["category"]
+    merchants = sorted(({"merchant": k, **v} for k, v in merch.items() if v["net"] > 0), key=lambda x: -x["net"])[:6]
+
+    biggest = sorted((r for r in mine if _d(r["amount"]) < 0), key=lambda r: _d(r["amount"]))[:5]
+    return {
+        "month": month, "full": month in full_months,
+        "total": sum(cats.values(), Decimal(0)), "avg_total": avg_total,
+        "categories": categories, "pace": {"this": this, "typical": typical},
+        "merchants": merchants,
+        "biggest": [{"date": r["date"], "description": r.get("description", ""), "category": r["category"],
+                     "amount": _d(r["amount"])} for r in biggest],
+    }
