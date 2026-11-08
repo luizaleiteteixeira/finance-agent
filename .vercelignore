@@ -1,13 +1,15 @@
+# Anchored to the repository root: an unanchored "runs" also removed data/demo/runs (the demo's AI summary).
+/.venv
+/.env
+/.env.*
+/.git
+/data/private
+/data/synthetic
+/data/synthetic_test
+/data/golden
+/runs
+/dist
+/docs
+/scripts
+/tests
 **/__pycache__
-.env
-.env.*
-.git
-.venv
-data/golden
-data/private
-data/synthetic*
-dist
-docs
-runs
-scripts
-tests
