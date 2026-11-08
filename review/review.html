@@ -668,7 +668,12 @@ async function renderMonthCard(month, choices) {
   if (tab !== "home" || !$("monthCard")) return;
   const f = v => parseFloat(v), total = f(M.total), avgT = M.avg_total == null ? null : f(M.avg_total);
   const label = m => `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
-  const delta = avgT == null ? "" : `<span class="why">${total >= avgT ? "▲" : "▼"} ${usd0(Math.abs(total - avgT))} vs. a usual month (${usd0(avgT)})</span>`;
+  // A partial month is compared with a typical month up to the same day, never with a whole month.
+  const thisP = M.pace.this.map(f), typP = M.pace.typical ? M.pace.typical.map(f) : null;
+  let upTo = 31; if (!M.full) { upTo = 1; thisP.forEach((v, i) => { if (i && v !== thisP[i - 1]) upTo = i + 1; }); }
+  const ref = M.full ? avgT : (typP ? typP[upTo - 1] : null);
+  const delta = ref == null ? "" : `<span class="why">${total >= ref ? "▲" : "▼"} ${usd0(Math.abs(total - ref))} vs. ${M.full
+    ? `a usual month (${usd0(ref)})` : `a typical month by day ${upTo} (${usd0(ref)})`}</span>`;
 
   // 1. Where it went: one bar per category (this month), with a tick at that category's average.
   const cats = M.categories.map(c => ({...c, net: f(c.net), avg: c.avg == null ? null : f(c.avg)}));
