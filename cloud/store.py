@@ -54,8 +54,8 @@ class Supabase:
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 raise AuthError("Your session has expired. Please sign in again.") from None
-            detail = e.read()[:300].decode(errors="replace")
-            raise RuntimeError(f"database error {e.code}: {detail}") from None
+            # The body can quote the rejected row (transaction text), so it is never logged.
+            raise RuntimeError(f"database error {e.code} on {method} {path.split('?')[0]}") from None
         return json.loads(raw) if raw else None
 
     def user_id(self):

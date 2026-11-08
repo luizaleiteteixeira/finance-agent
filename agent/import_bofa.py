@@ -90,6 +90,7 @@ def long_date(s):
 
 
 def kind_of(text):
+    text = text[:200000]
     if "Visa Signature" in text or "Statement Closing Date" in text:
         return "card"
     if "Advantage Savings" in text:
@@ -97,6 +98,24 @@ def kind_of(text):
     if "Adv Plus Banking" in text or "Advantage Plus" in text:
         return "checking"
     return None
+
+
+MAX_LINE = 400   # real statement lines are under 200 characters; longer ones are skipped, never regex-matched
+
+
+def safe_lines(text):
+    """Lines short enough to match safely. PDF text extractors pad columns with long runs of spaces
+    (thousands of characters in some pypdf versions), and a crafted PDF could do worse; the line
+    regexes would then backtrack for minutes. Runs of 3+ spaces become 2 (the regexes only need
+    "2 or more"), leading indentation is capped (continuation lines only need 10+), and anything
+    still longer than MAX_LINE is skipped."""
+    out = []
+    for line in text.splitlines():
+        body = line.lstrip(" ")
+        lead = min(len(line) - len(body), 40)
+        line = " " * lead + re.sub(r" {3,}", "  ", body)
+        out.append(line if len(line) <= MAX_LINE else "")
+    return out
 
 
 def with_continuations(lines, i, first):
@@ -120,7 +139,7 @@ def parse_bank(text, kind, source):
     begin = money(re.search(rf"Beginning balance on [A-Z][a-z]+ \d+, \d{{4}}\s+({AMOUNT})", text)[1])
     ending = money(re.search(rf"Ending balance on [A-Z][a-z]+ \d+, \d{{4}}\s+({AMOUNT})", text)[1])
 
-    lines = text.splitlines()
+    lines = safe_lines(text)
     rows = []
     for i, line in enumerate(lines):
         m = BANK_LINE.match(line)
@@ -147,7 +166,7 @@ def parse_card(text, source):
     prev = money(re.search(rf"Previous Balance\s+({AMOUNT})", text)[1])
     new = money(re.search(rf"New Balance Total\s+({AMOUNT})", text)[1])
 
-    lines = text.splitlines()
+    lines = safe_lines(text)
     rows = []
     for i, line in enumerate(lines):
         m = CARD_LINE.match(line)

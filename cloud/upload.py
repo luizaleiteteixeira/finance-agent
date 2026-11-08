@@ -63,7 +63,10 @@ def upload(db, uid, data, filename):
         raise
     except Exception:
         raise ValueError("Could not read that PDF.") from None
-    kind, parsed, check = parse_statement(text, name)
+    try:
+        kind, parsed, check = parse_statement(text, name)
+    except Exception:   # a recognized header but an unexpected layout
+        raise ValueError("Could not read the transactions in this statement; nothing was saved.") from None
     if kind is None:
         raise ValueError("This doesn't look like a Bank of America checking, savings or Visa statement. "
                          "Only BofA PDF statements are supported for now.")

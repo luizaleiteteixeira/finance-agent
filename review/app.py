@@ -40,6 +40,28 @@ def atomic_write(path, obj):
 PROCESSOR = r"(PAYPAL|PP|SQ|TST|SP|STRIPE|VENMO|CASH ?APP|GOOGLE|GOOGLE PAY|AMZN|POS|ACH|CHECKCARD|PURCHASE)\s*\*?"
 
 
+SAFE_PATTERN_LEN = 200
+
+
+def unsafe_pattern(pattern):
+    """Why a user-supplied rule pattern is refused, or None. Rule patterns run on every transaction on
+    every request, and anyone can send one to the online demo, so patterns that can backtrack
+    exponentially (a quantified group, like (a+)+ or (a|aa)*, or a back-reference) are not accepted.
+    The patterns the app suggests (an escaped merchant prefix) always pass."""
+    if not isinstance(pattern, str) or not 0 < len(pattern) <= SAFE_PATTERN_LEN:
+        return f"pattern must be 1-{SAFE_PATTERN_LEN} characters"
+    body = re.sub(r"\\.", "", pattern)          # ignore escaped characters
+    if re.search(r"\)[*+?{]", body):
+        return "a group followed by *, +, ? or {} is not allowed"
+    if re.search(r"[*+?}]\s*[*+{]", body) or re.search(r"\\[1-9]", pattern):
+        return "nested quantifiers and back-references are not allowed"
+    try:
+        re.compile(pattern)
+    except re.error as e:
+        return f"invalid pattern: {e}"
+    return None
+
+
 def suggest_pattern(desc):
     """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers)."""
     key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
@@ -501,9 +523,11 @@ def handle(store, method, path, body, dataset_note=None):
             return 200, {"ok": True}
         if path in ("/api/rule/preview", "/api/rule/save"):
             pattern = body.get("pattern", "")
-            if not isinstance(pattern, str) or not pattern or len(pattern) > 200 or cat not in store.cat_ids:
-                return 400, {"error": "pattern (1-200 chars) and a valid category are required"}
-            re.compile(pattern)
+            if cat not in store.cat_ids:
+                return 400, {"error": "a valid category is required"}
+            why = unsafe_pattern(pattern)
+            if why:
+                return 400, {"error": why}
             if path.endswith("preview"):
                 return 200, store.preview_rule(pattern, cat)
             return 200, {"ok": True, "id": store.save_rule(pattern, cat, str(body.get("note", ""))[:300])}

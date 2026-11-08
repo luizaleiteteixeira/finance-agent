@@ -31,6 +31,11 @@ NOTES = {
     "mine": "Your own statements. Only you can see them: the database refuses everyone else (Row Level Security).",
 }
 UMD = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
+UMD_SRI = "sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
+# Scripts only from this site and the pinned CDN file; data only to this site and Supabase; no framing.
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+       "connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
 def page():
@@ -41,7 +46,7 @@ def page():
     html = PAGE.read_text()
     marker = "<script>\nconst TABS"
     assert marker in html
-    return html.replace(marker, f'<script src="{UMD}"></script>\n<script>window.CLOUD = {blob};</script>\n{marker}', 1)
+    return html.replace(marker, f'<script src="{UMD}" integrity="{UMD_SRI}" crossorigin="anonymous"></script>\n<script>window.CLOUD = {blob};</script>\n{marker}', 1)
 
 
 class handler(BaseHTTPRequestHandler):
@@ -53,6 +58,8 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(data)
 
@@ -116,10 +123,12 @@ class handler(BaseHTTPRequestHandler):
             self._json(*handle(store, method, path, body, NOTES[dataset]))
         except AuthError as e:
             self._json(401, {"error": str(e)})
-        except (ValueError, TypeError, json.JSONDecodeError) as e:
+        except json.JSONDecodeError:
+            self._json(400, {"error": "bad request"})
+        except ValueError as e:   # our own messages for the user (limits, refused statements, bad input)
             self._json(400, {"error": str(e) or "bad request"})
-        except Exception as e:  # never leak internals
-            print(f"error on {method} {path}: {type(e).__name__}: {e}", flush=True)
+        except Exception as e:  # never leak internals, and never log user data: type and route only
+            print(f"error on {method} {path.split('?')[0]}: {type(e).__name__}", flush=True)
             self._json(500, {"error": "Something went wrong. Please try again."})
 
     def do_GET(self):
