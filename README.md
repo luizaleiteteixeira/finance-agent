@@ -103,14 +103,14 @@ and **learning from every answer**, with "approve all similar". Replaying the sa
 
 ## Screens (synthetic demo persona; nothing real)
 
-| Overview: next actions, savings goal, AI summary with verified numbers | Spending by category and month |
+| **Home:** averages, next actions, savings goal | Spending by category and month |
 |---|---|
 | ![Overview](docs/img/overview.jpg) | ![Spending](docs/img/spending.jpg) |
 | **Does it fit?** Cash projection against my minimums | **Ask:** the agent picks a tool; every number is checked |
 | ![Does it fit](docs/img/does_it_fit.jpg) | ![Ask](docs/img/ask.jpg) |
 
-Review queue: approve with ✓ or correct, and optionally remember the correction for similar
-transactions after previewing every change:
+**To review:** one queue. The AI's unsure answers come first (a payment between people waits for me even when the
+AI is confident); each answer becomes memory for similar transactions:
 
 ![Review](docs/img/review.jpg)
 
