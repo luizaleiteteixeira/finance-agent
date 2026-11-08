@@ -22,7 +22,7 @@ because they take too much manual work and don't help them decide anything.
 I use it on **my own Bank of America data**. That data stays on my computer (`data/private/`,
 gitignored). Everything in this repository is synthetic.
 
-- [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
+- [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Security](docs/SECURITY.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
 ## One idea from each MBA 290T assignment
 
