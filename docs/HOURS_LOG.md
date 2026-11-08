@@ -15,6 +15,7 @@ activity lines from the work done in a session, but the hours must be your real 
 | 2026-11-07 (evening) | 4 | Testing, evaluation, and iteration | Rules of thumb for my categories. Answered the 7-question rubric and re-filed my 225 online transactions with it: agreement with my own labels fell from 71% to 67%, because my stated rules contradicted my reviews (group dinners, school paybacks). Reviewed the AI's suggested rules (accepted some, rejected others), wrote my own, and re-checked the 28 earlier answers that disagreed with my new rules (changed 13, kept 15). Final: 87% agreement and no confident contradictions. Decided that rules must be learned from what I do, not only from what I say. |
 | 2026-11-07 (night) | 0.5 | Testing, evaluation, and iteration | Blind golden labels: labeled all 76 descriptors of the held-out synthetic test world without seeing the generator's or the model's answers (715 transactions). My labels differ from the generator's on 13%, mostly conventions (pharmacy is health, streaming is entertainment, cloud storage is education). |
 | 2026-11-07 (night) | 1 | Testing, evaluation, and iteration | Reviewed and tested the simplified five-tab app, the security pass (refused patterns, hostile PDFs, headers) and the updated real-data story page; asked for a more visual Home with a deep dive of the current month. |
+| 2026-11-07 (night) | 0.5 | Implementation | Designed and checked the "This month in detail" card on Home with my own data online: where the money went against my averages, pace against a typical month, top merchants and biggest purchases. Caught that a partial month was being compared with a whole month; it now compares with a typical month up to the same day. |
 
 ## Totals by phase
 
@@ -22,7 +23,7 @@ activity lines from the work done in a session, but the hours must be your real 
 |---|---|---|
 | Project selection and problem definition | 4 | 15 |
 | Focused research and project design | 6 | 5.5 |
-| Implementation | 20 | 7.5 (combined with testing: 1.5 on 10-26, 3 + 3 on 11-06) |
+| Implementation | 20 | 8 (combined with testing: 1.5 on 10-26, 3 + 3 on 11-06; 0.5 on 11-07 Home design) |
 | Testing, evaluation, and iteration | 10 | 6.5 (11-07: 1 online review + 4 rules of thumb + 0.5 golden labels + 1 review of the simplified app) |
 | Documentation, log, and submission | 5 | |
-| **Total** | **45** | **34.5** |
+| **Total** | **45** | **35** |
