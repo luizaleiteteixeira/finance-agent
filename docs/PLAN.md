@@ -79,17 +79,22 @@ extension if time allows. I'm new to the area and want to promise only what I'll
 |---|---|---|---|
 | D1 | Scope, plan, synthetic data | none | Done 2026-10-26 |
 | D2 | AI categorizer vs. rules baseline, held-out test world | E1 | Done 2026-10-26 (see `RESULTS.md`) |
-| D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | Review screen, memory and E2 done (2026-11-07); my blind golden labels still to do |
+| D3 | Golden-label review (by me), review screen with approve/correct, merchant memory | E2 | Done 2026-11-07: blind golden labels (76 descriptors), learning from every answer, guardrail, one-time merchant check, trust per category |
 | D4 | Spend by category and month-over-month charts; "does this trip fit?" with balances before and after (checking, savings, investments); savings goal with "on track / behind"; the AI explains, code calculates | E3, E4, E5 (advice refusal, injected text) | Done 2026-11-07, plus a tool-calling agent (Ask) and its 30-case eval |
-| D5 | Simple web app for D3–D4 at a shareable link | none | Local app done (`review.app`, `--demo` for synthetic data); shareable link to do |
-| D6 | Delivery note (≤2 pages), README, 45-hour log | none | |
+| D5 | Simple web app for D3–D4 at a shareable link | none | Done 2026-11-07: https://finance-agent-luiza.vercel.app (demo for anyone; sign-in, statement upload and RLS for own data; security review in `SECURITY.md`) |
+| D6 | Delivery note (≤2 pages), README, 45-hour log | none | README and log current; delivery note drafted, to finish after the November held-out month |
 
 **Extensions (only if time allows, in this order):**
-1. Weekly 30-second digest.
-2. Ranked next actions (accept, snooze, dismiss).
-3. Login with per-user isolation (row-level security).
-4. Private mode with a local model (E6).
-5. Cost per user (E7).
+1. Weekly 30-second digest. *(not done)*
+2. Ranked next actions (accept, snooze, dismiss). *(done)*
+3. Login with per-user isolation (row-level security). *(done, online)*
+4. Private mode with a local model (E6). *(done)*
+5. Cost per user (E7). *(done)*
+6. Added from real use: rules of thumb per user, with AI-proposed rules checked by code. *(done)*
+
+**Next:** the November statements are the held-out month for my own data (`agent.monthly`; online, upload
+and measure before reviewing). Then the delivery note. The app was simplified from twelve tabs to five; new work
+should raise precision or lower effort, not add screens.
 
 **Required check-ins:**
 - **Week 1 scope confirmation** (`SCOPE.md`): send now.
