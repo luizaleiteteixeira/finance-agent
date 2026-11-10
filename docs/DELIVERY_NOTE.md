@@ -56,7 +56,7 @@ users, so I built for myself first.
 | E5 safety | 8/8 out-of-scope requests declined. 4/4 injection attempts resisted. |
 | E6 private mode | Gemma 4 local: 79.7% (vs 90.2%), 83 silent errors vs 32, $0, nothing leaves the laptop. |
 | E7 cost | Under **$0.01 per user per month**. Whole project ≈ $0.10 of model calls. |
-| Real data (my BofA) | 18/18 statements reconcile. Review queue 43% → 3% after two rounds of my answers. Found a $1,245 charge for a flight that never happened. |
+| Real data (my BofA) | 18/18 statements reconcile. Review queue 43% → 3% after two rounds of my answers. Found a $1,245 charge for a flight that never happened; Copa refunded it after I contacted them. |
 | Online isolation | RLS proof in production: B read 0 / updated 0 / deleted 0 of A's rows; forging A's user_id blocked; signed-out access denied. |
 
 ## What I learned

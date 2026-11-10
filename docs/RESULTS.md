@@ -592,3 +592,11 @@ That led to two changes: a **guardrail** (no auto-filing of payments between peo
 and **learning from every answer**, with "approve all similar". Replaying the same three months: 68 clicks and
 **0 silent errors**, against 86 clicks and 16 silent errors before.
 
+
+## The Copa charge: refunded (2026-11-10)
+
+The $1,245.03 Copa charge for a December flight that was never ticketed (found through the travel breakdown on
+2026-11-06, filed as "reimbursable, refund pending", and kept as the #1 next action) was refunded after I contacted
+Copa with the dates and amounts the app showed. The memory rule no longer marks it pending, so the next action is
+gone. The refund itself will show up in my November card statement, where the same rule files it as reimbursable,
+so the charge and the refund cancel out in my spending.
