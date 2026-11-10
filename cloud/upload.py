@@ -1,7 +1,11 @@
-"""Upload one Bank of America PDF statement into the signed-in user's own dataset.
+"""Upload one bank file into the signed-in user's own dataset.
 
-1. Read the PDF in memory (pypdf; the file itself is never stored).
-2. Parse it with the same parser as the local app; refuse it unless it reconciles to the cent.
+Formats: Bank of America PDF statements (refused unless they reconcile to the cent), OFX/QFX exports
+from any bank (the closing balance comes with the file), and CSV exports from any bank (the person
+names the account and its type; there is no balance to check against). See agent/importers.py.
+
+1. Read the file in memory (the file itself is never stored).
+2. Parse it; a BofA PDF must reconcile to the cent.
 3. Categorize the new transactions with the LLM (strict schema, confidence) when the server has a
    key and today's budget allows; otherwise with the simple rules, marked low confidence so every
    row goes to review.
@@ -10,6 +14,7 @@
 
 import os
 import urllib.parse
+from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -27,7 +32,7 @@ def safe_name(name):
     return "".join(c for c in name if c.isalnum() or c in "._- ")[:120] or "statement.pdf"
 
 
-def categorize(rows, use_llm, conventions=None):
+def categorize(rows, use_llm, conventions=None, accounts=None):
     """{txn_id: {category, confidence, reason}}, cost."""
     if not use_llm:
         from agent.rules import categorize as rule
@@ -36,8 +41,8 @@ def categorize(rows, use_llm, conventions=None):
                 for r in rows}, 0.0
     from agent.llm_categorizer import BATCH, categorize_batch, client
     RUN_DIR.mkdir(parents=True, exist_ok=True)
-    kinds = {v[0]: v[2] for v in ACCOUNTS.values()}
-    batch_in = [{**r, "account_type": kinds[r["account_id"]]} for r in rows]
+    kinds = {**{v[0]: v[2] for v in ACCOUNTS.values()}, **(accounts or {})}
+    batch_in = [{**r, "account_type": kinds.get(r["account_id"], "checking")} for r in rows]
     batches = [batch_in[k:k + BATCH] for k in range(0, len(batch_in), BATCH)]
     cli = client()
     out, cost = {}, 0.0
@@ -48,15 +53,12 @@ def categorize(rows, use_llm, conventions=None):
     return out, cost
 
 
-def upload(db, uid, data, filename):
-    if not data or len(data) > MAX_BYTES:
-        raise ValueError("Upload a PDF statement up to 4 MB.")
-    if not data.startswith(b"%PDF"):
-        raise ValueError("That file is not a PDF. Download the statement PDF from Bank of America and upload it.")
-    since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-    if len(db.select("usage", "select=id&kind=eq.upload&at=gte." + q(since))) >= UPLOADS_PER_DAY:
-        raise ValueError(f"You have uploaded {UPLOADS_PER_DAY} statements today; please continue tomorrow.")
-    name = safe_name(filename)
+TYPE_LABEL = {"checking": "Checking", "savings": "Savings", "credit_card": "Credit card"}
+KIND = {"checking": "checking", "savings": "savings", "credit_card": "card"}
+
+
+def _bofa_import(data, name):
+    """One reconciled Bank of America PDF statement."""
     try:
         text = pdf_text_bytes(data)
     except ValueError:
@@ -68,14 +70,86 @@ def upload(db, uid, data, filename):
     except Exception:   # a recognized header but an unexpected layout
         raise ValueError("Could not read the transactions in this statement; nothing was saved.") from None
     if kind is None:
-        raise ValueError("This doesn't look like a Bank of America checking, savings or Visa statement. "
-                         "Only BofA PDF statements are supported for now.")
+        raise ValueError("This PDF isn't a Bank of America statement. For other banks, download the account "
+                         "activity as CSV or OFX/QFX (Quicken) from your bank's website and upload that.")
     if not check["ok"]:
-        raise ValueError(f"The statement didn't reconcile (beginning balance + transactions ≠ ending balance), "
-                         f"so nothing was saved. This can happen with an unusual layout.")
-    if db.select("my_statements", f"select=kind&kind=eq.{kind}&period=eq.{q(check['period'])}"):
-        raise ValueError(f"You already uploaded this {kind} statement ({check['period']}).")
-    rows = to_rows(parsed)
+        raise ValueError("The statement didn't reconcile (beginning balance + transactions ≠ ending balance), "
+                         "so nothing was saved. This can happen with an unusual layout.")
+    acc_id, acc_name, acc_type = ACCOUNTS[kind]
+    return {"account_id": acc_id, "name": acc_name, "type": acc_type, "institution": "Bank of America",
+            "period": check["period"], "rows": parsed, "begin": check["begin"], "end": check["end"],
+            "sum": check["sum"], "n": check["n"], "reconciled": True, "format": "bofa_pdf"}
+
+
+def _ofx_imports(data, name):
+    from agent.importers import parse_ofx, slug
+    out = []
+    for st in parse_ofx(data):
+        if st["currency"] != "USD":
+            raise ValueError(f"This account is in {st['currency']}; only US dollar accounts are supported for now.")
+        if not st["rows"]:
+            continue
+        inst = st["institution"] or "Bank"
+        acc_id = f"{st['type'][:2]}_{slug(inst, 20)}_{st['acct'] or 'x'}"[:40]
+        rows = [{**r, "account_id": acc_id, "source": name} for r in st["rows"]]
+        total = sum((r["amount"] for r in rows), Decimal(0))
+        card = st["type"] == "credit_card"
+        flow = -total if card else total            # card statements count charges as positive, like BofA's
+        end = None if st["balance"] is None else (-st["balance"] if card else st["balance"])
+        out.append({"account_id": acc_id, "name": f"{inst} {TYPE_LABEL[st['type']].lower()} …{st['acct']}".strip()[:80],
+                    "type": st["type"], "institution": inst[:80], "period": f"{st['start']}..{st['end']}",
+                    "rows": rows, "begin": (end - flow) if end is not None else Decimal(0),
+                    "end": end if end is not None else flow, "sum": flow, "n": len(rows),
+                    "reconciled": end is not None, "format": "ofx"})
+    if not out:
+        raise ValueError("No transactions found in this OFX/QFX file.")
+    return out
+
+
+def _csv_import(data, name, account_type, account_name):
+    from agent.importers import parse_csv, slug
+    account_name = " ".join((account_name or "").split())[:80]
+    if not account_name:
+        raise ValueError("Give this account a name (for example “Chase checking”) when uploading a CSV.")
+    rows = parse_csv(data, account_type)
+    acc_id = f"{account_type[:2]}_{slug(account_name, 34)}"[:40]
+    rows = [{**r, "account_id": acc_id, "source": name} for r in rows]
+    dates = sorted(r["date"] for r in rows)
+    total = sum((r["amount"] for r in rows), Decimal(0))
+    flow = -total if account_type == "credit_card" else total
+    return {"account_id": acc_id, "name": account_name, "type": account_type, "institution": "",
+            "period": f"{dates[0]}..{dates[-1]}", "rows": rows, "begin": Decimal(0), "end": flow, "sum": flow,
+            "n": len(rows), "reconciled": False, "format": "csv"}
+
+
+def upload(db, uid, data, filename, account_type=None, account_name=None):
+    """Import one file: a Bank of America PDF statement, an OFX/QFX export (any bank), or a CSV export
+    (any bank; the person names the account and its type)."""
+    from agent.importers import ImportError_, detect
+    if not data or len(data) > MAX_BYTES:
+        raise ValueError("Upload a file up to 4 MB.")
+    since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    if len(db.select("usage", "select=id&kind=eq.upload&at=gte." + q(since))) >= UPLOADS_PER_DAY:
+        raise ValueError(f"You have uploaded {UPLOADS_PER_DAY} files today; please continue tomorrow.")
+    name = safe_name(filename)
+    fmt = detect(data, name)
+    try:
+        imports = ([_bofa_import(data, name)] if fmt == "pdf" else _ofx_imports(data, name) if fmt == "ofx"
+                   else [_csv_import(data, name, account_type, account_name)])
+    except ImportError_ as e:
+        raise ValueError(str(e)) from None
+    for imp in imports:
+        if db.select("my_statements", f"select=kind&account_id=eq.{q(imp['account_id'])}&period=eq.{q(imp['period'])}"):
+            raise ValueError(f"You already uploaded {imp['name']} for {imp['period']}.")
+
+    accounts = {a["account_id"]: a["type"] for a in db.select("my_accounts", "select=account_id,type")}
+    for imp in imports:
+        if imp["account_id"] not in accounts:
+            db.upsert("my_accounts", {"user_id": uid, "account_id": imp["account_id"], "name": imp["name"],
+                                      "type": imp["type"], "institution": imp["institution"]}, "user_id,account_id",
+                      ignore=True)
+            accounts[imp["account_id"]] = imp["type"]
+    rows = to_rows([r for imp in imports for r in imp["rows"]])
     have = {r["txn_id"] for r in db.select("my_transactions", "select=txn_id&limit=20000")}
     new = [r for r in rows if r["txn_id"] not in have]
 
@@ -87,15 +161,18 @@ def upload(db, uid, data, filename):
             use_llm = False
     conventions = my_conventions(db)
     try:
-        answers, cost = categorize(new, use_llm, conventions)
+        answers, cost = categorize(new, use_llm, conventions, accounts)
     except Exception as e:   # the AI is a convenience: never lose an upload because of it
-        print(f"categorization failed, using rules: {type(e).__name__}: {e}", flush=True)
+        print(f"categorization failed, using rules: {type(e).__name__}", flush=True)
         use_llm = False
         answers, cost = categorize(new, False)
 
-    db.insert("my_statements", {"user_id": uid, "kind": kind, "period": check["period"], "source": name,
-                                "begin_amount": f"{check['begin']:.2f}", "end_amount": f"{check['end']:.2f}",
-                                "sum_amount": f"{check['sum']:.2f}", "n": check["n"]})
+    for imp in imports:
+        db.insert("my_statements", {"user_id": uid, "account_id": imp["account_id"], "kind": KIND[imp["type"]],
+                                    "period": imp["period"], "source": name,
+                                    "begin_amount": f"{imp['begin']:.2f}", "end_amount": f"{imp['end']:.2f}",
+                                    "sum_amount": f"{imp['sum']:.2f}", "n": imp["n"],
+                                    "reconciled": imp["reconciled"], "format": imp["format"]})
     if new:
         db.upsert("my_transactions", [{
             "user_id": uid, "txn_id": r["txn_id"], "account_id": r["account_id"], "date": r["date"],
@@ -105,8 +182,24 @@ def upload(db, uid, data, filename):
     db.insert("usage", {"user_id": uid, "kind": "upload", "cost_usd": round(cost, 6)})
     from agent.guardrails import needs_context
     unsure = sum(1 for r in new if answers[r["txn_id"]]["confidence"] != "high" or needs_context(r))
-    return {"kind": kind, "period": check["period"], "transactions": len(rows), "new": len(new),
+    first = imports[0]
+    return {"kind": first["name"] if len(imports) == 1 else f"{len(imports)} accounts", "period": first["period"],
+            "format": fmt, "reconciled": all(i["reconciled"] for i in imports),
+            "transactions": len(rows), "new": len(new),
             "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5)}
+
+
+def delete_import(db, account_id, period):
+    """One import and the transactions that came from it; decisions on them simply stop applying."""
+    st = db.select("my_statements", f"select=source,period&account_id=eq.{q(account_id)}&period=eq.{q(period)}")
+    if not st:
+        raise ValueError("That import was not found.")
+    query = f"account_id=eq.{q(account_id)}&source=eq.{q(st[0]['source'])}"
+    if ".." in period:
+        a, b = period.split("..")
+        query += f"&date=gte.{q(a)}&date=lte.{q(b)}"
+    db.delete("my_transactions", query)
+    db.delete("my_statements", f"account_id=eq.{q(account_id)}&period=eq.{q(period)}")
 
 
 def my_conventions(db):
@@ -130,7 +223,8 @@ def recategorize(db, uid):
         raise ValueError("Upload a statement first.")
     txns = [{"txn_id": r["txn_id"], "account_id": r["account_id"], "date": r["date"], "description": r["description"],
              "memo": r["memo"], "amount": f"{float(r['amount']):.2f}", "currency": "USD"} for r in rows]
-    answers, cost = categorize(txns, True, my_conventions(db))
+    accounts = {a["account_id"]: a["type"] for a in db.select("my_accounts", "select=account_id,type")}
+    answers, cost = categorize(txns, True, my_conventions(db), accounts)
     db.upsert("my_transactions", [{**{k: r[k] for k in ("user_id", "txn_id", "account_id", "date", "description",
                                                           "memo", "amount", "source")},
                                    "category": answers[r["txn_id"]]["category"],
@@ -141,7 +235,10 @@ def recategorize(db, uid):
 
 
 def statements(db):
-    return db.select("my_statements", "select=kind,period,source,n,uploaded_at&order=uploaded_at.desc")
+    names = {a["account_id"]: a["name"] for a in db.select("my_accounts", "select=account_id,name")}
+    rows = db.select("my_statements", "select=account_id,kind,period,source,n,uploaded_at,reconciled,format"
+                                      "&order=uploaded_at.desc")
+    return [{**r, "account": names.get(r["account_id"], r["kind"])} for r in rows]
 
 
 def delete_all(db):
@@ -150,3 +247,4 @@ def delete_all(db):
     db.delete("my_statements", "kind=not.is.null")
     db.delete("decisions", "dataset=eq.mine")
     db.delete("user_state", "dataset=eq.mine")
+    db.delete("my_accounts", "account_id=not.is.null")

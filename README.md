@@ -41,9 +41,11 @@ Each assignment from *From Zero to AI Agents* gave this project one idea.
 
 **https://finance-agent-luiza.vercel.app**
 - **Anyone:** explore the synthetic persona, read-only.
-- **With an account:** your approvals and rules on the demo are saved, and under **My statements** you can upload
-  Bank of America PDF statements (checking, savings, Visa). Each must reconcile to the cent; the PDF is read in
-  memory and not stored; the transactions are private to you (RLS); "Delete my data" removes them.
+- **With an account:** your approvals and rules on the demo are saved, and under **My data → My statements** you can
+  upload your own accounts from **any US bank**: an **OFX/QFX** export (the "Quicken" download; it carries the account
+  type and balance), a **CSV** export (you name the account and pick its type), or a Bank of America **PDF**
+  statement (must reconcile to the cent). Files are read in memory and not stored; the transactions are private to
+  you (RLS); each import can be deleted on its own, and "Delete my data" removes everything. US dollars only for now.
 - **[My real-data story](https://finance-agent-luiza.vercel.app/story):** what the agent found on my own six months
   of statements, with redacted screenshots.
 
@@ -56,6 +58,7 @@ first guess and every row goes to review.
 | Tables, constraints and RLS policies (forced; one per operation; signed-out users revoked) | `cloud/schema.sql` |
 | Uploaded statements and transactions, usage limits, whole-app spend function | `cloud/schema_v2.sql` |
 | Upload: parse in memory, reconcile, categorize, save as the user | `cloud/upload.py` |
+| Readers for OFX/QFX and CSV exports from any bank (columns by header name, sign conventions, day-first dates) | `agent/importers.py`, `tests/test_importers.py` |
 | Proof in the real database: two throwaway users in a rolled-back transaction | `cloud/rls_proof.sql` |
 | Per-user storage, queried with the user's own token (no service key) | `cloud/store.py` |
 | Vercel function: the same JSON API as the local app (`review.app.handle`) | `api/index.py` |

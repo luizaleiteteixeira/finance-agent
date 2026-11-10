@@ -102,6 +102,8 @@ class Store:
         (investments)."""
         last = {}
         for r in self.reconciliation():
+            if r.get("has_balance") is False:
+                continue   # a CSV export states no balance
             last[(r["kind"], r.get("account") or r["kind"])] = r   # statements are in date order
         bal = {}
         for (kind, _), v in last.items():

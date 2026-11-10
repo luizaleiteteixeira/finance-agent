@@ -391,15 +391,22 @@ async function renderMine() {
   const st = mineInfo.statements || [];
   const live = window.CLOUD.live;
   $("list").innerHTML = rubricCard(st) + `<div class="card"><h2>My statements</h2>
-      <p class="note">Upload Bank of America PDF statements (checking, savings or Visa). Each statement must reconcile to the cent before anything is saved, and the PDF itself is not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} statements a day.</p>
+      <p class="note"><b>Any bank, US dollars.</b> From your bank's website, download your account activity as
+        <b>OFX/QFX</b> (often called "Quicken" or "Money") or <b>CSV</b> (often "Excel" or "spreadsheet"). OFX is best: it
+        carries the account type and balance. Bank of America <b>PDF statements</b> also work, and must reconcile to the cent.
+        Files are read in memory and not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} files a day.</p>
       <p class="note"><b>Private:</b> only you can see these rows. Every table has Row Level Security, so the database refuses anyone else's request, including the app's own if it asked for someone else's data.</p>
-      <form id="upForm" class="tripform"><input id="upFiles" type="file" accept="application/pdf,.pdf" multiple required style="flex:1;min-width:220px;width:auto">
+      <form id="upForm" class="tripform"><input id="upFiles" type="file" accept=".pdf,.csv,.ofx,.qfx,.txt,application/pdf,text/csv" multiple required style="flex:1;min-width:220px;width:auto">
+        <label>CSV only: account type <select id="upType"><option value="checking">Checking</option><option value="savings">Savings</option><option value="credit_card">Credit card</option></select></label>
+        <label>CSV only: account name <input id="upName" maxlength="80" placeholder="e.g. Chase checking"></label>
         <button class="act primary" type="submit">Upload</button></form>
       ${uploading.map(u => `<p class="${u.error ? "warn" : "note"}">${esc(u.name)}: ${u.pending ? "reading and categorizing…" : u.error ? esc(u.error)
-        : `${u.kind} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review`}</p>`).join("")}
+        : `${esc(u.kind)} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review${u.reconciled ? "" : " · no balance in a CSV, so it can't be checked against your bank"}`}</p>`).join("")}
     </div>
-    <div class="card"><h2>Uploaded (${st.length})</h2>${st.length ? `<table class="tbl"><tr><th>Account</th><th>Period</th><th>File</th><th>Transactions</th></tr>${st.map(x =>
-      `<tr><td>${esc(x.kind)}</td><td>${esc(x.period)}</td><td>${esc(x.source)}</td><td>${x.n}</td></tr>`).join("")}</table>` : `<p class="note">Nothing yet.</p>`}
+    <div class="card"><h2>Uploaded (${st.length})</h2>${st.length ? `<table class="tbl"><tr><th>Account</th><th>Period</th><th>File</th><th>Transactions</th><th>Check</th><th></th></tr>${st.map(x =>
+      `<tr><td>${esc(x.account || x.kind)}</td><td>${esc(x.period)}</td><td>${esc(x.source)}</td><td>${x.n}</td>
+        <td class="why">${x.format === "bofa_pdf" ? "✓ reconciles to the cent" : x.format === "ofx" ? (x.reconciled ? "balance from the file" : "no balance in the file") : "CSV: no balance"}</td>
+        <td><button class="act" data-del-import="${esc(x.account_id)}|${esc(x.period)}" title="Remove this import and its transactions">Delete</button></td></tr>`).join("")}</table>` : `<p class="note">Nothing yet.</p>`}
       ${st.length && DATASET !== "mine" ? `<p><a href="#" data-auth="mine">Switch to My statements</a> to review them and see your charts.</p>` : ""}</div>
     <div class="card"><h2>My plan</h2><p class="note">Used by "Does it fit?" and the savings goal for your own data. Leave the defaults to use your average income and no minimums.</p>
       <form id="planForm" class="tripform">
@@ -420,7 +427,8 @@ document.addEventListener("submit", async e => {
       try {
         const token = await cloudToken();
         const r = await fetch("/api/my/upload", {method: "POST", body: f, headers: {
-          "Authorization": "Bearer " + token, "Content-Type": "application/pdf", "X-Filename": encodeURIComponent(f.name)}});
+          "Authorization": "Bearer " + token, "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(f.name),
+          "X-Account-Type": $("upType").value, "X-Account-Name": encodeURIComponent($("upName").value.trim())}});
         const j = await r.json().catch(() => ({error: "Upload failed"}));
         uploading[i] = r.ok ? {name: f.name, ...j} : {name: f.name, error: j.error || "Upload failed"};
       } catch (err) { uploading[i] = {name: f.name, error: err.message}; }
@@ -452,6 +460,13 @@ document.addEventListener("click", async e => {
   e.target.disabled = true; e.target.textContent = "Re-filing… (about 30 seconds)";
   try { const r = await api("/api/my/recategorize", {}); toast(`Re-filed ${r.recategorized} transactions`); mineInfo = null; await start(); tab = "data"; dataView = "statements"; render(); }
   catch (err) { toast("Error: " + err.message); e.target.disabled = false; e.target.textContent = "Re-file the AI's answers with my rules"; }
+});
+document.addEventListener("click", async e => {
+  const d = e.target.closest("[data-del-import]"); if (!d) return;
+  const [account_id, period] = d.dataset.delImport.split("|");
+  if (!confirm(`Remove this import (${period}) and its transactions? Your decisions on them stop applying.`)) return;
+  try { await api("/api/my/import/delete", {account_id, period}); mineInfo = null; toast("Import removed"); await start(); tab = "data"; dataView = "statements"; render(); }
+  catch (err) { toast("Error: " + err.message); }
 });
 document.addEventListener("click", async e => {
   if (e.target.id !== "delMine") return;

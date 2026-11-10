@@ -75,7 +75,7 @@ class TestUpload(unittest.TestCase):
 
     def test_upload_saves_and_feeds_the_store(self):
         r = up.upload(Db("user-a"), "user-a", PDF, "sept.pdf")
-        self.assertEqual((r["kind"], r["new"], r["categorized_by"]), ("checking", 3, "rules"))
+        self.assertEqual((r["kind"], r["new"], r["categorized_by"], r["reconciled"]), ("BofA Adv Plus Checking", 3, "rules", True))
         self.assertEqual(r["needs_review"], 3)          # rules are never trusted without review
         st = CloudStore.for_user(Db("user-a"), "mine")
         self.assertEqual(len(st.txns), 3)

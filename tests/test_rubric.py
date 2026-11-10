@@ -34,7 +34,7 @@ class TestRubric(unittest.TestCase):
         self.assertEqual(CloudStore.for_user(Db("user-b"), "mine").rubric(), {})
         seen = {}
 
-        def fake(rows, use_llm, conventions=None):
+        def fake(rows, use_llm, conventions=None, accounts=None):
             seen["conv"] = conventions
             return {r["txn_id"]: {"category": "other", "confidence": "low", "reason": "x"} for r in rows}, 0.0
         with mock.patch.object(up, "pdf_text_bytes", return_value=STATEMENT), mock.patch.object(up, "categorize", fake):

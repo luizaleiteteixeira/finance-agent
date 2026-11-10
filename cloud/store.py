@@ -172,6 +172,8 @@ class CloudStore(Store):
         self.home, self._today, self.data = DEMO, None, None
         self.cat_ids = {c["id"] for c in categories()}
         self.accounts = {v[0]: {"account_id": v[0], "name": v[1], "type": v[2]} for v in ACCOUNTS.values()}
+        for a in db.select("my_accounts", "select=account_id,name,type"):
+            self.accounts[a["account_id"]] = {"account_id": a["account_id"], "name": a["name"], "type": a["type"]}
         money = lambda v: f"{Decimal(str(v)).quantize(Decimal('0.01'))}"
         rows = db.select("my_transactions", "select=*&order=date.asc,txn_id.asc&limit=20000")
         self.txns = [{"txn_id": r["txn_id"], "user": "me", "account_id": r["account_id"], "date": r["date"],
@@ -179,9 +181,10 @@ class CloudStore(Store):
                       "currency": "USD", "source": r["source"]} for r in rows]
         self.preds = {r["txn_id"]: {"txn_id": r["txn_id"], "category": canonical(r["category"]) if r["category"] else "",
                                     "confidence": r["confidence"], "reason": r["reason"]} for r in rows}
-        self._rec = [{"kind": s["kind"], "period": s["period"], "begin": money(s["begin_amount"]),
-                      "end": money(s["end_amount"]), "sum": money(s["sum_amount"]), "n": s["n"], "ok": "True",
-                      "source": s["source"]}
+        self._rec = [{"kind": s["kind"], "account": s.get("account_id") or s["kind"], "period": s["period"],
+                      "begin": money(s["begin_amount"]), "end": money(s["end_amount"]), "sum": money(s["sum_amount"]),
+                      "n": s["n"], "ok": "True", "source": s["source"],
+                      "has_balance": s.get("format", "bofa_pdf") != "csv"}
                      for s in db.select("my_statements", "select=*&order=uploaded_at.asc")]
         self._rec.sort(key=lambda r: r["period"].replace("closing ", "").split("..")[-1])
         self.coverage = coverage(self._rec) if self._rec else (None, None)

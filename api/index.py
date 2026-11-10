@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("FINANCE_LEDGER", "/tmp/ledger.jsonl")
 
 from cloud.store import ASKS_PER_DAY, AuthError, CloudStore, GuestStore, Supabase  # noqa: E402
-from cloud.upload import MAX_BYTES, UPLOADS_PER_DAY, delete_all, statements, upload  # noqa: E402
+from cloud.upload import MAX_BYTES, UPLOADS_PER_DAY, delete_all, delete_import, statements, upload  # noqa: E402
 from review.app import PAGE, handle  # noqa: E402
 
 URL = os.environ.get("SUPABASE_URL", "")
@@ -73,7 +73,7 @@ class handler(BaseHTTPRequestHandler):
         token = auth[7:].strip() if auth.startswith("Bearer ") else ""
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_BYTES + 1024:
-            return self._json(413, {"error": "Upload a PDF statement up to 4 MB."})
+            return self._json(413, {"error": "Upload a file up to 4 MB."})
         raw = self.rfile.read(n) if n else b""
         path = self.path
         try:
@@ -86,7 +86,15 @@ class handler(BaseHTTPRequestHandler):
             dataset = self.headers.get("X-Dataset", "demo")
             if path == "/api/my/upload" and method == "POST":
                 uid = db.user_id()
-                return self._json(200, upload(db, uid, raw, self.headers.get("X-Filename", "statement.pdf")))
+                from urllib.parse import unquote
+                return self._json(200, upload(db, uid, raw, self.headers.get("X-Filename", "statement.pdf"),
+                                              self.headers.get("X-Account-Type"),
+                                              unquote(self.headers.get("X-Account-Name", ""))[:120]))
+            if path == "/api/my/import/delete" and method == "POST":
+                db.user_id()
+                b = json.loads(raw or b"{}") or {}
+                delete_import(db, str(b.get("account_id", ""))[:40], str(b.get("period", ""))[:40])
+                return self._json(200, {"ok": True})
             if path == "/api/my/statements":
                 db.user_id()
                 return self._json(200, {"statements": statements(db)})
