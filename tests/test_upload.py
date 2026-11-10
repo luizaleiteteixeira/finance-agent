@@ -51,6 +51,12 @@ class Db(FakeDb):
     def rpc(self, fn):
         return 0
 
+    def update(self, table, query, values):
+        ds = query.split("dataset=eq.")[1] if "dataset=eq." in query else None
+        for r in self.tables.get(table, []):
+            if r["user_id"] == self.token and (ds is None or r.get("dataset", "demo") == ds):
+                r.update(values)
+
 
 PDF = b"%PDF-1.4 fake"
 

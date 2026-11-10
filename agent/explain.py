@@ -39,9 +39,15 @@ ADVICE = re.compile(
 NUMBER = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
 
 
+import contextvars
+
+CURRENCY = contextvars.ContextVar("currency_symbol", default="$")   # "R$" for someone who sees reais
+
+
 def money(v):
     v = float(v)
-    return ("-$" if v < 0 else "$") + f"{abs(round(v)):,}"
+    sym = CURRENCY.get()
+    return ("-" if v < 0 else "") + sym + f"{abs(round(v)):,}"
 
 
 def numbers_in(text):

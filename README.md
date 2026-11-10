@@ -45,7 +45,11 @@ Each assignment from *From Zero to AI Agents* gave this project one idea.
   upload your own accounts from **any US bank**: an **OFX/QFX** export (the "Quicken" download; it carries the account
   type and balance), a **CSV** export (you name the account and pick its type), or a Bank of America **PDF**
   statement (must reconcile to the cent). Files are read in memory and not stored; the transactions are private to
-  you (RLS); each import can be deleted on its own, and "Delete my data" removes everything. US dollars only for now.
+  you (RLS); each import can be deleted on its own, and "Delete my data" removes everything.
+- **Brazilian banks too:** OFX from Itaú, Bradesco, Banco do Brasil, Santander, Inter or C6, and CSV from Nubank
+  (account and card) or others (decimal commas, day-first dates, Portuguese headers). The first account sets the
+  currency the person sees (dollars or reais); an account in the other currency is converted at the Banco Central's
+  official PTAX rate of each transaction's date, and the original amount and rate are kept and shown.
 - **[My real-data story](https://finance-agent-luiza.vercel.app/story):** what the agent found on my own six months
   of statements, with redacted screenshots.
 
@@ -59,6 +63,7 @@ first guess and every row goes to review.
 | Uploaded statements and transactions, usage limits, whole-app spend function | `cloud/schema_v2.sql` |
 | Upload: parse in memory, reconcile, categorize, save as the user | `cloud/upload.py` |
 | Readers for OFX/QFX and CSV exports from any bank (columns by header name, sign conventions, day-first dates) | `agent/importers.py`, `tests/test_importers.py` |
+| US dollar / Brazilian real conversion at the PTAX rate of each day (weekends use the last business day; no rate, no import) | `agent/fx.py`, `tests/test_upload_multibank.py` |
 | Proof in the real database: two throwaway users in a rolled-back transaction | `cloud/rls_proof.sql` |
 | Per-user storage, queried with the user's own token (no service key) | `cloud/store.py` |
 | Vercel function: the same JSON API as the local app (`review.app.handle`) | `api/index.py` |

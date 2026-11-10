@@ -31,6 +31,7 @@ their statements. This page lists what protects that data, what was reviewed, an
 | Database error messages can quote the rejected row (transaction text) and were written to the server log | Logs record only the error type and route | `TestErrors` |
 | Unexpected internal errors were shown to the browser | Generic message; only the app's own messages (limits, refused statements) are shown | — |
 | (2026-11-10) Uploads from any bank: OFX/QFX and CSV readers on untrusted files | Both are linear-time: OFX is read by simple tag matching with no DTD or entity processing (no XML parser, so no entity-expansion attacks); CSV uses the standard reader with its field-size limit, and oversized or malformed fields are refused; at most 5,000 transactions per file; dates and amounts range-checked | `tests/test_importers.py` (hostile OFX and CSV) |
+| (2026-11-10) Exchange rates from an outside service | Only the Banco Central do Brasil's official PTAX API, over HTTPS, with a timeout; rates outside a plausible range are refused; if the rate can't be fetched the import is refused and nothing is saved (no guessed rate) | `TestBrazil` |
 | Supabase's client script loaded from a CDN without an integrity check | Subresource Integrity hash; Content-Security-Policy (scripts only from the site and that CDN, data only to the site and Supabase, no framing) and `X-Frame-Options: DENY` | checked in production |
 
 Already in place before the review: per-user daily limits (20 statement runs, 10 live questions), a whole-app daily

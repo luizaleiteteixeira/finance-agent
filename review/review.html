@@ -183,7 +183,9 @@ const visibleTabs = () => TABS;
 let S = null, tab = "home", openDrawer = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+// One currency per person: US dollars, or Brazilian reais for someone whose first account is in reais.
+const SYM = () => (S && S.currency === "BRL") ? "R$" : "$";
+const money = v => (v < 0 ? "−" : "+") + SYM() + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const SRC = {you: "You", memory: "Memory", ai_high: "AI · sure", ai_medium: "AI · unsure", ai_low: "AI · unsure"};
 const catLabel = id => (S.categories.find(c => c.id === id) || {label: id || "—"}).label;
 
@@ -391,17 +393,19 @@ async function renderMine() {
   const st = mineInfo.statements || [];
   const live = window.CLOUD.live;
   $("list").innerHTML = rubricCard(st) + `<div class="card"><h2>My statements</h2>
-      <p class="note"><b>Any bank, US dollars.</b> From your bank's website, download your account activity as
+      <p class="note"><b>Any bank, in US dollars or Brazilian reais.</b> From your bank's website, download your account activity as
         <b>OFX/QFX</b> (often called "Quicken" or "Money") or <b>CSV</b> (often "Excel" or "spreadsheet"). OFX is best: it
         carries the account type and balance. Bank of America <b>PDF statements</b> also work, and must reconcile to the cent.
-        Files are read in memory and not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} files a day.</p>
+        Your first account sets the currency you see; an account in the other currency is converted at the Banco Central
+        PTAX rate of each transaction's date, and the original amount is kept. Files are read in memory and not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} files a day.</p>
       <p class="note"><b>Private:</b> only you can see these rows. Every table has Row Level Security, so the database refuses anyone else's request, including the app's own if it asked for someone else's data.</p>
       <form id="upForm" class="tripform"><input id="upFiles" type="file" accept=".pdf,.csv,.ofx,.qfx,.txt,application/pdf,text/csv" multiple required style="flex:1;min-width:220px;width:auto">
         <label>CSV only: account type <select id="upType"><option value="checking">Checking</option><option value="savings">Savings</option><option value="credit_card">Credit card</option></select></label>
         <label>CSV only: account name <input id="upName" maxlength="80" placeholder="e.g. Chase checking"></label>
+        <label>CSV only: currency <select id="upCur"><option value="USD">US dollars</option><option value="BRL">Brazilian reais</option></select></label>
         <button class="act primary" type="submit">Upload</button></form>
       ${uploading.map(u => `<p class="${u.error ? "warn" : "note"}">${esc(u.name)}: ${u.pending ? "reading and categorizing…" : u.error ? esc(u.error)
-        : `${esc(u.kind)} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review${u.reconciled ? "" : " · no balance in a CSV, so it can't be checked against your bank"}`}</p>`).join("")}
+        : `${esc(u.kind)} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review${u.reconciled ? "" : " · no balance in a CSV, so it can't be checked against your bank"}${u.converted ? ` · ${u.converted} converted to ${u.currency} at the PTAX rate of each day` : ""}`}</p>`).join("")}
     </div>
     <div class="card"><h2>Uploaded (${st.length})</h2>${st.length ? `<table class="tbl"><tr><th>Account</th><th>Period</th><th>File</th><th>Transactions</th><th>Check</th><th></th></tr>${st.map(x =>
       `<tr><td>${esc(x.account || x.kind)}</td><td>${esc(x.period)}</td><td>${esc(x.source)}</td><td>${x.n}</td>
@@ -428,7 +432,8 @@ document.addEventListener("submit", async e => {
         const token = await cloudToken();
         const r = await fetch("/api/my/upload", {method: "POST", body: f, headers: {
           "Authorization": "Bearer " + token, "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(f.name),
-          "X-Account-Type": $("upType").value, "X-Account-Name": encodeURIComponent($("upName").value.trim())}});
+          "X-Account-Type": $("upType").value, "X-Account-Name": encodeURIComponent($("upName").value.trim()),
+          "X-Account-Currency": $("upCur").value}});
         const j = await r.json().catch(() => ({error: "Upload failed"}));
         uploading[i] = r.ok ? {name: f.name, ...j} : {name: f.name, error: j.error || "Upload failed"};
       } catch (err) { uploading[i] = {name: f.name, error: err.message}; }
@@ -645,7 +650,7 @@ function auditHtml(A) {
         : ""}</div>
     ${auditGroups.map((g, i) => `<div class="card audit" data-g="${i}">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <div><b>${esc(keyLabel(g.key))}</b> <span class="why">· ${g.n} transaction${g.n > 1 ? "s" : ""} · $${parseFloat(g.total).toLocaleString("en-US", {minimumFractionDigits: 2})}</span></div>
+        <div><b>${esc(keyLabel(g.key))}</b> <span class="why">· ${g.n} transaction${g.n > 1 ? "s" : ""} · ${SYM()}${parseFloat(g.total).toLocaleString("en-US", {minimumFractionDigits: 2})}</span></div>
         <div>AI filed as <b>${esc(catLabel(g.category))}</b></div></div>
       <div class="why" style="margin:6px 0">${g.examples.map(x => `${x.date} · ${esc(x.description.slice(0, 60))}${x.memo ? ` · ${esc(x.memo.slice(0, 40))}` : ""} · ${money(parseFloat(x.amount))}`).join("<br>")}${g.n > 3 ? "<br>…" : ""}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -752,7 +757,7 @@ document.addEventListener("change", e => {
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const mlabel = (m, partial, est) => (est ? "~" : "") + MON[+m.slice(5) - 1] + (partial ? "*" : "");
-const usd0 = v => (v == null || Number.isNaN(+v)) ? "—" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const usd0 = v => (v == null || Number.isNaN(+v)) ? "—" : (v < 0 ? "−" : "") + SYM() + Math.abs(Math.round(v)).toLocaleString("en-US");
 function niceStep(range) {
   const raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
@@ -885,7 +890,7 @@ let tripInput = {cost: "", month: ""}, tripResult = null;
 function renderTrip(result = tripResult) {
   if (!tripInput.month) { const d = new Date(); d.setMonth(d.getMonth() + 1); tripInput.month = d.toISOString().slice(0, 7); }
   $("hint").textContent = "";
-  const usd2 = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
+  const usd2 = v => (v < 0 ? "−" : "") + SYM() + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 0, maximumFractionDigits: 0});
   let out = "";
   if (result) {
     const R = result, f = k => parseFloat(R[k]), I = R.inputs, B = I.balances;
@@ -937,7 +942,7 @@ function renderTrip(result = tripResult) {
   $("list").innerHTML = `<div class="card"><h2>Does this fit?</h2>
       <p class="note">A trip or a big purchase: how much and when.</p>
       <form class="tripform" id="tripForm">
-        <label>Cost (USD)<input id="tCost" type="number" min="1" step="1" required value="${esc(tripInput.cost)}" placeholder="2000"></label>
+        <label>Cost (${S && S.currency === "BRL" ? "BRL" : "USD"})<input id="tCost" type="number" min="1" step="1" required value="${esc(tripInput.cost)}" placeholder="2000"></label>
         <label>Month<input id="tMonth" type="month" required value="${esc(tripInput.month)}"></label>
         <button class="act primary" type="submit">Check</button>
       </form></div>${out}`;

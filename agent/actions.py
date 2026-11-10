@@ -19,7 +19,8 @@ def _month(ym):
 
 def _m(v):
     v = float(v)
-    return ("-$" if v < 0 else "$") + f"{abs(round(v)):,}"
+    from agent.explain import money   # follows the person's currency ($ or R$)
+    return money(v)
 
 
 def candidates(*, goal, spending, pending_refunds, unchecked_ai, estimated_months, statements_end, today, labels=None):

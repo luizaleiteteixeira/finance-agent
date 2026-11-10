@@ -81,6 +81,8 @@ def usual_spending(sp):
 
 
 class Store:
+    currency = "USD"   # the one currency amounts are shown in
+
     def __init__(self, data, preds, memory, decisions, home=PRIVATE, today=None):
         """home holds my own inputs and outputs (balances.json, plan.json, AI logs);
         today fixes the date for a demo dataset (YYYY-MM-DD), otherwise the real date is used."""
@@ -501,7 +503,7 @@ def handle(store, method, path, body, dataset_note=None):
             rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
             kept = [k for k in store.action_state() if k.startswith("keep:")]
             return 200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": dataset_note,
-                         "kept": kept}
+                         "kept": kept, "currency": store.currency}
         if path == "/api/actions":
             return 200, store.actions()
         if path.startswith("/api/month?") or path == "/api/month":

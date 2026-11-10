@@ -81,7 +81,7 @@ def to_rows(txns):
     seen = {}
     return [{"txn_id": stable_id(r, seen), "user": "me", "account_id": r["account_id"], "date": r["date"],
              "description": r["description"], "memo": r["memo"], "amount": f"{r['amount']:.2f}",
-             "currency": "USD", "source": r["source"]} for r in txns]
+             "currency": r.get("currency", "USD"), "source": r["source"]} for r in txns]
 
 
 def long_date(s):

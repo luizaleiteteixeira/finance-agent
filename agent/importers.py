@@ -51,12 +51,18 @@ def decode(data):
 
 
 def money(s):
-    """'$1,234.56', '-12.34', '(12.34)', '12.34-', '12.34 CR' -> Decimal, or None."""
+    """'$1,234.56', '-12.34', '(12.34)', '12.34-', '12.34 CR', and Brazilian 'R$ -1.234,56' -> Decimal, or None."""
     if s is None:
         return None
-    t = str(s).strip().replace("$", "").replace(",", "").replace("USD", "").strip()
+    t = str(s).strip().replace("R$", "").replace("$", "").replace("USD", "").replace("BRL", "").replace(" ", "")
+    t = t.replace("\u00a0", "")
     if not t:
         return None
+    # Decimal separator: the last of '.' or ',' when both appear; a lone ',' followed by 1-2 digits is decimal.
+    if "," in t and "." in t:
+        t = t.replace(".", "").replace(",", ".") if t.rfind(",") > t.rfind(".") else t.replace(",", "")
+    elif "," in t:
+        t = t.replace(",", ".") if re.search(r",\d{1,2}\)?-?$", t) else t.replace(",", "")
     neg = False
     if t.startswith("(") and t.endswith(")"):
         neg, t = True, t[1:-1]
@@ -163,13 +169,16 @@ def parse_ofx(data):
 
 HEADERS = {
     "date": ["transaction date", "trans. date", "trans date", "date", "posting date", "posted date", "post date",
-             "data", "data da transação"],
+             "data", "data da transação", "data lançamento", "data de lançamento", "data movimento", "data mov"],
     "description": ["description", "original description", "payee", "merchant", "name", "transaction description",
-                    "details", "descrição", "descricao", "título", "titulo"],
-    "amount": ["amount", "amount (usd)", "transaction amount", "valor", "value"],
-    "debit": ["debit", "debits", "withdrawal", "withdrawals", "withdrawal amount", "money out", "charge", "charges"],
-    "credit": ["credit", "credits", "deposit", "deposits", "deposit amount", "money in", "payment", "payments"],
-    "memo": ["memo", "notes", "extended details", "reference"],
+                    "details", "title", "descrição", "descricao", "histórico", "historico", "lançamento", "lancamento",
+                    "estabelecimento", "detalhes", "título", "titulo"],
+    "amount": ["amount", "amount (usd)", "transaction amount", "valor", "valor (r$)", "valor r$", "value"],
+    "debit": ["debit", "debits", "withdrawal", "withdrawals", "withdrawal amount", "money out", "charge", "charges",
+              "débito", "debito", "saída", "saida", "saídas"],
+    "credit": ["credit", "credits", "deposit", "deposits", "deposit amount", "money in", "payment", "payments",
+               "crédito", "credito", "entrada", "entradas"],
+    "memo": ["memo", "notes", "extended details", "reference", "identificador", "documento"],
 }
 DATE_FORMATS = ["%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d", "%d/%m/%Y", "%d/%m/%y", "%m-%d-%Y", "%Y/%m/%d"]
 
@@ -178,12 +187,13 @@ def _is_date(s):
     return bool(re.fullmatch(r"\d{1,4}[/-]\d{1,2}[/-]\d{1,4}", s.strip()))
 
 
-def _date_format(values):
-    """One format for the whole file; DD/MM only if some first part is over 12."""
+def _date_format(values, prefer_day_first=False):
+    """One format for the whole file; DD/MM if some first part is over 12, or by default for Brazilian files."""
     vals = [v.strip() for v in values if _is_date(v)]
-    day_first = any(re.match(r"(\d{1,2})/", v) and int(v.split("/")[0]) > 12 for v in vals)
-    for fmt in DATE_FORMATS:
-        if day_first and fmt.startswith("%m/"):
+    day_first = prefer_day_first or any(re.match(r"(\d{1,2})/", v) and int(v.split("/")[0]) > 12 for v in vals)
+    formats = sorted(DATE_FORMATS, key=lambda f: f.startswith("%m/")) if day_first else DATE_FORMATS
+    for fmt in formats:
+        if day_first and fmt.startswith("%m/") and any(int(v.split("/")[1]) > 12 for v in vals if "/" in v):
             continue
         try:
             for v in vals[:200]:
@@ -208,8 +218,9 @@ def _find(header, names):
     return None
 
 
-def parse_csv(data, account_type):
-    """Rows from a CSV export: [{date, description, memo, amount}] with money out negative."""
+def parse_csv(data, account_type, currency="USD"):
+    """Rows from a CSV export: [{date, description, memo, amount}] with money out negative.
+    Brazilian exports (currency BRL): day-first dates, decimal commas, Portuguese headers."""
     if account_type not in TYPES:
         raise ImportError_("Choose the account type (checking, savings or credit card) for a CSV file.")
     text = decode(data)
@@ -251,7 +262,7 @@ def parse_csv(data, account_type):
         col = {"date": dc, "amount": ac, "description": tc, "debit": None, "credit": None, "memo": None}
     if col["date"] is None or (col["amount"] is None and col["debit"] is None and col["credit"] is None):
         raise ImportError_("Could not find the date and amount columns in this CSV.")
-    fmt = _date_format([r[col["date"]] for r in body if col["date"] < len(r)])
+    fmt = _date_format([r[col["date"]] for r in body if col["date"] < len(r)], prefer_day_first=currency == "BRL")
 
     rows = []
     for r in body:

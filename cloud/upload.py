@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from agent.import_bofa import ACCOUNTS, parse_statement, pdf_text_bytes, to_rows
+from agent.fx import SUPPORTED, FxError  # noqa: F401  (FxError is a ValueError: shown to the user)
 from cloud.store import check_budget, q
 
 UPLOADS_PER_DAY = 20
@@ -76,7 +77,7 @@ def _bofa_import(data, name):
         raise ValueError("The statement didn't reconcile (beginning balance + transactions ≠ ending balance), "
                          "so nothing was saved. This can happen with an unusual layout.")
     acc_id, acc_name, acc_type = ACCOUNTS[kind]
-    return {"account_id": acc_id, "name": acc_name, "type": acc_type, "institution": "Bank of America",
+    return {"account_id": acc_id, "name": acc_name, "type": acc_type, "institution": "Bank of America", "currency": "USD",
             "period": check["period"], "rows": parsed, "begin": check["begin"], "end": check["end"],
             "sum": check["sum"], "n": check["n"], "reconciled": True, "format": "bofa_pdf"}
 
@@ -85,8 +86,8 @@ def _ofx_imports(data, name):
     from agent.importers import parse_ofx, slug
     out = []
     for st in parse_ofx(data):
-        if st["currency"] != "USD":
-            raise ValueError(f"This account is in {st['currency']}; only US dollar accounts are supported for now.")
+        if st["currency"] not in SUPPORTED:
+            raise ValueError(f"This account is in {st['currency']}; only US dollars and Brazilian reais are supported.")
         if not st["rows"]:
             continue
         inst = st["institution"] or "Bank"
@@ -98,6 +99,7 @@ def _ofx_imports(data, name):
         end = None if st["balance"] is None else (-st["balance"] if card else st["balance"])
         out.append({"account_id": acc_id, "name": f"{inst} {TYPE_LABEL[st['type']].lower()} …{st['acct']}".strip()[:80],
                     "type": st["type"], "institution": inst[:80], "period": f"{st['start']}..{st['end']}",
+                    "currency": st["currency"],
                     "rows": rows, "begin": (end - flow) if end is not None else Decimal(0),
                     "end": end if end is not None else flow, "sum": flow, "n": len(rows),
                     "reconciled": end is not None, "format": "ofx"})
@@ -106,23 +108,54 @@ def _ofx_imports(data, name):
     return out
 
 
-def _csv_import(data, name, account_type, account_name):
+def _csv_import(data, name, account_type, account_name, currency="USD"):
     from agent.importers import parse_csv, slug
+    if currency not in SUPPORTED:
+        raise ValueError("Choose US dollars or Brazilian reais for a CSV file.")
     account_name = " ".join((account_name or "").split())[:80]
     if not account_name:
         raise ValueError("Give this account a name (for example “Chase checking”) when uploading a CSV.")
-    rows = parse_csv(data, account_type)
+    rows = parse_csv(data, account_type, currency)
     acc_id = f"{account_type[:2]}_{slug(account_name, 34)}"[:40]
     rows = [{**r, "account_id": acc_id, "source": name} for r in rows]
     dates = sorted(r["date"] for r in rows)
     total = sum((r["amount"] for r in rows), Decimal(0))
     flow = -total if account_type == "credit_card" else total
-    return {"account_id": acc_id, "name": account_name, "type": account_type, "institution": "",
+    return {"account_id": acc_id, "name": account_name, "type": account_type, "institution": "", "currency": currency,
             "period": f"{dates[0]}..{dates[-1]}", "rows": rows, "begin": Decimal(0), "end": flow, "sum": flow,
             "n": len(rows), "reconciled": False, "format": "csv"}
 
 
-def upload(db, uid, data, filename, account_type=None, account_name=None):
+def home_currency(db, uid, first=None):
+    """The one currency this person sees: set by their first account and kept from then on."""
+    rows = db.select("user_state", "select=currency&dataset=eq.mine")
+    if rows and rows[0].get("currency"):
+        return rows[0]["currency"]
+    if first is None:
+        return "USD"
+    if rows:
+        db.update("user_state", "dataset=eq.mine", {"currency": first})
+    else:
+        db.insert("user_state", {"user_id": uid, "dataset": "mine", "memory": {"rules": []}, "actions": {},
+                                 "currency": first})
+    return first
+
+
+def convert_rows(rows, home):
+    """Rows in another currency are converted at the PTAX rate of their own date; originals kept."""
+    from agent.fx import convert, daily, fetch_ptax
+    foreign = [r for r in rows if r["currency"] != home]
+    if not foreign:
+        return 0
+    dates = sorted(r["date"] for r in foreign)
+    rate = daily(fetch_ptax(dates[0], dates[-1]), dates[0], dates[-1])
+    for r in foreign:
+        r["orig_amount"], r["orig_currency"], r["fx_rate"] = r["amount"], r["currency"], rate[r["date"]]
+        r["amount"] = f"{convert(r['amount'], r['currency'], home, rate[r['date']]):.2f}"
+    return len(foreign)
+
+
+def upload(db, uid, data, filename, account_type=None, account_name=None, account_currency="USD"):
     """Import one file: a Bank of America PDF statement, an OFX/QFX export (any bank), or a CSV export
     (any bank; the person names the account and its type)."""
     from agent.importers import ImportError_, detect
@@ -135,21 +168,35 @@ def upload(db, uid, data, filename, account_type=None, account_name=None):
     fmt = detect(data, name)
     try:
         imports = ([_bofa_import(data, name)] if fmt == "pdf" else _ofx_imports(data, name) if fmt == "ofx"
-                   else [_csv_import(data, name, account_type, account_name)])
+                   else [_csv_import(data, name, account_type, account_name, account_currency or "USD")])
     except ImportError_ as e:
         raise ValueError(str(e)) from None
     for imp in imports:
         if db.select("my_statements", f"select=kind&account_id=eq.{q(imp['account_id'])}&period=eq.{q(imp['period'])}"):
             raise ValueError(f"You already uploaded {imp['name']} for {imp['period']}.")
 
+    home = home_currency(db, uid, imports[0]["currency"])
     accounts = {a["account_id"]: a["type"] for a in db.select("my_accounts", "select=account_id,type")}
     for imp in imports:
         if imp["account_id"] not in accounts:
             db.upsert("my_accounts", {"user_id": uid, "account_id": imp["account_id"], "name": imp["name"],
-                                      "type": imp["type"], "institution": imp["institution"]}, "user_id,account_id",
-                      ignore=True)
+                                      "type": imp["type"], "institution": imp["institution"],
+                                      "currency": imp["currency"]}, "user_id,account_id", ignore=True)
             accounts[imp["account_id"]] = imp["type"]
-    rows = to_rows([r for imp in imports for r in imp["rows"]])
+        for r in imp["rows"]:
+            r["currency"] = imp["currency"]
+    rows = to_rows([r for imp in imports for r in imp["rows"]])   # ids from the original amounts
+    converted = convert_rows(rows, home)
+    for imp in imports:   # statement totals in the home currency, at the rate of the period's last day
+        if imp["currency"] != home:
+            from agent.fx import convert
+            last = max((r for r in rows if r["account_id"] == imp["account_id"]), key=lambda r: r["date"], default=None)
+            rate = last["fx_rate"] if last else None
+            if rate:
+                flow = sum((Decimal(r["amount"]) for r in rows if r["account_id"] == imp["account_id"]), Decimal(0))
+                flow = -flow if imp["type"] == "credit_card" else flow
+                end = convert(imp["end"], imp["currency"], home, rate)
+                imp.update(sum=flow, end=end, begin=end - flow)
     have = {r["txn_id"] for r in db.select("my_transactions", "select=txn_id&limit=20000")}
     new = [r for r in rows if r["txn_id"] not in have]
 
@@ -178,13 +225,15 @@ def upload(db, uid, data, filename, account_type=None, account_name=None):
             "user_id": uid, "txn_id": r["txn_id"], "account_id": r["account_id"], "date": r["date"],
             "description": r["description"][:500], "memo": r["memo"][:500], "amount": r["amount"], "source": name,
             "category": answers[r["txn_id"]]["category"], "confidence": answers[r["txn_id"]]["confidence"],
-            "reason": answers[r["txn_id"]]["reason"][:1000]} for r in new], "user_id,txn_id", ignore=True)
+            "reason": answers[r["txn_id"]]["reason"][:1000],
+            "orig_amount": r.get("orig_amount"), "orig_currency": r.get("orig_currency"),
+            "fx_rate": f"{r['fx_rate']:.6f}" if r.get("fx_rate") else None} for r in new], "user_id,txn_id", ignore=True)
     db.insert("usage", {"user_id": uid, "kind": "upload", "cost_usd": round(cost, 6)})
     from agent.guardrails import needs_context
     unsure = sum(1 for r in new if answers[r["txn_id"]]["confidence"] != "high" or needs_context(r))
     first = imports[0]
     return {"kind": first["name"] if len(imports) == 1 else f"{len(imports)} accounts", "period": first["period"],
-            "format": fmt, "reconciled": all(i["reconciled"] for i in imports),
+            "format": fmt, "reconciled": all(i["reconciled"] for i in imports), "currency": home, "converted": converted,
             "transactions": len(rows), "new": len(new),
             "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5)}
 

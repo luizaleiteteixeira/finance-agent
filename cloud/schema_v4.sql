@@ -52,3 +52,13 @@ select distinct s.user_id, s.account_id,
        'Bank of America'
 from public.my_statements s
 on conflict do nothing;
+
+-- v5 (2026-11-10): US dollars and Brazilian reais. Each person sees one currency (the currency of their
+-- first account); transactions in the other currency are converted at the Banco Central PTAX rate of
+-- their own date, and the original amount, currency and rate are kept.
+alter table public.my_transactions add column if not exists orig_amount numeric(14,2);
+alter table public.my_transactions add column if not exists orig_currency text check (orig_currency is null or orig_currency ~ '^[A-Z]{3}$');
+alter table public.my_transactions add column if not exists fx_rate numeric(12,6) check (fx_rate is null or (fx_rate > 0 and fx_rate < 100));
+alter table public.user_state add column if not exists currency text check (currency is null or currency in ('USD', 'BRL'));
+alter table public.my_accounts drop constraint if exists my_accounts_currency_check;
+alter table public.my_accounts add constraint my_accounts_currency_check check (currency in ('USD', 'BRL'));

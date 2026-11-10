@@ -81,6 +81,9 @@ class Supabase:
     def delete(self, table, query):
         self._call("DELETE", f"/rest/v1/{table}?{query}", headers={"Prefer": "return=minimal"})
 
+    def update(self, table, query, values):
+        self._call("PATCH", f"/rest/v1/{table}?{query}", values, {"Prefer": "return=minimal"})
+
     def rpc(self, fn):
         return self._call("POST", f"/rest/v1/rpc/{fn}", {})
 
@@ -122,6 +125,8 @@ class GuestStore(Store):
 
     @classmethod
     def create(cls):
+        from agent.explain import CURRENCY
+        CURRENCY.set("$")
         st = copy.copy(base_store())
         st.__class__ = cls
         return st
@@ -156,9 +161,13 @@ class CloudStore(Store):
             st = cls.__new__(cls)
             st._load_mine(db)
         st.db, st.uid, st.dataset = db, uid, dataset
-        rows = db.select("user_state", f"select=memory,actions,plan,rubric&dataset=eq.{dataset}")
+        rows = db.select("user_state", f"select=memory,actions,plan,rubric,currency&dataset=eq.{dataset}")
+        st.currency = (rows[0].get("currency") if rows else None) or "USD" if dataset == "mine" else "USD"
+        from agent.explain import CURRENCY
+        from agent.fx import SYMBOL
+        CURRENCY.set(SYMBOL.get(st.currency, "$"))
         if rows:
-            st._memory, st._actions, st._plan = rows[0]["memory"], rows[0]["actions"], rows[0]["plan"]
+            st._memory, st._actions, st._plan = rows[0]["memory"], rows[0].get("actions") or {}, rows[0].get("plan")
             st._rubric = rows[0].get("rubric")
         else:   # first visit: the demo starts from the persona's memory, "mine" from nothing
             st._memory = json.loads((DEMO / "memory.json").read_text()) if dataset == "demo" else {"rules": []}
@@ -178,7 +187,10 @@ class CloudStore(Store):
         rows = db.select("my_transactions", "select=*&order=date.asc,txn_id.asc&limit=20000")
         self.txns = [{"txn_id": r["txn_id"], "user": "me", "account_id": r["account_id"], "date": r["date"],
                       "description": r["description"], "memo": r["memo"], "amount": money(r["amount"]),
-                      "currency": "USD", "source": r["source"]} for r in rows]
+                      "currency": r.get("orig_currency") or "USD", "source": r["source"],
+                      "orig": (r.get("orig_amount"), r.get("orig_currency"), r.get("fx_rate"))} for r in rows]
+        for t in self.txns:
+            t["memo"] = self._orig_note(t)
         self.preds = {r["txn_id"]: {"txn_id": r["txn_id"], "category": canonical(r["category"]) if r["category"] else "",
                                     "confidence": r["confidence"], "reason": r["reason"]} for r in rows}
         self._rec = [{"kind": s["kind"], "account": s.get("account_id") or s["kind"], "period": s["period"],
@@ -188,6 +200,18 @@ class CloudStore(Store):
                      for s in db.select("my_statements", "select=*&order=uploaded_at.asc")]
         self._rec.sort(key=lambda r: r["period"].replace("closing ", "").split("..")[-1])
         self.coverage = coverage(self._rec) if self._rec else (None, None)
+
+    @staticmethod
+    def _orig_note(t):
+        """A converted transaction shows its original amount and the rate used, after its memo."""
+        amount, cur, rate = t.pop("orig", (None, None, None))
+        if not cur or amount is None:
+            return t["memo"]
+        from agent.fx import SYMBOL
+        a = float(amount)
+        orig = ("-" if a < 0 else "") + SYMBOL.get(cur, cur + " ") + f"{abs(a):,.2f}"
+        note = f"{orig} at {float(rate):.4f} {'BRL per USD' if rate else ''}".strip()
+        return f"{t['memo']} · {note}" if t["memo"] else note
 
     # --- storage hooks -------------------------------------------------------------------------
     def _save_state(self):

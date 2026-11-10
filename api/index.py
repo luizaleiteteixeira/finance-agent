@@ -89,7 +89,8 @@ class handler(BaseHTTPRequestHandler):
                 from urllib.parse import unquote
                 return self._json(200, upload(db, uid, raw, self.headers.get("X-Filename", "statement.pdf"),
                                               self.headers.get("X-Account-Type"),
-                                              unquote(self.headers.get("X-Account-Name", ""))[:120]))
+                                              unquote(self.headers.get("X-Account-Name", ""))[:120],
+                                              self.headers.get("X-Account-Currency", "USD")[:3]))
             if path == "/api/my/import/delete" and method == "POST":
                 db.user_id()
                 b = json.loads(raw or b"{}") or {}
