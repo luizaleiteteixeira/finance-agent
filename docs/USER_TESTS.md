@@ -11,6 +11,12 @@ and what is missing. Each tester gets the same tasks and the same questions so t
 | Alex (sponsor), if he wants | any | USD | demo or his own |
 | Classmates | any US bank | USD | demo or their own |
 
+## Focus of the first test (my father)
+
+Only the main path, on his own data: **sign up, connect his bank (upload an export), answer what the app asks,
+look at Home.** He does not need the demo. The questions are: was signing up and uploading easy, what got in the
+way, was the result useful, would he use it again.
+
 ## Tasks (about 10 minutes)
 
 1. Open https://finance-agent-luiza.vercel.app and create an account.

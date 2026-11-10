@@ -37,6 +37,20 @@ Each assignment from *From Zero to AI Agents* gave this project one idea.
 | **Networking tracker** (full stack, Postgres RLS, Vercel) | A real app keeps each user's data separate, and the database enforces it. | The **online version** at https://finance-agent-luiza.vercel.app: sign-in (Supabase Auth), and each user's approvals, rules, action choices and questions in Postgres tables with Row Level Security. The API holds no service key; it queries as the user, with the user's own token. Everyone starts from the same synthetic persona; no real data is online. | `cloud/rls_proof.sql`, run in the real database: user B saw 0 of A's rows, changed 0, and was blocked from writing a row as A; signed-out access denied. |
 
 
+## Two ways to use it, and which one matters
+
+| | **My data** (the product) | **Synthetic demo** (support) |
+|---|---|---|
+| Who | anyone with their own bank statements | anyone who wants to see the app without sharing anything (my sponsor, visitors) |
+| What for | categorize my real money, learn from my answers, show where it goes and whether a plan fits | showing the app, and **evaluation**: accuracy and learning curves are measured on synthetic data with my blind labels, because a fixed test set can be rerun and compared |
+| Does it learn? | yes, from my answers, for me only | each person's demo practice is theirs and changes nothing else |
+
+**Nothing flows between people.** My decisions, memory rules and rules of thumb are mine (Row Level Security);
+what I did on the demo does not touch my real data, and my categories do not change anyone else's. What *is*
+shared is the app itself: the same model and instructions, and every improvement that came from testing on my own
+data (the guardrail for payments between people and airlines, learning from every answer, the merchant check,
+rules of thumb whose defaults came from my conventions; each person can change theirs).
+
 ## Online version
 
 **https://finance-agent-luiza.vercel.app**
