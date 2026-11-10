@@ -91,6 +91,10 @@ extension if time allows. I'm new to the area and want to promise only what I'll
 4. Private mode with a local model (E6). *(done)*
 5. Cost per user (E7). *(done)*
 6. Added from real use: rules of thumb per user, with AI-proposed rules checked by code. *(done)*
+7. Added to run user tests: uploads from **any US bank** (OFX/QFX and CSV) and **Brazilian banks in reais**
+   (PTAX conversion), so that testers other than me (my father with Morgan Stanley and Brazilian banks, my
+   sponsor, classmates) can try it on their own data and show what else the app should do. *(done 2026-11-10;
+   protocol in `USER_TESTS.md`)*
 
 **Next:** the November statements are the held-out month for my own data (`agent.monthly`; online, upload
 and measure before reviewing). Then the delivery note. The app was simplified from twelve tabs to five; new work

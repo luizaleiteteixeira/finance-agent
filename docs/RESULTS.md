@@ -533,3 +533,23 @@ using it. Goal stated by me: more precision with less effort, not more features.
 it fit?, My data**. "To review" merges the review queue, the merchant check and the rules conflicts into one queue
 with one count; the per-source views (AI filed, from memory, decided by me, all) became one filter in My data.
 No feature that improves precision was removed.
+
+## Opening the app to user tests: other banks and currencies (2026-11-10)
+
+**Why.** Until now the only real user was me, with Bank of America. To learn what else the app should do, it has
+to be tried by people with other banks and other lives: my father (Morgan Stanley in the US, Brazilian banks in
+reais), my sponsor, classmates. So uploads were opened up before the tests, not as a feature for its own sake:
+
+- **Any US bank:** OFX/QFX exports (account type and balance come with the file) and CSV exports (the person names
+  the account and picks its type; columns are found by header name; card exports that list charges as positive
+  are flipped). Synthetic examples in Chase, Amex, Capital One, Wells Fargo and Morgan Stanley layouts are tested.
+- **Brazilian banks in reais:** OFX from the large banks and CSV from Nubank and others (decimal commas, day-first
+  dates, Portuguese headers). The first account sets the currency a person sees; the other currency is converted
+  at the Banco Central's PTAX rate of each transaction's date, keeping the original amount and rate. No rate, no
+  import.
+- **Safety did not change:** files are read in memory and not stored, parsers are linear-time on hostile input,
+  every import can be deleted on its own, and all rows stay behind Row Level Security.
+
+**What the tests should tell us** (protocol and results in `docs/USER_TESTS.md`): whether someone else understands
+the app without me, which bank formats break, how much review a new user faces before memory exists, and which
+features people ask for that I have not thought of.

@@ -27,8 +27,10 @@ users, so I built for myself first.
   money movement.
 - **A private local mode** that categorizes with Gemma 4 on my laptop.
 - **An online version** (https://finance-agent-luiza.vercel.app): anyone can explore the synthetic demo;
-  with an account, people upload their own Bank of America PDFs, which must reconcile to the cent and are
-  private to them through Postgres Row Level Security. A public page tells my real-data story with redacted
+  with an account, people upload their own statements from any US bank (OFX/QFX, CSV; Bank of America PDFs
+  must reconcile to the cent) or Brazilian bank (in reais, converted at the Banco Central's PTAX rate of each
+  day), private to them through Postgres Row Level Security. Other banks and currencies were added so that
+  people other than me could test it on their own data. A public page tells my real-data story with redacted
   screenshots (https://finance-agent-luiza.vercel.app/story).
 - **Real use:** my own Bank of America statements are imported locally, and every statement
   reconciles to the cent. That data never enters the repository.
@@ -74,6 +76,7 @@ users, so I built for myself first.
 - The real-data accuracy of the AI's confident answers is unmeasured until I review them.
 - November is the clean held-out month for my own data.
 - The housing figures for May–July are estimated until I import Venmo.
-- Uploads support Bank of America PDFs only; other banks (and Brazilian accounts in BRL) are next.
+- CSV exports carry no balance, so they can't be reconciled; currencies other than US dollars and reais are not supported.
+- User tests with people other than me are in progress (`docs/USER_TESTS.md`).
 
 **Hours:** see `docs/HOURS_LOG.md` (28 of 45 logged so far).
