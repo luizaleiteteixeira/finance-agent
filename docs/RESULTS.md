@@ -553,3 +553,42 @@ reais), my sponsor, classmates. So uploads were opened up before the tests, not 
 **What the tests should tell us** (protocol and results in `docs/USER_TESTS.md`): whether someone else understands
 the app without me, which bank formats break, how much review a new user faces before memory exists, and which
 features people ask for that I have not thought of.
+
+## First real use online: the full account (2026-11-07)
+
+
+**Sign-up and login worked on the first try** — the part of this project that comes from the networking tracker
+assignment. I created an account with my email and a password (Supabase Auth), stayed signed in across page
+loads, and switched between "Demo persona" and "My statements" in the header. Everything I uploaded is stored under
+my user id and protected by Row Level Security. Evidence from the production database (counts only):
+
+| Check | Result |
+|---|---|
+| Accounts created / signed in | 1 / 1 active session |
+| Statements and transactions saved, all under that one user | 1 statement, 17 transactions |
+| Upload logged for the per-user daily limit | 1 |
+| Model cost of the upload | $0.0004 |
+| Same data requested without signing in | refused ("Sign in to upload your statements", HTTP 401) |
+| A forged token | refused ("Your session has expired", HTTP 401) |
+| Another user reading or changing these rows | 0 rows visible, 0 changed (`cloud/rls_proof.sql`, results in `docs/RESULTS.md`) |
+
+Then I uploaded one of my own statements. Three things went wrong, and each is now fixed and tested:
+
+| What happened | Cause | Fix |
+|---|---|---|
+| Upload failed with "connection error" | The API key pasted into Vercel ended with an invisible newline, which the HTTP client rejects | The key is cleaned before use; and if the AI fails for any reason, the upload still succeeds with keyword rules and every row goes to review |
+| My Chrome extension was not allowed to upload a file for me | Claude Code's safety rules block sending local files to a website | I upload my own statements; the agent never does |
+| Spending, goal and next actions crashed after the first upload | One statement (Sep 29 – Oct 28) covers no complete month, so there are no averages yet | Screens show "no full month yet"; regression test `test_every_screen_works_before_a_full_month` |
+
+After the fixes: the savings statement was read (17 transactions, reconciled), the AI filed 9 on its own and sent 8 to review.
+
+Then I uploaded eight more (Aug–Oct, all three accounts: 225 transactions, $0.0065 of model calls) and compared the
+online AI, which has **no memory**, with my own answers from the local app. The AI alone agreed with me on 57% of
+the transactions I had to decide, and was confidently wrong on 16, all about context it can't see (was this flight
+for me or for a friend who paid me back?). With my memory rules, the review queue for the same three months is 7
+transactions instead of 86. Details: [Real-data accuracy](docs/RESULTS.md).
+
+That led to two changes: a **guardrail** (no auto-filing of payments between people or airline charges without memory)
+and **learning from every answer**, with "approve all similar". Replaying the same three months: 68 clicks and
+**0 silent errors**, against 86 clicks and 16 silent errors before.
+

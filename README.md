@@ -1,41 +1,61 @@
 # Finance Agent
 
-A personal-finance AI agent, built for my Applied Agentic AI Independent Study at Haas (MBA 290T
-foundations). It comes from my own user research: young professionals give up on finance apps
-because they take too much manual work and don't help them decide anything.
+A personal-finance AI agent that files my transactions, learns from my corrections, and tells me whether a plan
+fits my money, with numbers I can trust. Built for my **Applied Agentic AI Independent Study** at Haas (MBA 290T
+foundations), first for myself on my own bank data, then opened to other people.
 
-**What it does:**
-- Categorizes transactions across accounts, and asks me only when it is unsure.
-- Turns each of my answers into memory for next month.
-- Shows where the money goes, month to month.
-- Answers "does this trip fit?" with my balances before and after.
-- Tracks my savings minimums.
-- Answers questions with a tool-using agent whose every number is checked against the code's
-  calculations.
+**Live app:** https://finance-agent-luiza.vercel.app · **[My real-data story](https://finance-agent-luiza.vercel.app/story)** ·
+[Results](docs/RESULTS.md) · [Security](docs/SECURITY.md) · [User tests](docs/USER_TESTS.md) ·
+[Plan](docs/PLAN.md) · [Research](docs/RESEARCH.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
 
-**The rule behind the design:** the AI explains, the code calculates.
-- The model chooses categories and tools, and writes the words.
-- Every amount comes from deterministic, unit-tested code.
-- A verifier rejects any number in an answer that the tools did not produce.
-- Guidance, not advice: no investment picks, no moving money.
+## The problem and my goal
 
-I use it on **my own Bank of America data**. That data stays on my computer (`data/private/`,
-gitignored). Everything in this repository is synthetic.
+My customer research with young professionals ([RESEARCH.md](docs/RESEARCH.md)) found two reasons people give up
+on finance apps: **they take too much manual work**, and **they describe spending but don't help decide** ("am I
+okay? does this fit?"). My goal: an app that gets the categories right with as little of my effort as possible,
+answers those questions with numbers I can trust, and keeps each person's data private. I am one of these users,
+so I built it for myself first and measured everything on my own statements.
 
-- [Research](docs/RESEARCH.md) · [Plan and evaluation](docs/PLAN.md) · [Results](docs/RESULTS.md) · [Security](docs/SECURITY.md) · [User tests](docs/USER_TESTS.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
+**The rule behind the design: the AI explains, the code calculates.** The model picks categories and tools and
+writes the words; every amount comes from deterministic, unit-tested code; a verifier rejects any number the code
+did not produce; and it gives guidance, never investment advice or money movement.
 
-## One idea from each MBA 290T assignment
+**Where real data lives:** this repository contains only synthetic data. My own statements stay on my laptop
+(`data/private/`, never committed) or in my private account online; screenshots of my real use are redacted.
 
-Each assignment from *From Zero to AI Agents* gave this project one idea.
+## Goals, and how I know whether they were met
 
-| Assignment | What I learned there | How it shows up here | Evidence |
+| Goal | What I built for it | How I measured it | Result |
 |---|---|---|---|
-| **Custom LLM** (nanoGPT, fixed 48-question test) | Score the model on a fixed test, before and after every change, and never edit the test. | A held-out **test world** of unseen merchants, frozen and never tuned on. Every version of the categorizer, verifier and local model is scored on it. | E1 against my blind labels: LLM 90.2% vs rules 27.2% (92.2% / 29.0% against the generator's). Rules had scored 97% on the dev world, which is why the frozen test matters. |
-| **Ms. Pac-Man** (DQN) | An agent learns from experience. Measure that learning over episodes with fixed seeds, and judge the outcome, not a proxy. | The **learning curve**: each month is an episode. My answers become merchant memory, and the next month is replayed with that memory. The outcome is how much I must review and how many errors slip through silently, not the model's accuracy alone. | E2 (my labels): review queue **14.2% → 2.4%** by month 3; silent errors 5.2% → ~1% when I also audit the AI's confident answers once. The curve also exposed a bug: one answer about `PAYPAL *X` became a rule for every PayPal merchant. |
-| **Personal wiki** (local Gemma, offline) | A small local model keeps private data on the laptop. | A **private mode** that categorizes with Gemma 4 through MLX, with no network calls. | E6 against my labels: 79.7% vs 90.2% for the cloud model, at $0, but 83 silent errors vs 32. The cloud model stays the default. |
-| **Spotify insight pipeline** (LLM classifier at scale) | Use an LLM classifier with a strict schema, keep golden labels apart from tuning, add a verifier, and record the cost of every call. | The **categorizer** (strict JSON, confidence, batches, retries), the **review queue**, my **blind golden labels**, a second-opinion verifier, and a cost ledger. | E7: under $0.01 per user per month. The verifier was a negative result (silent errors 2 → 28 on test), so it stays off. Golden labels: done (90.6% agreement with the generator; the rest are my conventions). |
-| **Networking tracker** (full stack, Postgres RLS, Vercel) | A real app keeps each user's data separate, and the database enforces it. | The **online version** at https://finance-agent-luiza.vercel.app: sign-in (Supabase Auth), and each user's approvals, rules, action choices and questions in Postgres tables with Row Level Security. The API holds no service key; it queries as the user, with the user's own token. Everyone starts from the same synthetic persona; no real data is online. | `cloud/rls_proof.sql`, run in the real database: user B saw 0 of A's rows, changed 0, and was blocked from writing a row as A; signed-out access denied. |
+| **Less manual work** | The AI files what it is sure about and asks only the rest; every answer becomes memory for similar transactions; a one-time check of the AI's work by merchant | Review burden month after month (E2, synthetic, my blind labels); replay and real review of my own statements | Review queue **14% → 2–3%** by month 3. My 3 real months: **86 → 7** transactions to review once memory exists |
+| **No silent mistakes** | Confidence and a review queue; a guardrail that never auto-files payments between people or airline charges without memory; per-person rules of thumb | Errors filed without asking, on the held-out test and on my real data | Auto-filed rows **95%** right (test). On my data: **16 → 0** silent errors after the guardrail and learning |
+| **Help me decide, not just describe** | "Does it fit?" (cash projection against my minimums), savings goal, ranked next actions, this month against my averages | Same questions to the agent with tools and to the same model without tools | With tools: verdict right **8/8**, amounts from the code. Without: verdict right, amount off by **$1,402** on average |
+| **Numbers I can trust in AI text** | Tool-calling agent and AI summary; a verifier traces every number to the code | Every number in 30 agent answers checked | **30/30** traced |
+| **Safe** | Untrusted-text policy, refusals, injected memos in the test set | Out-of-scope requests and prompt-injection attempts | Declined **8/8**, resisted **4/4** |
+| **Private** | Row Level Security per user; files never stored; a fully offline mode with a local model | RLS proof in the production database; local model accuracy | Another user saw **0** of my rows; local Gemma **80%** at $0 |
+| **Useful to people other than me** | Upload from any US bank (OFX/QFX, CSV), Brazilian banks in reais (PTAX conversion), sign-up | User tests with the same tasks and questions ([USER_TESTS.md](docs/USER_TESTS.md)) | In progress |
+| **Cheap enough to run** | A ledger of every model call; daily per-user and whole-app limits | Cost per user per month | Under **$0.01** |
 
+## MBA 290T concepts, and where to see them
+
+★ = the idea each of the five assignments contributed.
+
+| Concept from class | Where in this project | Evidence |
+|---|---|---|
+| ★ **LLM classification with structured outputs** (Spotify pipeline) | Categorizer: strict JSON schema, one category from a fixed list, confidence, batches, retries (`agent/llm_categorizer.py`) | E1 on unseen merchants: **90.2%** vs rules **27.2%** |
+| **Baselines and a fixed test set never tuned on** (★ Custom LLM) | Keyword-rules baseline; a held-out "test world" of unseen merchants, frozen (`scripts/world_test.py`) | Rules scored 97% on the dev world and 29% on the test world: why the frozen test matters |
+| **Golden labels kept apart from tuning** (Spotify) | I labeled all 76 test descriptors blind (`review/golden_review.py`) | 90.6% agreement with the generator; the rest are my conventions |
+| **Verifiers and second opinions** (Spotify) | Number verifier for AI text (on); second-opinion categorizer (off: a measured negative result); code-checked evidence for AI-suggested rules | Verifier: 30/30. Second opinion: silent errors 2 → 28, so it stays off |
+| **Cost tracking** (Spotify) | Ledger of every call; per-user and whole-app daily caps | Under $0.01 per user per month |
+| ★ **Learning from experience over episodes; judge the outcome, not a proxy** (Ms. Pac-Man) | Each month is an episode: my answers become memory and the next month is replayed with it; the outcome is my review effort and silent errors (`evals/eval_learning.py`) | Queue 14% → 2–3%; the curve exposed a bug (one PayPal answer became a rule for every PayPal merchant) |
+| ★ **A local model for private data** (Personal wiki) | Private mode: Gemma 4 through MLX, no network (`agent/local_categorizer.py`) | 79.7% vs 90.2% cloud, $0, but 83 silent errors vs 32: cloud stays the default |
+| **Agents that use tools** | "Ask": Responses API function calling over 5 deterministic tools (`agent/agent.py`) | Right tool 20/20; amounts wrong without tools |
+| **Guardrails and prompt injection** | Transaction text treated as untrusted data; injected memos in the test set; refusals; the people-and-airlines guardrail | Injected memos sent to review 3/3; agent resisted 4/4; declined 8/8 |
+| **Human in the loop** | Review queue, rule preview before saving, "approve all similar", the merchant check, undo everywhere | My real review: 76 answers cleared 225 transactions |
+| **Prompting with user context** | Rules of thumb per person, added to the categorizer's instructions; AI proposes new rules from my overrides | What I *said* lowered agreement (71% → 67%); rules learned from what I *did* raised it (87%) |
+| ★ **Full-stack app with auth and per-user isolation** (Networking tracker) | Supabase Auth, Postgres Row Level Security, Vercel; the API queries as the user, with no service key (`cloud/`, `api/`) | RLS proof; sign-up and login worked on the first real try |
+| *Not used:* **RAG / embeddings** (Personal wiki) | Transactions are structured data, so the agent queries them with tools instead of retrieving text | — |
+| *Not used:* **fine-tuning or training a model** (Custom LLM) | Memory rules and per-person instructions fixed the errors that mattered, at a fraction of the cost | — |
 
 ## Two ways to use it, and which one matters
 
@@ -67,7 +87,7 @@ rules of thumb whose defaults came from my conventions; each person can change t
 - **[My real-data story](https://finance-agent-luiza.vercel.app/story):** what the agent found on my own six months
   of statements, with redacted screenshots.
 
-Upload limits: 20 statements per user per day; AI categorization only when `OPENAI_API_KEY` is set in Vercel, and the
+Upload limits: 20 files per user per day; AI categorization only when `OPENAI_API_KEY` is set in Vercel, and the
 whole app stops calling the model for the day at `DAILY_APP_CAP_USD` (default $1). Without a key, keyword rules make a
 first guess and every row goes to review.
 
@@ -86,42 +106,13 @@ first guess and every row goes to review.
 The Ask tab online replays the 30 recorded evaluation questions. Live questions run only if an
 `OPENAI_API_KEY` is set in Vercel, capped at 10 per user per day (logged in `ask_log`).
 
-### First real use online (2026-11-07)
+### First real use online
 
-**Sign-up and login worked on the first try** — the part of this project that comes from the networking tracker
-assignment. I created an account with my email and a password (Supabase Auth), stayed signed in across page
-loads, and switched between "Demo persona" and "My statements" in the header. Everything I uploaded is stored under
-my user id and protected by Row Level Security. Evidence from the production database (counts only):
-
-| Check | Result |
-|---|---|
-| Accounts created / signed in | 1 / 1 active session |
-| Statements and transactions saved, all under that one user | 1 statement, 17 transactions |
-| Upload logged for the per-user daily limit | 1 |
-| Model cost of the upload | $0.0004 |
-| Same data requested without signing in | refused ("Sign in to upload your statements", HTTP 401) |
-| A forged token | refused ("Your session has expired", HTTP 401) |
-| Another user reading or changing these rows | 0 rows visible, 0 changed (`cloud/rls_proof.sql`, results in `docs/RESULTS.md`) |
-
-Then I uploaded one of my own statements. Three things went wrong, and each is now fixed and tested:
-
-| What happened | Cause | Fix |
-|---|---|---|
-| Upload failed with "connection error" | The API key pasted into Vercel ended with an invisible newline, which the HTTP client rejects | The key is cleaned before use; and if the AI fails for any reason, the upload still succeeds with keyword rules and every row goes to review |
-| My Chrome extension was not allowed to upload a file for me | Claude Code's safety rules block sending local files to a website | I upload my own statements; the agent never does |
-| Spending, goal and next actions crashed after the first upload | One statement (Sep 29 – Oct 28) covers no complete month, so there are no averages yet | Screens show "no full month yet"; regression test `test_every_screen_works_before_a_full_month` |
-
-After the fixes: the savings statement was read (17 transactions, reconciled), the AI filed 9 on its own and sent 8 to review.
-
-Then I uploaded eight more (Aug–Oct, all three accounts: 225 transactions, $0.0065 of model calls) and compared the
-online AI, which has **no memory**, with my own answers from the local app. The AI alone agreed with me on 57% of
-the transactions I had to decide, and was confidently wrong on 16, all about context it can't see (was this flight
-for me or for a friend who paid me back?). With my memory rules, the review queue for the same three months is 7
-transactions instead of 86. Details: [Real-data accuracy](docs/RESULTS.md).
-
-That led to two changes: a **guardrail** (no auto-filing of payments between people or airline charges without memory)
-and **learning from every answer**, with "approve all similar". Replaying the same three months: 68 clicks and
-**0 silent errors**, against 86 clicks and 16 silent errors before.
+Sign-up and login worked on the first try; the first real uploads exposed three problems (an API key pasted with a
+hidden newline, screens before a full month of data, the agent not being allowed to upload files for me), each fixed
+and tested. Comparing the AI with no memory against my own answers then led to the guardrail and to learning from
+every answer. The full account, with production evidence (counts only), is in
+[RESULTS.md](docs/RESULTS.md#first-real-use-online-the-full-account-2026-11-07).
 
 ## Screens (synthetic demo persona; nothing real)
 
