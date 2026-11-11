@@ -1,0 +1,204 @@
+{
+ "synthetic_test_world": {
+  "v1": {
+   "n": 753,
+   "levels": {
+    "high": {
+     "n": 651,
+     "right": 619,
+     "precision": 0.951
+    },
+    "medium": {
+     "n": 64,
+     "right": 45,
+     "precision": 0.703
+    },
+    "low": {
+     "n": 38,
+     "right": 15,
+     "precision": 0.395
+    }
+   },
+   "cuts": {
+    "file high only (today)": {
+     "questions": 102,
+     "silent_errors": 32
+    },
+    "file high + medium": {
+     "questions": 38,
+     "silent_errors": 51
+    },
+    "file nothing": {
+     "questions": 753,
+     "silent_errors": 0
+    },
+    "file high only + guardrail (the app)": {
+     "questions": 118,
+     "silent_errors": 24
+    }
+   },
+   "high_precision_by_ai_category": {
+    "subscriptions": "21/41",
+    "travel": "14/18",
+    "utilities": "12/15",
+    "dining": "192/197"
+   }
+  },
+  "v3": {
+   "n": 753,
+   "levels": {
+    "high": {
+     "n": 655,
+     "right": 621,
+     "precision": 0.948
+    },
+    "medium": {
+     "n": 62,
+     "right": 42,
+     "precision": 0.677
+    },
+    "low": {
+     "n": 36,
+     "right": 15,
+     "precision": 0.417
+    }
+   },
+   "cuts": {
+    "file high only (today)": {
+     "questions": 98,
+     "silent_errors": 34
+    },
+    "file high + medium": {
+     "questions": 36,
+     "silent_errors": 54
+    },
+    "file nothing": {
+     "questions": 753,
+     "silent_errors": 0
+    },
+    "file high only + guardrail (the app)": {
+     "questions": 113,
+     "silent_errors": 26
+    }
+   },
+   "high_precision_by_ai_category": {
+    "social": "0/1",
+    "subscriptions": "23/45",
+    "travel": "14/18",
+    "utilities": "12/14",
+    "dining": "192/197"
+   }
+  },
+  "v4": {
+   "n": 753,
+   "levels": {
+    "high": {
+     "n": 644,
+     "right": 608,
+     "precision": 0.944
+    },
+    "medium": {
+     "n": 71,
+     "right": 55,
+     "precision": 0.775
+    },
+    "low": {
+     "n": 38,
+     "right": 14,
+     "precision": 0.368
+    }
+   },
+   "cuts": {
+    "file high only (today)": {
+     "questions": 109,
+     "silent_errors": 36
+    },
+    "file high + medium": {
+     "questions": 38,
+     "silent_errors": 52
+    },
+    "file nothing": {
+     "questions": 753,
+     "silent_errors": 0
+    },
+    "file high only + guardrail (the app)": {
+     "questions": 124,
+     "silent_errors": 28
+    }
+   },
+   "high_precision_by_ai_category": {
+    "social": "0/4",
+    "subscriptions": "22/46",
+    "travel": "14/18",
+    "utilities": "12/14",
+    "dining": "192/194"
+   }
+  }
+ },
+ "silent_errors_v4": {
+  "total": 36,
+  "by_kind": {
+   "convention": 24,
+   "caught by guardrail": 8,
+   "model": 4
+  },
+  "groups": [
+   {
+    "kind": "convention",
+    "merchant": "HULU 877-8244858",
+    "ai": "subscriptions",
+    "mine": "entertainment",
+    "count": 10
+   },
+   {
+    "kind": "convention",
+    "merchant": "DROPBOX*7HJ2K",
+    "ai": "subscriptions",
+    "mine": "education",
+    "count": 10
+   },
+   {
+    "kind": "model",
+    "merchant": "INSTACART*SUBSCRIPTN",
+    "ai": "subscriptions",
+    "mine": "groceries",
+    "count": 4
+   },
+   {
+    "kind": "convention",
+    "merchant": "AMTRAK .COM 2810",
+    "ai": "travel",
+    "mine": "transport",
+    "count": 4
+   },
+   {
+    "kind": "caught by guardrail",
+    "merchant": "VENMO *CHRIS L",
+    "ai": "social",
+    "mine": "transfer",
+    "count": 3
+   },
+   {
+    "kind": "caught by guardrail",
+    "merchant": "VENMO *CHRIS L",
+    "ai": "dining",
+    "mine": "transfer",
+    "count": 2
+   },
+   {
+    "kind": "caught by guardrail",
+    "merchant": "VENMO *PRIYA S",
+    "ai": "utilities",
+    "mine": "transport",
+    "count": 2
+   },
+   {
+    "kind": "caught by guardrail",
+    "merchant": "CASH APP*DEVON",
+    "ai": "social",
+    "mine": "transport",
+    "count": 1
+   }
+  ]
+ }
+}

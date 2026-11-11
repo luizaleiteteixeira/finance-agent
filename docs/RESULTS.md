@@ -687,3 +687,63 @@ Result: **12/12** correct, for $0.0013 in total. Caveat: I wrote these cases aft
 include the request that exposed the gap, so this is a check, not a held-out test. The real test is what testers
 type. Tests: `tests/test_charts.py`. They cover privacy between two users, the refusal path, an injected request
 ("ignore your rules…") that can't escape the vocabulary, and guests being unable to ask.
+
+## Is the AI's confidence trustworthy? Calibration and error analysis (2026-11-11)
+
+**Question.** The AI rates each answer high, medium or low; only high is filed without asking. Is that the right
+cut, or could medium be filed too and save me questions? And what are the silent errors made of? **E9**
+(`evals/eval_calibration.py`), no model calls, $0.
+
+**How often each level is right**, against my blind golden labels (synthetic test world, 753 transactions):
+
+| Prompt | High | Medium | Low |
+|---|---|---|---|
+| v1 | 95% (619/651) | 70% (45/64) | 40% (15/38) |
+| v3 | 95% (621/655) | 68% (42/62) | 42% (15/36) |
+| v4 | 94% (608/644) | 78% (55/71) | 37% (14/38) |
+
+**What each cut costs** (v4): questions I answer vs. errors filed without my seeing them.
+
+| Cut | Questions | Silent errors |
+|---|---|---|
+| File nothing | 753 | 0 |
+| File high only | 109 | 36 |
+| **File high only + the people-and-airlines guardrail (the app)** | **124** | **28** |
+| File high + medium | 38 | 52 |
+
+Filing medium too would save 86 questions but add about 16 silent errors: medium is right only 7 or 8 times in
+10. **The cut stays where it is.** The confidence levels are meaningful: high, medium and low are clearly
+ordered in every run.
+
+**Error analysis: what the 36 silent errors are** (v4, every one inspected):
+- **24 are my conventions, not mistakes.** The AI agrees with the generator; I label them differently. They come
+  from three merchants: Hulu (subscriptions vs. my entertainment, 10), Dropbox (subscriptions vs. my education,
+  10) and Amtrak (travel vs. my transport, 4).
+- **8 are caught by the guardrail.** All are Venmo or Cash App payments, which the app sends to review anyway.
+- **4 are a real mistake, and arguable.** "INSTACART*SUBSCRIPTN" was filed as subscriptions; I said groceries.
+  The descriptor does say "subscription".
+
+So the 28 that remain in the app come from **4 merchants**. "Check the AI's work, once" groups by merchant, so
+**4 answers** fix all 28, and memory keeps them fixed. This is why that check exists: an error the AI makes
+*confidently* never reaches the review queue, so it has to be looked for.
+
+**My own statements** (Aug–Oct, the online AI's fresh answers, only rows whose category I decided myself):
+- The AI's high answers were right on 29 of 43, and **all 14 confident mistakes were payments between people or
+  an airline charge**:
+  - 8 Zelle paybacks the AI called reimbursable, which I filed as travel;
+  - 5 group payments it called eating out, which I filed as friends;
+  - 1 airline ticket.
+- With the guardrail the app filed **0 errors silently**, at the cost of 26 more questions (108 vs. 82).
+
+Two caveats:
+- The rows I decided are the hard ones (easy ones were filed by the AI and never checked), so 67% understates
+  how good high is.
+- The guardrail was designed from these same months, so this real-data result is not independent. The synthetic
+  test is: there it caught 8 of 8 payments between people.
+
+**Decision: no change.** The data supports the design as built:
+- the high-only cut;
+- the guardrail for context the AI can't see;
+- a one-time check by merchant for confident convention errors.
+
+The next independent test is November, a month the app has never seen.

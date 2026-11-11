@@ -52,6 +52,7 @@ did not produce; and it gives guidance, never investment advice or money movemen
 | **Agents that use tools** | "Ask": Responses API function calling over 5 deterministic tools (`agent/agent.py`) | Right tool 20/20; amounts wrong without tools |
 | **The model writes a specification, the code executes it** | "My charts" on Home: the model fills a strict chart schema; code checks each field against the person's own categories and accounts, computes and draws (`agent/charts.py`) | E8: 12/12 requests (English and Portuguese, 2 refusals); an injected request can't show income as spending |
 | **Guardrails and prompt injection** | Transaction text treated as untrusted data; injected memos in the test set; refusals; the people-and-airlines guardrail | Injected memos sent to review 3/3; agent resisted 4/4; declined 8/8 |
+| **Calibration and error analysis** | Is "high confidence" really right more often? What would each cut cost in questions and silent errors? Every silent error inspected and sorted by cause (`evals/eval_calibration.py`) | High 94–95%, medium 68–78%: the cut stays. Of 36 silent errors, 24 are my conventions from 3 merchants, 8 caught by the guardrail |
 | **Human in the loop** | Review queue, rule preview before saving, "approve all similar", the merchant check, undo everywhere | My real review: 76 answers cleared 225 transactions |
 | **Prompting with user context** | Rules of thumb per person, added to the categorizer's instructions; AI proposes new rules from my overrides | What I *said* lowered agreement (71% → 67%); rules learned from what I *did* raised it (87%) |
 | ★ **Full-stack app with auth and per-user isolation** (Networking tracker) | Supabase Auth, Postgres Row Level Security, Vercel; the API queries as the user, with no service key (`cloud/`, `api/`) | RLS proof; sign-up and login worked on the first real try |
@@ -179,6 +180,7 @@ With my real data, the same app runs without `--demo` on `data/private/`:
 .venv/bin/python -m evals.eval_categorizer --data data/synthetic_test runs/rules-test/predictions.csv runs/llm-v1-test/predictions.csv   # E1
 .venv/bin/python -m evals.eval_learning              # E2 learning curve (no API calls)
 .venv/bin/python -m evals.eval_agent                 # E3/E4/E5 agent: 30 cases (~$0.01)
+.venv/bin/python -m evals.eval_calibration           # E9 confidence calibration + error analysis (no API calls)
 .venv/bin/python -m evals.eval_charts                # E8 "ask for my own chart": 12 requests (~$0.002)
 HF_HUB_OFFLINE=1 ~/local-gemma/.venv/bin/python -m agent.local_categorizer --data data/synthetic_test --run-id local-gemma-e4b-test   # E6
 ```
