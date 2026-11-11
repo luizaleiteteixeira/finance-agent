@@ -128,6 +128,8 @@
   .acct-table th { color: var(--muted); font-weight: 500; border-top: 0; }
   .acct-table td:first-child, .acct-table th:first-child { text-align: left; }
   ul.how { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+  #learned { position: sticky; bottom: 12px; z-index: 5; }
+  #learned .learned { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
   .learned { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--accent-soft);
              border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 13.5px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
@@ -161,8 +163,8 @@
       <option value="marketplace">Marketplace purchases (Amazon, Mercado Livre…)</option></select>
   </div>
   <p class="hint" id="hint"></p>
-  <div id="learned"></div>
   <div class="list" id="list"></div>
+  <div id="learned"></div>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -358,7 +360,12 @@ function rubricCard(st) {
         <button class="act" type="button" data-sugg-no="${i}">✕ No</button></div>`).join("")}
       <button class="act primary" type="submit">Save my rules</button>
       ${st.length && window.CLOUD.live ? `<button class="act" type="button" id="recat">Re-file the AI's answers with my rules</button>
-        <span class="why">Applies your rules to what you already uploaded. Keeps every decision and memory rule of yours; only the AI's own answers change.</span>` : ""}
+        <span class="why">Applies your rules to what you already uploaded. Keeps every decision and memory rule of yours; only the AI's own answers change.</span>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="act" type="button" id="startOver">Start my review over</button>
+          <span class="why">Keeps your statements and these rules. The AI files everything again, and your earlier answers and learned rules are set aside, so you review with what you know now.</span>
+          ${rubric.set_aside_at ? `<button class="act" type="button" id="bringBack">Bring back my earlier answers</button>
+            <span class="why">Set aside on ${esc(rubric.set_aside_at.slice(0, 10))}. Answers you gave since then stay.</span>` : ""}</div>` : ""}
     </form></div>`;
 }
 let rubricSuggestions = null;
@@ -501,6 +508,17 @@ document.addEventListener("submit", async e => {
   }
 });
 document.addEventListener("click", async e => {
+  if (e.target.id !== "startOver" && e.target.id !== "bringBack") return;
+  const over = e.target.id === "startOver";
+  if (over && !confirm("Start your review over?\n\nYour statements and rules of thumb stay. The AI files everything again, and your earlier answers and learned rules are set aside (you can bring them back).")) return;
+  e.target.disabled = true; e.target.textContent = over ? "Re-filing… (about 30 seconds)" : "Bringing back…";
+  try {
+    const r = await api(over ? "/api/my/start-over" : "/api/my/bring-back", {});
+    toast(over ? `Re-filed ${r.recategorized} transactions; ${r.set_aside} earlier answers set aside` : `Brought back ${r.brought_back} answers`);
+    rubric = null; mineInfo = null; await start(); tab = over ? "review" : "data"; dataView = "statements"; render();
+  } catch (err) { toast("Error: " + err.message); e.target.disabled = false; e.target.textContent = over ? "Start my review over" : "Bring back my earlier answers"; }
+});
+document.addEventListener("click", async e => {
   if (e.target.id !== "recat") return;
   e.target.disabled = true; e.target.textContent = "Re-filing… (about 30 seconds)";
   try { const r = await api("/api/my/recategorize", {}); toast(`Re-filed ${r.recategorized} transactions`); mineInfo = null; await start(); tab = "data"; dataView = "statements"; render(); }
@@ -521,7 +539,10 @@ document.addEventListener("click", async e => {
 });
 
 async function load() {
+  const y = window.scrollY;
   S = await api("/api/state");
+  auditCache = null;
+  requestAnimationFrame(() => window.scrollTo(0, y));
   if (S.dataset_note) $("sub").textContent = S.dataset_note;
   if (!$("fMonth").options.length || $("fMonth").options.length === 1) {
     [...new Set(S.txns.map(t => t.date.slice(0, 7)))].sort().reverse()
@@ -550,18 +571,22 @@ function render() {
   const unsure = cnt(["ai_medium", "ai_low"]), mine = cnt(["you", "memory"]), auto = cnt(["ai_high"]);
   const toReview = unsure + T.filter(differs).length + (auditLeft ?? auto);
   if (firstLoad) { firstLoad = false;   // open on what needs me, for my own data; on Home for the demo
-    if (!window.STATIC && (!window.CLOUD || (SESSION && DATASET === "mine")) && toReview) tab = "review"; }
+    if (!window.STATIC && (!window.CLOUD || (SESSION && DATASET === "mine")) && toReview) tab = "review";
+    let seen = false; try { seen = localStorage.getItem("guideSeen") === "1"; } catch (e) {}
+    if (!seen) tab = "guide"; }   // the first visit starts with how the app works
   $("stats").innerHTML = [[toReview, "to review"], [auto, "filed by the AI"], [mine, "filed by you or your memory"]]
     .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("bar").style.width = n ? (100 * (n - unsure) / n) + "%" : "0";
-  if (window.CLOUD && DATASET === "mine" && !n) { tab = "data"; dataView = "statements"; }
+  if (window.CLOUD && DATASET === "mine" && !n && tab !== "guide") { tab = "data"; dataView = "statements"; }
   const counts = {review: toReview};
-  $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] ? `<span class="n">${counts[x.id]}</span>` : ""}</button>`).join("");
+  $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] ? `<span class="n">${counts[x.id]}</span>` : ""}</button>`).join("")
+    + `<button class="tab ${tab === "guide" ? "on" : ""}" data-tab="guide" style="margin-left:auto">How it works</button>`;
   $("hint").textContent = "";
   const listView = tab === "data" && dataView === "all";
   $("filtersWrap").style.display = listView ? "" : "none";
   $("list").className = listView || (tab === "data" && dataView === "rules") ? "list" : "spend";
   if (tab === "home") return renderSpending();
+  if (tab === "guide") return renderGuide();
   if (tab === "ask") return renderAsk();
   if (tab === "trip") return renderTrip();
   if (tab === "review") return renderReview();
@@ -574,8 +599,16 @@ function render() {
   const rows = T.filter(t => inTab(t)
       && (!q || (t.description + " " + t.memo).toLowerCase().includes(q))
       && (!m || t.date.startsWith(m)) && (!a || t.account_name === a) && (!c || t.category === c))
-    .sort((x, y) => y.date.localeCompare(x.date));
-  $("list").innerHTML = rows.length ? rowsHtml(rows) : `<div class="empty">No transactions here.</div>`;
+    .sort((x, y) => $("fSrc").value === "you" ? (y.decided_at || "").localeCompare(x.decided_at || "") : y.date.localeCompare(x.date));
+  let head = "";
+  if ($("fSrc").value === "you" && rows.length) {   // my answers, newest first, and a way to take back a day's worth
+    const days = {};
+    rows.forEach(t => { const d = (t.decided_at || "").slice(0, 10) || "earlier"; days[d] = (days[d] || 0) + 1; });
+    head = `<div class="card" style="margin-bottom:10px"><b>Your answers, newest first.</b> <span class="why">Change any of them here, or take back a whole day's answers (what they taught the app goes too).</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${Object.entries(days).filter(([d]) => d !== "earlier").map(([d, n]) =>
+        `<button class="act" data-act="undoDay" data-day="${d}">Undo all ${n} from ${d}</button>`).join("")}</div></div>`;
+  }
+  $("list").innerHTML = rows.length ? head + rowsHtml(rows) : `<div class="empty">No transactions here.</div>`;
 }
 
 const canCreate = () => !window.STATIC && !(window.CLOUD && !SESSION);
@@ -615,10 +648,13 @@ async function renderReview() {
   const T = S.txns;
   const need = T.filter(t => t.src === "ai_medium" || t.src === "ai_low").sort((x, y) => y.date.localeCompare(x.date));
   const dif = T.filter(differs);
-  let A = {groups: [], trusted: []};
-  $("list").innerHTML = `<div class="empty">Loading…</div>`;
-  try { A = await api("/api/audit"); } catch (err) { /* the static demo has no check */ }
-  if (tab !== "review") return;
+  let A = auditCache;
+  if (!A) {   // fetched once per change on the server, not on every redraw (that made each ✓ slow and jumpy)
+    if (!$("list").children.length || !$("list").querySelector(".row")) $("list").innerHTML = `<div class="empty">Loading…</div>`;
+    try { A = await api("/api/audit"); } catch (err) { A = {groups: [], trusted: []}; /* the static demo has no check */ }
+    if (tab !== "review") return;
+    auditCache = A;
+  }
   auditGroups = A.groups;
   auditLeft = A.groups.reduce((a, g) => a + g.n, 0);
   const badge = document.querySelector('[data-tab="review"] .n');
@@ -667,14 +703,40 @@ function drawerHtml(t) {
 
 // After each answer: what the app learned, and a one-click approval for similar transactions.
 let learned = null;
+// A ✓ files the row on the page right away; answers go to the server one after another in the background.
+// The page reloads only when an answer changed other rows (similar ones filed, a suggestion to approve) or failed.
+let pendingDecides = Promise.resolve(), pendingCount = 0, reloadAfter = false, recent = [];
+function remember(ids) { if (ids.length) recent.push(ids); }
+function quickDecide(t, category) {
+  remember([t.txn_id]);
+  Object.assign(t, {category, src: "you", why: "You decided this", rule: ""});
+  render();
+  pendingCount++;
+  pendingDecides = pendingDecides.then(async () => {
+    try {
+      const r = await api("/api/decide", {txn_id: t.txn_id, category});
+      const L = r.learned;
+      if (L && (L.filed || (L.to_approve || []).length || L.confirmed || L.marketplace)) reloadAfter = true;
+      if (L) showLearned(L, t, category); else toast("Saved");
+    } catch (err) { toast("Error: " + err.message); reloadAfter = true; }
+    if (--pendingCount === 0 && reloadAfter) { reloadAfter = false; await load(); }
+  });
+}
 function showLearned(L, t, category) {
   if (!L) { learned = null; renderLearned(); return toast("Saved"); }
   learned = {...L, txn_id: t.txn_id, desc: t.description, category: L.category || category};
   renderLearned();
 }
+function sessionBar() {
+  const n = recent.reduce((a, g) => a + g.length, 0);
+  if (!n) return "";
+  return `<div class="learned" style="margin-top:6px"><span>This session: <b>${n}</b> answer${n > 1 ? "s" : ""}.</span>
+    <button class="act" data-act="undoLast">Undo last${recent[recent.length - 1].length > 1 ? ` (${recent[recent.length - 1].length})` : ""}</button>
+    <button class="act" data-act="seeMine">See all my answers</button></div>`;
+}
 function renderLearned() {
   const L = learned, el = $("learned");
-  if (!L || !window.S) { el.innerHTML = ""; return; }
+  if (!L || !S) { el.innerHTML = sessionBar(); return; }
   const cat = esc(catLabel(L.category)), n = (L.to_approve || []).length;
   let msg;
   if (L.marketplace) msg = `Only this purchase changed: ${esc(L.marketplace)} purchases can be anything, so one answer doesn't decide the next.
@@ -689,13 +751,13 @@ function renderLearned() {
   el.innerHTML = `<div class="learned">${msg}
     ${n ? `<button class="act primary" data-act="approveSimilar">Approve all ${n} similar as ${cat}</button>` : ""}
     ${L.confirmed ? "" : `<button class="act" data-act="undoLearn">Undo</button>`}
-    <button class="act" data-act="closeLearned" aria-label="Close">✕</button></div>`;
+    <button class="act" data-act="closeLearned" aria-label="Close">✕</button></div>${sessionBar()}`;
 }
 
 // One-time check of the AI's work: its confident answers grouped by merchant, approved or fixed in blocks.
 // Why: with only the review queue, memory never learns my conventions where the AI was confidently "right"
 // by the generic definition (E2 with my golden labels: 3-7% silent errors a month vs ~1% after one audit).
-let auditGroups = null;
+let auditGroups = null, auditCache = null;
 function auditHtml(A) {
   const left = A.groups.reduce((a, g) => a + g.n, 0), checked = S.txns.filter(t => t.src === "you" || t.src === "memory").length;
   const keyLabel = k => k.replace(/^\^/, "").replace(/\\(.)/g, "$1");
@@ -818,6 +880,47 @@ document.addEventListener("change", e => {
   renderMonthCard(monthPick, choices);
 });
 
+// ---- How it works: for anyone who hasn't read the README (shown first on the first visit) -----------
+function renderGuide() {
+  try { localStorage.setItem("guideSeen", "1"); } catch (err) {}   // shown first once; always under "How it works"
+  const online = window.CLOUD, mine = online && SESSION && DATASET === "mine", step = (n, title, body) =>
+    `<div style="display:grid;grid-template-columns:28px 1fr;gap:10px;margin:12px 0"><b style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft)">${n}</b><div><b>${title}</b><div class="why" style="margin-top:2px">${body}</div></div></div>`;
+  $("list").innerHTML = `<div class="card">
+    <h2 style="margin-top:0">How it works</h2>
+    <p style="margin:0 0 6px">You upload your bank statements. The app files every transaction into a category and shows where your money goes.
+      <b>The goal: an accurate picture of your spending, with as little work as possible.</b></p>
+    <p class="why" style="margin:0">The AI reads and explains; the code does every calculation, from your statements only.</p>
+  </div>
+  <div class="card"><h2 style="margin-top:0">The first time <span class="why">(about 20–30 minutes)</span></h2>
+    ${step(1, "Upload your statements", `In <b>My data → My statements</b>${online ? "" : " (online version)"}. PDF from Bank of America, or OFX/QFX/CSV from almost any bank, Brazilian banks included (reais converted at the Central Bank rate of each day).`)}
+    ${step(2, "Answer your rules of thumb", "Same page. A few quick questions about what only you can decide: a dinner you paid for friends, a family trip, marketplace purchases (Amazon, Mercado Livre)… The AI follows your answers.")}
+    ${step(3, "Clear <b>To review</b>", "The AI asks only when it isn't sure. Approve with ✓ or pick the right category. Every answer teaches the app: similar transactions are filed for you, and “Approve all similar” handles a whole group in one click.")}
+    ${step(4, "Check the AI's work, once", "Also in To review: its confident answers grouped by store. One look per store; what you confirm is not asked again.")}
+  </div>
+  <div class="card"><h2 style="margin-top:0">Every month <span class="why">(a few minutes)</span></h2>
+    <p style="margin:0">Upload the new statements → answer the few new questions → read <b>Home</b>: this month against your usual, where it went, your own charts.</p>
+  </div>
+  <div class="card"><h2 style="margin-top:0">What it learns, and what it always asks</h2>
+    <ul style="margin:0;padding-left:18px;line-height:1.6">
+      <li>An answer for a store is remembered: next month it is filed for you.</li>
+      <li>Payments between people (Zelle, Venmo, Pix) and airline tickets are always asked: only you know if it was a split, a payback or a gift.</li>
+      <li>Marketplace purchases are Shopping by default (or what your rules of thumb say). Change one, and only that one changes.</li>
+      <li>Something filed as Other? Name it, and it becomes a category of your own.</li>
+      <li>Your data is private to your account, and you can delete it any time in My data.</li>
+    </ul>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 24px">
+    ${mine ? `<button class="act primary" data-guide="data">Start: upload my statements</button>` : ""}
+    <button class="act ${mine ? "" : "primary"}" data-guide="home">Got it, show me Home</button>
+    ${online && !SESSION ? `<span class="why" style="align-self:center">Exploring a made-up demo persona. Create a free account (top right) to use your own statements.</span>` : ""}
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-guide]"); if (!b) return;
+  if (b.dataset.guide === "data") { tab = "data"; dataView = "statements"; } else tab = "home";
+  render(); window.scrollTo(0, 0);
+});
+
 // ---- My charts: charts a person asks for in their own words (agent/charts.py) -----------------------
 // The model only fills a fixed chart specification; the numbers come from the same code as every chart.
 let chartPreview = null, chartBusy = false;
@@ -861,19 +964,20 @@ function drawChart(D, spec) {
 }
 async function renderChartsCard() {
   const el = $("chartsCard"); if (!el) return;
-  if (!canCreate()) { el.innerHTML = `<h2 style="margin:0">My charts</h2><p class="note">Create a free account to ask for charts of your own, in your own words.</p>`; return; }
-  let C = []; try { C = (await api("/api/charts")).charts; } catch (err) { C = []; }
+  let C = []; if (canCreate()) try { C = (await api("/api/charts")).charts; } catch (err) { C = []; }
   if (tab !== "home" || !$("chartsCard")) return;
   const P = chartPreview;
   el.innerHTML = `<h2 style="margin:0">My charts</h2>
-    <p class="note">Ask for a chart in your own words. The AI only chooses what to show; the numbers come from the same calculations as every other chart.</p>
-    <form id="chartForm" class="tripform"><input id="chartReq" maxlength="300" style="flex:1;min-width:220px;width:auto" placeholder="for example: groceries vs. eating out by month">
-      <button class="act primary" type="submit" ${chartBusy ? "disabled" : ""}>${chartBusy ? "Making it…" : "Make chart"}</button></form>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px">${["Supermarkets by month", "My top 10 merchants", "Eating out by week", "Spending by account"].map(q =>
-      `<button class="act" type="button" data-chart-example="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <p class="note">Open a ready-made chart, or ask for one in your own words. The AI only chooses what to show; the numbers come from the same calculations as every other chart.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px">${[["subscriptions", "My subscriptions"], ["subscriptions_month", "Subscriptions by month"],
+      ["shopping_stores", "Shopping by store"], ["categories", "Where it goes"], ["super_vs_out", "Supermarkets vs. eating out"]].map(([id, q]) =>
+      `<button class="act" type="button" data-chart-preset="${id}">${esc(q)}</button>`).join("")}</div>
+    ${canCreate() ? `<form id="chartForm" class="tripform"><input id="chartReq" maxlength="300" style="flex:1;min-width:220px;width:auto" placeholder="or ask: for example, Uber by month since August">
+      <button class="act primary" type="submit" ${chartBusy ? "disabled" : ""}>${chartBusy ? "Making it…" : "Make chart"}</button></form>`
+      : `<p class="why" style="margin:0">Create a free account to ask for charts in your own words and keep them on your Home.</p>`}
     ${P ? `<div class="learned" style="display:block;margin-top:10px">${P.data
         ? `<b>${esc(P.spec.title)}</b> <span class="why">${esc(P.spec.explanation)}</span>${drawChart(P.data, P.spec)}
-           <div style="margin-top:6px"><button class="act primary" type="button" id="chartSave">Save to my Home</button> <button class="act" type="button" id="chartDiscard">Discard</button></div>`
+           <div style="margin-top:6px">${canCreate() ? `<button class="act primary" type="button" id="chartSave">Save to my Home</button> ` : ""}<button class="act" type="button" id="chartDiscard">${canCreate() ? "Discard" : "Close"}</button></div>`
         : `<b>Not something I can chart yet.</b> <span class="why">${esc(P.spec.explanation || "Try a chart of your spending by month, week, category, merchant or account.")}</span> <button class="act" type="button" id="chartDiscard">OK</button>`}</div>` : ""}
     ${C.length ? `<div class="mgrid">${C.map(c => `<div><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="margin:0 0 4px">${esc(c.spec.title)}</h3>
         <button class="act" data-chart-del="${esc(c.spec.id)}" title="Remove this chart" aria-label="Remove ${esc(c.spec.title)}">✕</button></div>${drawChart(c.data, c.spec)}</div>`).join("")}</div>` : ""}`;
@@ -886,7 +990,8 @@ async function askChart(text) {
 }
 document.addEventListener("submit", e => { if (e.target.id === "chartForm") { e.preventDefault(); askChart($("chartReq").value.trim()); } });
 document.addEventListener("click", async e => {
-  const ex = e.target.closest("[data-chart-example]"); if (ex) return askChart(ex.dataset.chartExample);
+  const pre = e.target.closest("[data-chart-preset]");
+  if (pre) { try { chartPreview = await api("/api/chart/preset", {id: pre.dataset.chartPreset}); renderChartsCard(); } catch (err) { toast("Error: " + err.message); } return; }
   if (e.target.id === "chartDiscard") { chartPreview = null; return renderChartsCard(); }
   if (e.target.id === "chartSave" && chartPreview) {
     try { await api("/api/chart/save", {spec: chartPreview.spec}); chartPreview = null; toast("Saved to your Home"); renderChartsCard(); }
@@ -1234,7 +1339,7 @@ document.addEventListener("click", async e => {
   try {
     if (act === "approve") {
       if (!t.category) return toast("Pick a category first");
-      const r = await api("/api/decide", {txn_id: id, category: t.category}); await load(); showLearned(r.learned, t, t.category);
+      quickDecide(t, t.category);
     } else if (act === "undo") {
       await api("/api/undo", {txn_id: id}); toast("Undone"); await load();
     } else if (act === "justThis") {
@@ -1268,7 +1373,7 @@ document.addEventListener("click", async e => {
       await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false});
       openDrawer = null; toast(`Rule ${r.id} saved`); await load();
     } else if (act === "approveSimilar") {
-      const L = learned; learned = null; renderLearned();
+      const L = learned; learned = null; remember(L.to_approve); renderLearned();
       const r = await api("/api/decide-many", {txn_ids: L.to_approve, category: L.category});
       toast(`Approved ${r.approved} similar` + (r.learned && r.learned.confirmed && !r.learned.soft ? " · rule now files automatically" : ""));
       await load();
@@ -1276,6 +1381,16 @@ document.addEventListener("click", async e => {
       const L = learned; learned = null; renderLearned();
       await api("/api/rule/save", {pattern: L.pattern, category: L.category, note: `Default for ${L.marketplace} purchases (purchases I decide one by one keep my answer)`});
       toast(`All ${L.marketplace} purchases now go to ${catLabel(L.category)}`); await load();
+    } else if (act === "undoLast") {
+      const ids = recent.pop(); learned = null; renderLearned();
+      await pendingDecides;
+      await api("/api/undo-many", {txn_ids: ids}); toast(ids.length > 1 ? `Undone: ${ids.length} answers` : "Undone"); await load();
+    } else if (act === "seeMine") {
+      tab = "data"; dataView = "all"; $("fSrc").value = "you"; render(); window.scrollTo(0, 0);
+    } else if (act === "undoDay") {
+      const day = b.dataset.day, ids = S.txns.filter(x => x.src === "you" && x.decided_at.slice(0, 10) === day).map(x => x.txn_id);
+      if (!confirm(`Undo your ${ids.length} answers from ${day}? Those transactions go back to the AI's answer (or to review), and what they taught the app is removed.`)) return;
+      await api("/api/undo-many", {txn_ids: ids}); recent = []; toast(`Undone: ${ids.length} answers`); await load();
     } else if (act === "undoLearn") {
       const L = learned; learned = null; renderLearned();
       await api("/api/undo", {txn_id: L.txn_id}); toast("Undone: answer and what it learned"); await load();

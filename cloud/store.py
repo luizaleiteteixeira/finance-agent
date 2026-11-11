@@ -250,6 +250,8 @@ class CloudStore(Store):
         from agent.rubric import clean, clean_custom
         keep = (self._rubric or {}).get("custom", [])
         self._rubric = {**clean(answers), "custom": clean_custom(keep if custom is None else custom)}
+        if self._rubric.get("marketplace") == "own":
+            self.custom_category("Marketplace")   # the category the answer asks for
         self._save_state()
         return self._rubric
 
@@ -312,6 +314,41 @@ class CloudStore(Store):
     def remove_decision(self, txn_id):
         self.db.delete("decisions", f"dataset=eq.{self.dataset}&txn_id=eq.{q(txn_id)}")
         self._decisions.pop(txn_id, None)
+
+    def remove_decisions(self, txn_ids):
+        ids = sorted(txn_ids)
+        for i in range(0, len(ids), 100):   # one request per 100 answers
+            self.db.delete("decisions", f"dataset=eq.{self.dataset}&txn_id=in.({','.join(q(t) for t in ids[i:i + 100])})")
+        for t in ids:
+            self._decisions.pop(t, None)
+
+    # --- Start my review over --------------------------------------------------------------------
+    # After a period of testing, a person wants to keep their statements but review them again with what
+    # they know now. Their answers, learned rules and trust are set aside (not deleted) and can be brought back.
+    def start_over(self):
+        mem = self.memory()
+        mem["set_aside"] = {"at": now(), "decisions": self.decisions(), "rules": mem.get("rules", []),
+                            "trust": mem.get("trust", {})}
+        mem["rules"], mem["trust"] = [], {}
+        self.save_memory(mem)
+        self.db.delete("decisions", f"dataset=eq.{self.dataset}&txn_id=not.is.null")
+        n = len(self._decisions)
+        self._decisions = {}
+        return {"set_aside": n}
+
+    def bring_back(self):
+        mem = self.memory()
+        old = mem.pop("set_aside", None)
+        if not old:
+            raise ValueError("Nothing was set aside.")
+        mem["rules"] = old["rules"] + [r for r in mem.get("rules", []) if r["id"] not in {x["id"] for x in old["rules"]}]
+        mem["trust"] = {**old.get("trust", {}), **mem.get("trust", {})}
+        self.save_memory(mem)
+        mine = self.decisions()   # answers given since starting over win over the old ones
+        back = {k: v for k, v in old["decisions"].items() if k not in mine}
+        for cat in {v["category"] for v in back.values()}:
+            self.save_decisions([k for k, v in back.items() if v["category"] == cat], cat)
+        return {"brought_back": len(back)}
 
     # --- AI features ---------------------------------------------------------------------------
     CHARTS_PER_DAY = 20

@@ -42,8 +42,11 @@ class FakeDb:
 
     def delete(self, table, query):
         import urllib.parse
-        txn = urllib.parse.unquote(query.split("txn_id=eq.")[1].split("&")[0])
-        self.tables[table] = [r for r in self.tables.get(table, []) if not (r["user_id"] == self.token and r["txn_id"] == txn)]
+        if "txn_id=in.(" in query:
+            ids = {urllib.parse.unquote(x) for x in query.split("txn_id=in.(")[1].split(")")[0].split(",")}
+        else:
+            ids = {urllib.parse.unquote(query.split("txn_id=eq.")[1].split("&")[0])}
+        self.tables[table] = [r for r in self.tables.get(table, []) if not (r["user_id"] == self.token and r["txn_id"] in ids)]
 
 
 def store(user):

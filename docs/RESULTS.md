@@ -777,3 +777,23 @@ On my own data the change is small. 37 of the rules that only suggest are paymen
 Of October's 13 questions, 8 are Zelle/Venmo or airlines and 5 are new merchants. I never created categories of
 my own on top of the AI's, which is his main pattern; for that pattern, the questions go from 12 to 0. No silent
 error was added anywhere.
+
+## Less work per click: speed, going back, and a guide (2026-11-11)
+
+From the second user test, and my own use (USER_TESTS findings 7–10). The research behind the project said people
+stop using finance tools because they feel like too much work. Here, "work" turned out to include waiting and redoing.
+
+| | Before | After |
+|---|---|---|
+| A ✓ on the page | waited for 2 requests and a full redraw; the list blanked and jumped to the top | the row is filed in **17 ms**; the place in the list is kept |
+| Server ↔ database | Washington ↔ California, about 8 calls per ✓ | same region (San Francisco) |
+| "Learned … Approve all N similar" box | **never shown** (a bug since the learning feature) | shown, and pinned to the bottom of the screen |
+| Taking answers back | one transaction at a time | undo last; undo a day's answers; start the review over (reversible) |
+
+One honest correction: the earlier replays of my real review counted clicks on "Approve all similar" (68 clicks).
+Until today that button was never visible, so a real person clicked more than those replays assumed. With the
+fix, the app now does what the replays measured.
+
+**Ready-made charts.** My subscriptions, Subscriptions by month, Shopping by store, Where it goes, and
+Supermarkets vs. eating out. One click, no AI call (instant and free, in the demo too). Asking in your own words
+stays for anything else.

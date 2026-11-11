@@ -1,68 +1,146 @@
 {
-  "note": "My rules of thumb: the situations where the right category is a personal convention. Each user answers these once; the AI follows the answers when it categorizes. Built from the disagreements between my own two reviews of the same 225 real transactions (docs/RESULTS.md).",
-  "questions": [
+ "note": "My rules of thumb: the situations where the right category is a personal convention. Each user answers these once; the AI follows the answers when it categorizes. Built from the disagreements between my own two reviews of the same 225 real transactions (docs/RESULTS.md).",
+ "questions": [
+  {
+   "id": "group_meal_paid",
+   "situation": "I go out to eat with friends, pay the whole bill, and they pay me back their share (Zelle, Venmo).",
+   "options": [
     {
-      "id": "group_meal_paid",
-      "situation": "I go out to eat with friends, pay the whole bill, and they pay me back their share (Zelle, Venmo).",
-      "options": [
-        {"id": "dining_net", "label": "Eating out, and their paybacks reduce it", "instruction": "A restaurant bill I paid for a group is 'dining'; friends' P2P paybacks for that meal are also 'dining' (they net it down to my share)."},
-        {"id": "social", "label": "Friends & Gifts, both the bill and the paybacks", "instruction": "A restaurant bill I paid for a group and the friends' P2P paybacks for it are both 'social'."}
-      ],
-      "default": "dining_net"
+     "id": "dining_net",
+     "label": "Eating out, and their paybacks reduce it",
+     "instruction": "A restaurant bill I paid for a group is 'dining'; friends' P2P paybacks for that meal are also 'dining' (they net it down to my share)."
     },
     {
-      "id": "group_meal_share",
-      "situation": "A friend paid the bill and I send them my share.",
-      "options": [
-        {"id": "dining", "label": "Eating out", "instruction": "Sending a friend my share of a meal (P2P with a food or dinner memo) is 'dining'."},
-        {"id": "social", "label": "Friends & Gifts", "instruction": "Sending a friend my share of a meal is 'social'."}
-      ],
-      "default": "dining"
-    },
-    {
-      "id": "group_trip",
-      "situation": "I pay for something on a trip for the group (a house, a ski lease, tickets) and friends pay me back.",
-      "options": [
-        {"id": "travel_net", "label": "Travel, and their paybacks reduce it", "instruction": "Group trip costs I paid (lodging, ski lease, activities) are 'travel'; friends' P2P paybacks for them are also 'travel' (they net it down)."},
-        {"id": "reimbursable", "label": "Reimbursable, for both", "instruction": "Group trip costs I paid for others and their paybacks are both 'reimbursable'."}
-      ],
-      "default": "travel_net"
-    },
-    {
-      "id": "bought_for_someone",
-      "situation": "I buy something only for someone else (a plane ticket, an item) and they pay me back.",
-      "options": [
-        {"id": "reimbursable", "label": "Reimbursable (not my spending, not income)", "instruction": "Something bought only for another person who pays me back, including a plane ticket in someone else's name, and the payback, are 'reimbursable'."},
-        {"id": "category_net", "label": "Its normal category, netted by the payback", "instruction": "Something bought for another person keeps its normal category (e.g. 'travel'), and their payback uses the same category."}
-      ],
-      "default": "reimbursable"
-    },
-    {
-      "id": "work_school_paybacks",
-      "situation": "My employer or school pays me back for expenses I paid (events, trips, a corporate card).",
-      "options": [
-        {"id": "reimbursable", "label": "Reimbursable, for both", "instruction": "Work or school expenses that get paid back, and the reimbursement deposits (from an employer, university or student association), are 'reimbursable', never 'income'."},
-        {"id": "income", "label": "The expense in its category; the payback is income", "instruction": "Work or school expenses keep their category; reimbursement deposits are 'income'."}
-      ],
-      "default": "reimbursable"
-    },
-    {
-      "id": "family_money",
-      "situation": "Money arrives from my family or from my own account in another country.",
-      "options": [
-        {"id": "transfer", "label": "A transfer (my own money moving)", "instruction": "Money from my family or my own account abroad is 'transfer': my own money moving, not income."},
-        {"id": "income", "label": "Income", "instruction": "Money from my family is 'income'."}
-      ],
-      "default": "transfer"
-    },
-    {
-      "id": "gifts",
-      "situation": "Gifts: I collect money from friends for a group gift, or send money as a gift.",
-      "options": [
-        {"id": "social", "label": "Friends & Gifts", "instruction": "Gift purchases, group-gift collections and money sent or received as a gift are 'social'."},
-        {"id": "shopping", "label": "Shopping (the gift), paybacks reduce it", "instruction": "A gift I buy is 'shopping'; friends' contributions to it are also 'shopping'."}
-      ],
-      "default": "social"
+     "id": "social",
+     "label": "Friends & Gifts, both the bill and the paybacks",
+     "instruction": "A restaurant bill I paid for a group and the friends' P2P paybacks for it are both 'social'."
     }
-  ]
+   ],
+   "default": "dining_net"
+  },
+  {
+   "id": "group_meal_share",
+   "situation": "A friend paid the bill and I send them my share.",
+   "options": [
+    {
+     "id": "dining",
+     "label": "Eating out",
+     "instruction": "Sending a friend my share of a meal (P2P with a food or dinner memo) is 'dining'."
+    },
+    {
+     "id": "social",
+     "label": "Friends & Gifts",
+     "instruction": "Sending a friend my share of a meal is 'social'."
+    }
+   ],
+   "default": "dining"
+  },
+  {
+   "id": "group_trip",
+   "situation": "I pay for something on a trip for the group (a house, a ski lease, tickets) and friends pay me back.",
+   "options": [
+    {
+     "id": "travel_net",
+     "label": "Travel, and their paybacks reduce it",
+     "instruction": "Group trip costs I paid (lodging, ski lease, activities) are 'travel'; friends' P2P paybacks for them are also 'travel' (they net it down)."
+    },
+    {
+     "id": "reimbursable",
+     "label": "Reimbursable, for both",
+     "instruction": "Group trip costs I paid for others and their paybacks are both 'reimbursable'."
+    }
+   ],
+   "default": "travel_net"
+  },
+  {
+   "id": "bought_for_someone",
+   "situation": "I buy something only for someone else (a plane ticket, an item) and they pay me back.",
+   "options": [
+    {
+     "id": "reimbursable",
+     "label": "Reimbursable (not my spending, not income)",
+     "instruction": "Something bought only for another person who pays me back, including a plane ticket in someone else's name, and the payback, are 'reimbursable'."
+    },
+    {
+     "id": "category_net",
+     "label": "Its normal category, netted by the payback",
+     "instruction": "Something bought for another person keeps its normal category (e.g. 'travel'), and their payback uses the same category."
+    }
+   ],
+   "default": "reimbursable"
+  },
+  {
+   "id": "work_school_paybacks",
+   "situation": "My employer or school pays me back for expenses I paid (events, trips, a corporate card).",
+   "options": [
+    {
+     "id": "reimbursable",
+     "label": "Reimbursable, for both",
+     "instruction": "Work or school expenses that get paid back, and the reimbursement deposits (from an employer, university or student association), are 'reimbursable', never 'income'."
+    },
+    {
+     "id": "income",
+     "label": "The expense in its category; the payback is income",
+     "instruction": "Work or school expenses keep their category; reimbursement deposits are 'income'."
+    }
+   ],
+   "default": "reimbursable"
+  },
+  {
+   "id": "family_money",
+   "situation": "Money arrives from my family or from my own account in another country.",
+   "options": [
+    {
+     "id": "transfer",
+     "label": "A transfer (my own money moving)",
+     "instruction": "Money from my family or my own account abroad is 'transfer': my own money moving, not income."
+    },
+    {
+     "id": "income",
+     "label": "Income",
+     "instruction": "Money from my family is 'income'."
+    }
+   ],
+   "default": "transfer"
+  },
+  {
+   "id": "gifts",
+   "situation": "Gifts: I collect money from friends for a group gift, or send money as a gift.",
+   "options": [
+    {
+     "id": "social",
+     "label": "Friends & Gifts",
+     "instruction": "Gift purchases, group-gift collections and money sent or received as a gift are 'social'."
+    },
+    {
+     "id": "shopping",
+     "label": "Shopping (the gift), paybacks reduce it",
+     "instruction": "A gift I buy is 'shopping'; friends' contributions to it are also 'shopping'."
+    }
+   ],
+   "default": "social"
+  },
+  {
+   "id": "marketplace",
+   "situation": "I buy something on a marketplace (Amazon, Mercado Livre, Shopee…). The statement doesn't say what it was.",
+   "options": [
+    {
+     "id": "shopping",
+     "label": "Shopping, all of them; I fix the ones I want to (detergent → Home supplies)",
+     "instruction": "Online marketplace purchases (Amazon, Mercado Livre, Shopee and similar) are filed by the app itself; if asked, they are 'shopping'."
+    },
+    {
+     "id": "own",
+     "label": "A category of their own: Marketplace",
+     "instruction": "Online marketplace purchases (Amazon, Mercado Livre, Shopee and similar) are filed by the app itself; if asked, they are 'shopping'."
+    },
+    {
+     "id": "ask",
+     "label": "Ask me about each one (more exact, more work)",
+     "instruction": "Online marketplace purchases (Amazon, Mercado Livre, Shopee and similar) are filed by the app itself; if asked, they are 'shopping'."
+    }
+   ],
+   "default": "shopping"
+  }
+ ]
 }

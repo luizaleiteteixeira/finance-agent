@@ -113,6 +113,16 @@ class TestAskAndSave(unittest.TestCase):
         self.assertEqual(len(out["spec"]["title"]), 60)
         self.assertIn("income", " ".join(out["problems"]))
 
+    def test_ready_made_charts_need_no_ai_and_work_for_guests(self):
+        from agent.charts import PRESETS
+        for pid in PRESETS:
+            code, out = handle(GuestStore.create(), "POST", "/api/chart/preset", {"id": pid})
+            self.assertEqual(code, 200, pid)
+            self.assertTrue(out["spec"]["supported"])
+        code, out = handle(GuestStore.create(), "POST", "/api/chart/preset", {"id": "subscriptions"})
+        self.assertTrue(out["data"]["x"])                                   # the demo has subscriptions
+        self.assertEqual(handle(GuestStore.create(), "POST", "/api/chart/preset", {"id": "nope"})[0], 400)
+
     def test_guests_cannot_ask(self):
         with self.assertRaises(AuthError):
             handle(GuestStore.create(), "POST", "/api/chart/ask", {"request": "groceries by month"})

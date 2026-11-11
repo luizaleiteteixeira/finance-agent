@@ -91,6 +91,30 @@ and how many rules it learned.
 6. **Same session: "Groceries" sounds like food only.** A supermarket bill includes cleaning products and more.
    The label is now **Supermarkets**; the category and its definition are unchanged, so nothing is re-filed and
    the AI's instructions are the same (they use the definition, not the label).
+7. **Same session: "every ✓ takes a long time, and the page jumps."** Three causes, found by measuring:
+   - Each ✓ waited for two round trips to the server before redrawing.
+   - The review tab blanked itself and fetched the AI-check list again on every redraw, so the page jumped to the
+     top.
+   - The server ran in Washington while the database is in California, so every database call crossed the
+     country (the code itself takes about 10 ms).
+   Fixed: a ✓ files the row on the page at once (17 ms) and the server is told in the background, in order. The
+   page reloads only when an answer changed other rows, and keeps its place. The server now runs next to the
+   database (San Francisco).
+   **A bug found while fixing this:** the box that shows what the app just learned, including "Approve all N
+   similar", never appeared. Its condition checked a variable the page doesn't expose. So he never saw the
+   one-click way to approve a whole group, which is part of why he ticked so much. Fixed.
+8. **"I selected a lot and changed my mind: how do I go back, or look at everything?"** (also from me):
+   - A bar in To review: "This session: N answers · Undo last · See all my answers".
+   - In My data → Decided by me: my answers newest first, with "Undo all N from <day>". Undoing also removes what
+     those answers taught the app, unless an answer I kept still supports it.
+   - For a full restart, **Start my review over** (My statements): it keeps the statements and rules of thumb,
+     files everything again with the AI, and sets earlier answers and learned rules aside (they can be brought
+     back).
+9. **Marketplace as a rule of thumb.** Instead of choosing after the fact, the rules of thumb now ask how to file
+   marketplace purchases: Shopping, a Marketplace category of their own, or ask me about each one.
+10. **"How it works", before Home.** For someone who hasn't read the README: what the app does and why, the first
+    time (upload, rules of thumb, To review, the one-time check), every month, and what it learns and always
+    asks. Shown first on the first visit; always one click away.
 
 ## Ideas from testers
 

@@ -189,6 +189,59 @@ class TestMarketplacesAndConventions(unittest.TestCase):
         self.assertEqual((out["confirmed"], out["soft"]), (True, False))           # one ✓ is enough
         self.assertEqual(self.row(st, "x2")["src"], "memory")
 
+    def test_marketplace_rule_of_thumb_own_category_or_ask(self):
+        st = self.add(store(), [("m1", "AMAZON.COM*2K4X91ZB2", "home_supplies", "medium")])
+        st.save_rubric({"marketplace": "own"})
+        r = self.row(st, "m1")
+        label = next(c["label"] for c in st.all_categories() if c["id"] == r["category"])
+        self.assertEqual((label, r["src"]), ("Marketplace", "ai_high"))
+        st.save_rubric({"marketplace": "ask"})
+        r = self.row(st, "m1")
+        self.assertEqual((r["category"], r["src"]), ("home_supplies", "ai_medium"))   # asked, AI's guess pre-filled
+        st.save_rubric({"marketplace": "shopping"})
+        self.assertEqual(self.row(st, "m1")["category"], "shopping")
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStartOver(unittest.TestCase):
+    def test_start_over_sets_aside_and_brings_back(self):
+        from tests.test_upload import Db
+        Db.tables = {}
+        st = CloudStore.for_user(Db("user-a"), "demo")
+        q = [t for t in st.resolve() if t["src"] in ("ai_medium", "ai_low")][:3]
+        for t in q:
+            handle(st, "POST", "/api/decide", {"txn_id": t["txn_id"], "category": "shopping"})
+        rules = len(st.memory()["rules"])
+        self.assertEqual(st.start_over()["set_aside"], 3)
+        st = CloudStore.for_user(Db("user-a"), "demo")
+        self.assertEqual((st.decisions(), st.memory()["rules"]), ({}, []))
+        handle(st, "POST", "/api/decide", {"txn_id": q[0]["txn_id"], "category": "home_supplies"})   # a new answer
+        self.assertEqual(st.bring_back()["brought_back"], 2)
+        st = CloudStore.for_user(Db("user-a"), "demo")
+        self.assertEqual(st.decisions()[q[0]["txn_id"]]["category"], "home_supplies")   # the newer answer wins
+        self.assertEqual(st.decisions()[q[1]["txn_id"]]["category"], "shopping")
+        self.assertGreaterEqual(len(st.memory()["rules"]), rules)
+        with self.assertRaises(ValueError):
+            st.bring_back()
+
+
+class TestUndoMany(unittest.TestCase):
+    def test_undo_many_takes_back_answers_and_what_they_taught(self):
+        FakeDb.tables = {}
+        st = store()
+        q = [t for t in st.resolve() if t["src"] in ("ai_medium", "ai_low") and not needs_context(t)][:4]
+        for t in q:
+            handle(st, "POST", "/api/decide", {"txn_id": t["txn_id"], "category": "home_supplies"})
+        st = store()
+        mine = [t for t in st.resolve() if t["src"] == "you"]
+        self.assertEqual(len(mine), 4)
+        self.assertTrue(all(t["decided_at"] for t in mine))
+        code, out = handle(st, "POST", "/api/undo-many", {"txn_ids": [t["txn_id"] for t in q]})
+        self.assertEqual((code, out["undone"]), (200, 4))
+        st = store()
+        self.assertEqual([t for t in st.resolve() if t["src"] == "you"], [])
+        self.assertFalse([r for r in st.memory()["rules"] if r.get("from_txn") in {t["txn_id"] for t in q}])
+        self.assertEqual(handle(st, "POST", "/api/undo-many", {"txn_ids": ["nope"]})[0], 400)

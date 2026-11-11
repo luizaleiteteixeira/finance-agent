@@ -107,6 +107,12 @@ class handler(BaseHTTPRequestHandler):
             if path == "/api/my/recategorize" and method == "POST":
                 from cloud.upload import recategorize
                 return self._json(200, recategorize(db, db.user_id()))
+            if path == "/api/my/start-over" and method == "POST":
+                from cloud.upload import recategorize
+                r = recategorize(db, db.user_id())          # fresh AI answers with my current rules of thumb
+                return self._json(200, {**r, **CloudStore.for_user(db, "mine").start_over()})
+            if path == "/api/my/bring-back" and method == "POST":
+                return self._json(200, CloudStore.for_user(db, "mine").bring_back())
             if path == "/api/my/rubric/suggest" and method == "POST":
                 return self._json(200, {"suggestions": CloudStore.for_user(db, "mine").suggest_rules()})
             if path == "/api/my/rubric":
@@ -119,7 +125,8 @@ class handler(BaseHTTPRequestHandler):
                                      custom if isinstance(custom, list) else None)
                 r = mine.rubric()
                 return self._json(200, {"questions": questions(), "answers": {k: v for k, v in r.items() if k != "custom"},
-                                        "custom": r.get("custom", [])})
+                                        "custom": r.get("custom", []),
+                                        "set_aside_at": (mine.memory().get("set_aside") or {}).get("at")})
             store = CloudStore.for_user(db, dataset)
             body = json.loads(raw or b"{}") if method == "POST" else None
             if path == "/api/my/plan" and method == "POST":

@@ -155,7 +155,7 @@ cp .env.example .env                        # add OPENAI_API_KEY
 .venv/bin/python -m review.app --demo       # synthetic demo at http://127.0.0.1:8766
 ```
 
-The app has five tabs. The flow is: upload a statement, clear **To review**, read **Home**.
+The app has five tabs, plus **How it works** (shown first on a first visit). The flow is: upload a statement, answer the rules of thumb, clear **To review**, read **Home**.
 - **Home:** this month in detail (where it went against my averages, pace through the month against a typical
   month, top merchants, biggest purchases; any month can be picked), spending by category and month (travel counted
   when paid or when taken), **my charts** (ask for a chart in your own words; the AI picks what to show, the code

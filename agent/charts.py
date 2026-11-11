@@ -19,6 +19,23 @@ GROUP_BY = ("month", "week", "category", "merchant", "account")
 CHARTS = ("bar", "line", "stacked_bar")
 MAX_SAVED = 8
 
+# Ready-made charts: one click, no AI call (so they're instant and free, also in the demo). From my own use:
+# the categories with many different things inside (subscriptions, shopping) are the ones worth opening up.
+_P = {"supported": True, "explanation": "", "split_by_category": False, "categories": [], "accounts": [],
+      "merchant_contains": None, "start_month": None, "end_month": None, "top_n": None, "chart": "bar"}
+PRESETS = {
+    "subscriptions": {**_P, "title": "My subscriptions", "group_by": "merchant", "categories": ["subscriptions"],
+                      "top_n": 15, "explanation": "Each subscription and what it cost in the period."},
+    "subscriptions_month": {**_P, "title": "Subscriptions by month", "group_by": "month", "categories": ["subscriptions"],
+                            "chart": "line", "explanation": "What all subscriptions cost each month."},
+    "shopping_stores": {**_P, "title": "Shopping by store", "group_by": "merchant", "categories": ["shopping"],
+                        "top_n": 10, "explanation": "Where the shopping went (marketplaces count as one store each)."},
+    "categories": {**_P, "title": "Where it goes", "group_by": "category", "explanation": "Spending by category."},
+    "super_vs_out": {**_P, "title": "Supermarkets vs. eating out", "group_by": "month", "split_by_category": True,
+                     "categories": ["groceries", "dining"], "chart": "stacked_bar",
+                     "explanation": "Food at home against food out, by month."},
+}
+
 SPEC_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["supported", "explanation", "title", "group_by", "split_by_category", "categories", "accounts",

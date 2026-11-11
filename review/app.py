@@ -259,6 +259,14 @@ class Store:
             return {"spec": spec, "data": None, "problems": problems}
         return {"spec": spec, "data": self._chart(spec), "problems": problems}
 
+    def preview_chart(self, spec):
+        """A chart from a ready-made or edited specification: validated, computed, not saved. No AI call."""
+        from agent.charts import validate
+        cats, accts, months = self.chart_context()
+        clean, problems = validate(spec, cats, accts, months)
+        clean["request"] = " ".join(str(spec.get("request", "")).split())[:300]
+        return {"spec": clean, "data": self._chart(clean) if clean["supported"] else None, "problems": problems}
+
     def charts(self):
         out = []
         for c in self.memory().get("charts", []):
@@ -289,8 +297,20 @@ class Store:
         mem["charts"] = [c for c in mem.get("charts", []) if c.get("id") != chart_id]
         self.save_memory(mem)
 
-    def name_other(self, txn_id, label):
-        """Create (or reuse) the person's category called `label` and file this transaction there."""
+    def marketplace_choice(self):
+        """How this person files marketplace purchases (rules of thumb): shopping, own or ask."""
+        r = self.rubric() if hasattr(self, "rubric") else {}
+        return (r or {}).get("marketplace", "shopping")
+
+    def marketplace_category(self):
+        if self.marketplace_choice() == "own":
+            own = next((c["id"] for c in self.memory().get("custom_categories", []) if c["label"].lower() == "marketplace"), None)
+            if own:
+                return own
+        return MARKETPLACE_DEFAULT
+
+    def custom_category(self, label):
+        """The id of the person's category called `label`, created if needed (or a standard one with that name)."""
         label = " ".join(str(label).split())[:30]
         if len(label) < 2:
             raise ValueError("Give it a name of at least 2 characters.")
@@ -299,18 +319,22 @@ class Store:
         hit = next((c for c in mine if c["label"].lower() == label.lower()), None)
         std = next((c for c in categories() if c["label"].lower() == label.lower()), None)
         if std:
-            cat = std["id"]                       # they typed an existing category's name: use it
-        elif hit:
-            cat = hit["id"]
-        else:
-            if len(mine) >= self.MAX_CUSTOM_CATEGORIES:
-                raise ValueError(f"You already have {self.MAX_CUSTOM_CATEGORIES} categories of your own.")
-            base = "c_" + (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "mine")[:30]
-            cat, n = base, 2
-            while cat in {c["id"] for c in mine}:
-                cat, n = f"{base}_{n}", n + 1
-            mine.append({"id": cat, "label": label, "added_at": now()})
-            self.save_memory(mem)
+            return std["id"], label
+        if hit:
+            return hit["id"], label
+        if len(mine) >= self.MAX_CUSTOM_CATEGORIES:
+            raise ValueError(f"You already have {self.MAX_CUSTOM_CATEGORIES} categories of your own.")
+        base = "c_" + (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "mine")[:30]
+        cat, n = base, 2
+        while cat in {c["id"] for c in mine}:
+            cat, n = f"{base}_{n}", n + 1
+        mine.append({"id": cat, "label": label, "added_at": now()})
+        self.save_memory(mem)
+        return cat, label
+
+    def name_other(self, txn_id, label):
+        """Create (or reuse) the person's category called `label` and file this transaction there."""
+        cat, label = self.custom_category(label)
         return {"category": cat, "label": label, "learned": self.decide(txn_id, cat)}
 
     def save_memory(self, mem):
@@ -426,6 +450,7 @@ class Store:
     def resolve(self, rules=None, decisions=None):
         rules = self.rules() if rules is None else rules
         decisions = self.decisions() if decisions is None else decisions
+        mk_choice, mk_cat = self.marketplace_choice(), self.marketplace_category()
         out = []
         for t in self.txns:
             p = self.preds[t["txn_id"]]
@@ -441,10 +466,13 @@ class Store:
                                                                 else "✓ once to confirm, and similar ones are filed for you from then on."))
             elif r:
                 cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
+            elif mk and mk_choice == "ask":   # the person chose to decide each marketplace purchase
+                cat, src = (p["category"] if p["category"] in self.cat_ids else MARKETPLACE_DEFAULT), "ai_medium"
+                why = f"{mk} purchase: you chose to decide these yourself (rules of thumb)."
             elif mk:   # a marketplace: the statement can't say what was bought (agent/guardrails.py)
-                cat, src = MARKETPLACE_DEFAULT, "ai_high"
-                why = (f"{mk} purchase: filed as Shopping, since the statement doesn't say what you bought. "
-                       "Know what it was? Change it; only this purchase changes.")
+                cat, src = mk_cat, "ai_high"
+                why = (f"{mk} purchase: filed as {'Marketplace' if mk_cat != MARKETPLACE_DEFAULT else 'Shopping'}, "
+                       "since the statement doesn't say what you bought. Know what it was? Change it; only this purchase changes.")
             else:
                 cat, src, why = p["category"], f"ai_{p['confidence']}", p["reason"]
                 ctx = needs_context(t) if src == "ai_high" else None
@@ -455,7 +483,8 @@ class Store:
                         "rule": r["id"] if r and not d else "",
                         "ai_category": p["category"], "ai_confidence": p["confidence"],
                         "account_name": self.accounts[t["account_id"]]["name"],
-                        "pattern": suggest_pattern(t["description"]), "marketplace": mk or ""})
+                        "pattern": suggest_pattern(t["description"]), "marketplace": mk or "",
+                        "decided_at": d.get("decided_at", "") if d else ""})
         return out
 
     def decide(self, txn_id, category, learn=True):
@@ -492,6 +521,28 @@ class Store:
     def undo(self, txn_id):
         self.remove_decision(txn_id)
         self.unlearn(txn_id)
+
+    def undo_many(self, txn_ids):
+        """Take back several answers at once (and the rules they created, unless later answers confirmed them)."""
+        ids = set(txn_ids)
+        self.remove_decisions(ids)
+        mem, kept = self.memory(), self.decisions()
+        desc = {t["txn_id"]: t["description"] for t in self.txns}
+
+        def supported(r):   # a rule an undone answer created stays only if an answer I kept still backs it
+            rx = re.compile(r["match"], re.I)
+            return any(v["category"] == r["category"] and rx.search(desc.get(k, "")) for k, v in kept.items())
+        keep = [r for r in mem["rules"] if not (r.get("from_txn") in ids and not supported(r))]
+        if len(keep) != len(mem["rules"]):
+            mem["rules"] = keep
+            self.save_memory(mem)
+        return len(ids)
+
+    def remove_decisions(self, txn_ids):
+        d = self.decisions()
+        for t in txn_ids:
+            d.pop(t, None)
+        atomic_write(self.decisions_path, d)
 
     def save_decision(self, txn_id, category):
         d = self.decisions()
@@ -685,6 +736,11 @@ def handle(store, method, path, body, dataset_note=None):
                 return 400, {"error": "txn_ids (1-500 known transactions) and a valid category are required"}
             how = "once" if body.get("learn") == "once" else "each"
             return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat, how)}
+        if path == "/api/chart/preset":
+            from agent.charts import PRESETS
+            if body.get("id") not in PRESETS:
+                return 400, {"error": "unknown chart"}
+            return 200, store.preview_chart(PRESETS[body["id"]])
         if path == "/api/chart/ask":
             return 200, store.ask_chart(body.get("request", ""))
         if path == "/api/chart/save":
@@ -698,6 +754,11 @@ def handle(store, method, path, body, dataset_note=None):
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
             return 200, {"ok": True, **store.name_other(body["txn_id"], body.get("label", ""))}
+        if path == "/api/undo-many":
+            ids = body.get("txn_ids")
+            if not isinstance(ids, list) or not 0 < len(ids) <= 2000 or not set(ids) <= known:
+                return 400, {"error": "a list of known transactions is required"}
+            return 200, {"ok": True, "undone": store.undo_many(ids)}
         if path == "/api/undo":
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
