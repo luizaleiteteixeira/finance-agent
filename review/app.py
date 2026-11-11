@@ -200,8 +200,10 @@ class Store:
         return self.memory().get("custom_categories", [])
 
     def all_categories(self):
-        return categories() + [{"id": c["id"], "label": c["label"], "description": "Your own category"}
+        """Every category this person can use, in alphabetical order, with Other last."""
+        cats = categories() + [{"id": c["id"], "label": c["label"], "description": "Your own category"}
                                for c in self.custom_categories()]
+        return sorted(cats, key=lambda c: (c["id"] == "other", c["label"].lower()))
 
     def valid_categories(self):
         return self.cat_ids | {c["id"] for c in self.custom_categories()}

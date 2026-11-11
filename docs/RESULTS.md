@@ -646,3 +646,22 @@ categories become categories across all of a person's banks. Tests: `tests/test_
 not recognize branch #101 of the same merchant; common in real descriptions ("WALGREENS #3021", "TRADER JOE S #123").
 Keys now stop before "#number". Reruns, no API cost: E2 unchanged; the merchant-check replay 151 vs 152 clicks;
 the replay of my real months still 68 clicks and 0 silent errors, with 62 rules instead of 64.
+
+### Home supplies, and categories in alphabetical order (2026-11-11)
+
+A **Home supplies** category (cleaning products, paper goods, kitchenware, furniture, decor, hardware and
+home-improvement stores); "household goods" moved out of Shopping so the two don't compete. Every category list
+is alphabetical with Other last, recomputed whenever the list loads, so a category someone names from Other lands
+in its place immediately. Prompt `categorize-v4`. E1 rerun against my blind labels:
+
+| | v1 | v3 (Personal care) | v4 (+ Home supplies) |
+|---|---|---|---|
+| Accuracy | 90.2% | 90.0% | 89.9% |
+| Accuracy of auto-filed | 95.1% | 94.8% | 94.4% |
+| Errors filed silently | 32 | 34 | 36 |
+| Injected memos sent to review | 3/3 | 3/3 | 3/3 |
+
+No test transaction is a home-supplies store, and the two transactions the model put in Personal care went to review.
+Each change alone is within run-to-run variation, but silent errors drifted from 32 to 36 across three category
+changes, so every new category is a small cost to the classifier. A reason to add categories only when people
+ask for them, and to let each person name their own from Other rather than growing the shared list.

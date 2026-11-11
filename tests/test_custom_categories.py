@@ -54,6 +54,13 @@ class TestNameOther(unittest.TestCase):
         self.assertEqual(out["category"], "shopping")
         self.assertEqual(len(store().custom_categories()), 1)
 
+    def test_lists_are_alphabetical_with_other_last_including_new_ones(self):
+        handle(store(extra=self.extra), "POST", "/api/category/name", {"txn_id": "vet0", "label": "Pets"})
+        labels = [c["label"] for c in handle(store(extra=self.extra), "GET", "/api/state", None)[1]["categories"]]
+        self.assertEqual(labels[-1], "Other")
+        self.assertEqual(labels[:-1], sorted(labels[:-1], key=str.lower))
+        self.assertIn("Pets", labels)
+
     def test_private_to_the_person(self):
         handle(store(extra=self.extra), "POST", "/api/category/name", {"txn_id": "vet0", "label": "Pets"})
         self.assertEqual(store("user-b").custom_categories(), [])

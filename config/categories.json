@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "categories": [
     {
       "id": "housing",
@@ -34,7 +34,12 @@
     {
       "id": "shopping",
       "label": "Shopping",
-      "description": "Clothing, electronics, household goods, online retail"
+      "description": "Clothing, electronics, online retail and general merchandise"
+    },
+    {
+      "id": "home_supplies",
+      "label": "Home supplies",
+      "description": "Cleaning products, paper goods, kitchenware, furniture, decor, hardware and home-improvement stores (e.g. IKEA, Home Depot)"
     },
     {
       "id": "subscriptions",
@@ -92,7 +97,7 @@
       "description": "Anything that fits no other category, e.g. government or consulate services"
     }
   ],
-  "note": "v5 (2026-11-11): new category Personal care (haircut, salon, manicure), after the first user test (my father). v3 (2026-11-06): merged coffee into dining ('Eating out'). v2: added reimbursable, social, other. Older runs and the synthetic ground truth may still say 'coffee'; canonical() maps it.",
+  "note": "v6 (2026-11-11): new category Home supplies; 'household goods' moved out of Shopping. v5 (2026-11-11): new category Personal care (haircut, salon, manicure), after the first user test (my father). v3 (2026-11-06): merged coffee into dining ('Eating out'). v2: added reimbursable, social, other. Older runs and the synthetic ground truth may still say 'coffee'; canonical() maps it.",
   "merged": {
     "coffee": "dining"
   }
