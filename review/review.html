@@ -191,9 +191,19 @@ const differs = t => window.CLOUD && SESSION && DATASET === "mine"
   && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
 const visibleTabs = () => TABS;
 let S = null, tab = "home", openDrawer = null, newCatFor = null;
+document.addEventListener("click", e => {   // Home → every travel expense, to set its trip month
+  if (!e.target.closest("[data-trip-set]")) return;
+  e.preventDefault(); tab = "data"; dataView = "all"; $("fSrc").value = ""; $("fCat").value = "travel"; render(); window.scrollTo(0, 0);
+});
 document.addEventListener("click", e => {   // from To review: open what's already filed in My data
   const b = e.target.closest("[data-look]"); if (!b) return;
   tab = "data"; dataView = "all"; $("fSrc").value = b.dataset.look; render(); window.scrollTo(0, 0);
+});
+document.addEventListener("change", async e => {   // a travel expense's trip month
+  if (!e.target.classList || !e.target.classList.contains("tripMonth")) return;
+  const id = e.target.closest(".row").dataset.id, month = e.target.value;
+  try { await api("/api/trip-month", {txn_id: id, month}); toast(month ? `Counted in ${MON[+month.slice(5) - 1]} ${month.slice(0, 4)} when viewing by trip month` : "Back to the app's guess"); await load(); }
+  catch (err) { toast("Error: " + err.message); }
 });
 document.addEventListener("change", e => {   // ticking a row only updates the selection bar (no redraw)
   if (!e.target.classList || !e.target.classList.contains("pick")) return;
@@ -625,6 +635,16 @@ function render() {
 }
 
 const canCreate = () => !window.STATIC && !(window.CLOUD && !SESSION);
+// The month a travel expense belongs to: the app's guess (flight date, hotel arrival, else the month paid),
+// or the month I pick. Used by "the month of the trip" view on Home.
+function tripMonthOpts(t) {
+  const [y, m] = t.date.slice(0, 7).split("-").map(Number), ms = [];
+  for (let k = -6; k <= 12; k++) { const d = new Date(y, m - 1 + k, 1); ms.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`); }
+  if (!ms.includes(t.trip_month)) ms.push(t.trip_month);
+  const lab = x => `${MON[+x.slice(5) - 1]} ${x.slice(0, 4)}`;
+  return ms.sort().map(x => `<option value="${x}" ${x === t.trip_month ? "selected" : ""}>${lab(x)}${!t.trip_month_chosen && x === t.trip_month ? " (app's guess)" : ""}</option>`).join("")
+    + (t.trip_month_chosen ? `<option value="">↺ let the app decide</option>` : "");
+}
 function rowsHtml(rows, mode) {
   const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("")
                     + (id ? "" : `<option value="" selected>— none —</option>`)
@@ -639,7 +659,9 @@ function rowsHtml(rows, mode) {
       <div class="acct">${esc(t.account_name)}</div>
       <div class="amt ${amt > 0 ? "in" : ""}">${money(amt)}</div>
       <div><select class="cat" data-act="change">${opts(t.category)}</select>
-        <div style="margin-top:4px"><span class="badge b-${t.src}" title="${esc(t.why)}">${SRC[t.src]}</span></div></div>
+        <div style="margin-top:4px"><span class="badge b-${t.src}" title="${esc(t.why)}">${SRC[t.src]}</span></div>
+        ${t.category === "travel" && t.trip_month && canCreate() ? `<label class="why" style="display:flex;gap:4px;align-items:center;margin-top:4px">Trip:
+          <select class="tripMonth" style="font-size:12px;padding:1px 4px" title="The month this trip expense belongs to">${tripMonthOpts(t)}</select></label>` : ""}</div>
       <div>${t.src === "you"
         ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
         : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
@@ -1254,7 +1276,8 @@ function travelCard(T, months) {
       <td>${esc(f.passenger || "")}</td><td>${f.paid_on}</td><td>${usd0(parseFloat(f.amount))}</td>
       <td>${f.upcoming ? '<span class="badge b-ai_medium">upcoming · already paid</span>' : ""}</td></tr>`).join("");
   return `<div class="card"><h2>Travel, broken down</h2>
-    <p class="note">Flights are counted in the month I paid for them, which is often months before the trip. <b>${usd0(parseFloat(T.prepaid_upcoming))}</b> of what I spent is for trips that haven't happened yet.</p>
+    <p class="note">Flights are counted in the month I paid for them, which is often months before the trip. <b>${usd0(parseFloat(T.prepaid_upcoming))}</b> of what I spent is for trips that haven't happened yet.
+      ${canCreate() ? `Statements often don't say when a trip was: <a href="#" data-trip-set>set the month of each travel expense</a>, used by “the month of the trip” above.` : ""}</p>
     <div class="scroll"><table class="heat"><thead><tr><th>Kind</th>${months.map(m => `<th class="${m.partial ? "partial" : ""}">${mlabel(m.month, m.partial)}</th>`).join("")}<th>Avg / month</th></tr></thead>
       <tbody>${["flights", "lodging", "on_trip", "paidback", "net"].map(row).join("")}</tbody></table></div>
     <h2 style="margin-top:16px">Every flight, by travel date</h2>

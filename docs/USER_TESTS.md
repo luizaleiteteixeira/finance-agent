@@ -119,6 +119,13 @@ and how many rules it learned.
     every row the AI is unsure about has a box. "Select all", untick the ones you disagree with, and "Approve N
     selected" saves them in one request (each with its own category, each teaching the app as a ✓ would). The
     page reloads once, at the end; "Undo last" takes back the whole batch. Tested: 35 of 37 approved in one click.
+12. **Me: "how did you define the month of the trip?"** Flights use the travel date in the airline memo, hotels
+    the arrival date, everything else the month paid. My online statements often carry neither, so most of a trip
+    fell in the month I paid. Now every travel expense in My data has "Trip: [month]", showing the app's guess
+    until I pick one, and a link from Home's travel card opens them all. "The month of the trip" view uses my choice.
+13. **Me: "an average of $6.6k a month can't be right."** It was right, but misleading. It is the average of only
+    two full months, August (a $3.8k trip) and September (a $1.6k Apple Store purchase). Without travel it is about
+    $4.4k. Open question: whether to let a person mark a purchase as one-off so it stays out of "usual" spending.
 
 ## Ideas from testers
 

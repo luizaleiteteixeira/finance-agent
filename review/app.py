@@ -26,7 +26,7 @@ from agent.common import canonical, categories, now, read_csv  # noqa: E402
 from agent.guardrails import (WHY as CONTEXT_WHY, MARKETPLACE_DEFAULT, marketplace,  # noqa: E402
                               marketplace_pattern, needs_context)
 from agent.memory import compile_rules, load as load_rules, lookup  # noqa: E402
-from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status, month_detail  # noqa: E402
+from agent.tools import apply_splits, trip_month, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status, month_detail  # noqa: E402
 
 PRIVATE = ROOT / "data" / "private"
 PAGE = Path(__file__).with_name("review.html")
@@ -423,18 +423,31 @@ class Store:
     def spending(self, view="paid"):
         rows, estimated = apply_splits(self.resolve(), self.memory()["rules"])
         rules = self.memory()["rules"]
-        result = spending_by_month(by_trip_month(rows, rules) if view == "trip" else rows, *self.coverage)
+        result = spending_by_month(by_trip_month(rows, rules, self.trip_months()) if view == "trip" else rows, *self.coverage)
         result["view"] = view
         for m in result["months"]:
             m["estimated"] = m["month"] in estimated
         result["travel"] = travel_breakdown(rows, self.today())
         return to_json(result)
 
+    def trip_months(self):
+        """{txn_id: "YYYY-MM"}: the trip month I chose for travel expenses."""
+        return dict(self.memory().get("trip_month_by_txn", {}))
+
+    def set_trip_month(self, txn_id, month):
+        mem = self.memory()
+        chosen = mem.setdefault("trip_month_by_txn", {})
+        if month:
+            chosen[txn_id] = month
+        else:
+            chosen.pop(txn_id, None)
+        self.save_memory(mem)
+
     def month_detail(self, month, view="paid"):
         """A month in detail for the Home page, from the same rows as the spending chart."""
         rules = self.memory()["rules"]
         rows, _ = apply_splits(self.resolve(), rules)
-        rows = by_trip_month(rows, rules) if view == "trip" else rows
+        rows = by_trip_month(rows, rules, self.trip_months()) if view == "trip" else rows
         sp = spending_by_month(rows, *self.coverage)
         d = month_detail(rows, month, sp["complete_months"], sp["avg_net"], sp["avg_total_net"])
         d["months"] = [m["month"] for m in sp["months"]]
@@ -451,6 +464,7 @@ class Store:
         rules = self.rules() if rules is None else rules
         decisions = self.decisions() if decisions is None else decisions
         mk_choice, mk_cat = self.marketplace_choice(), self.marketplace_category()
+        chosen_trip = self.trip_months()
         out = []
         for t in self.txns:
             p = self.preds[t["txn_id"]]
@@ -485,6 +499,9 @@ class Store:
                         "account_name": self.accounts[t["account_id"]]["name"],
                         "pattern": suggest_pattern(t["description"]), "marketplace": mk or "",
                         "decided_at": d.get("decided_at", "") if d else ""})
+            if cat == "travel":
+                out[-1]["trip_month"] = chosen_trip.get(t["txn_id"]) or trip_month(out[-1])
+                out[-1]["trip_month_chosen"] = t["txn_id"] in chosen_trip
         return out
 
     def decide(self, txn_id, category, learn=True):
@@ -730,6 +747,12 @@ def handle(store, method, path, body, dataset_note=None):
                 return 400, {"error": "unknown transaction or category"}
             learned = store.decide(body["txn_id"], cat, learn=body.get("learn", True) is not False)
             return 200, {"ok": True, "learned": learned}
+        if path == "/api/trip-month":   # the month a travel expense belongs to ("" = let the app decide)
+            m = str(body.get("month") or "")
+            if body.get("txn_id") not in known or (m and not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", m)):
+                return 400, {"error": "a known transaction and a month (YYYY-MM) are required"}
+            store.set_trip_month(body["txn_id"], m)
+            return 200, {"ok": True}
         if path == "/api/decide-batch":   # several answers, each with its own category, in one request
             items = body.get("items")
             if (not isinstance(items, list) or not 0 < len(items) <= 500

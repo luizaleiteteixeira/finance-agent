@@ -259,3 +259,24 @@ class TestApproveSelected(unittest.TestCase):
         d = store().decisions()
         self.assertEqual({i["txn_id"]: d[i["txn_id"]]["category"] for i in items}, {i["txn_id"]: i["category"] for i in items})
         self.assertEqual(handle(st, "POST", "/api/decide-batch", {"items": [{"txn_id": q[0]["txn_id"], "category": "made_up"}]})[0], 400)
+
+
+class TestTripMonth(unittest.TestCase):
+    def test_chosen_trip_month_moves_travel_in_the_trip_view_only(self):
+        FakeDb.tables = {}
+        st = store()
+        t = next(r for r in st.resolve() if r["category"] == "travel")
+        self.assertIn("trip_month", t)
+        target = "2027-03" if t["trip_month"] != "2027-03" else "2027-04"
+        code, _ = handle(st, "POST", "/api/trip-month", {"txn_id": t["txn_id"], "month": target})
+        self.assertEqual(code, 200)
+        st = store()
+        row = next(r for r in st.resolve() if r["txn_id"] == t["txn_id"])
+        self.assertEqual((row["trip_month"], row["trip_month_chosen"]), (target, True))
+        trip = handle(st, "GET", "/api/spending?view=trip", None)[1]
+        paid = handle(st, "GET", "/api/spending?view=paid", None)[1]
+        self.assertIn(target, [m["month"] for m in trip["travel"]["months"]] + [m["month"] for m in trip["months"]])
+        self.assertNotIn(target, [m["month"] for m in paid["months"]])
+        handle(st, "POST", "/api/trip-month", {"txn_id": t["txn_id"], "month": ""})          # back to the app's guess
+        self.assertFalse(next(r for r in store().resolve() if r["txn_id"] == t["txn_id"])["trip_month_chosen"])
+        self.assertEqual(handle(st, "POST", "/api/trip-month", {"txn_id": t["txn_id"], "month": "2026-13"})[0], 400)

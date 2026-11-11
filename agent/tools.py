@@ -296,17 +296,22 @@ def trip_month(row):
     return row.get("month") or row["date"][:7]
 
 
-def by_trip_month(rows, rules=()):
+def by_trip_month(rows, rules=(), chosen=None):
     """Copy of rows where travel counts in the month of the trip instead of the month paid.
 
+    chosen: {txn_id: "YYYY-MM"}, the month the person picked for a travel expense; it wins over
+    everything else (statements often don't say when the trip was).
     A memory rule with trip_months (e.g. a ski house for January and February) spreads each of
     its transactions evenly over those months, to the cent.
     """
     spread = {r["id"]: r["trip_months"] for r in rules if r.get("trip_months")}
+    chosen = chosen or {}
     out = []
     for r in rows:
         if r["category"] != "travel":
             out.append(r)
+        elif r.get("txn_id") in chosen:
+            out.append({**r, "month": chosen[r["txn_id"]]})
         elif r.get("rule") in spread:
             months = spread[r["rule"]]
             cents = int((_d(r["amount"]) * 100).to_integral_value())
