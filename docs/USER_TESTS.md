@@ -115,6 +115,10 @@ and how many rules it learned.
 10. **"How it works", before Home.** For someone who hasn't read the README: what the app does and why, the first
     time (upload, rules of thumb, To review, the one-time check), every month, and what it learns and always
     asks. Shown first on the first visit; always one click away.
+11. **My father: "why one by one? Let me select the ones that are right and approve them once."** In To review,
+    every row the AI is unsure about has a box. "Select all", untick the ones you disagree with, and "Approve N
+    selected" saves them in one request (each with its own category, each teaching the app as a ✓ would). The
+    page reloads once, at the end; "Undo last" takes back the whole batch. Tested: 35 of 37 approved in one click.
 
 ## Ideas from testers
 

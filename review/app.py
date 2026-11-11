@@ -730,6 +730,15 @@ def handle(store, method, path, body, dataset_note=None):
                 return 400, {"error": "unknown transaction or category"}
             learned = store.decide(body["txn_id"], cat, learn=body.get("learn", True) is not False)
             return 200, {"ok": True, "learned": learned}
+        if path == "/api/decide-batch":   # several answers, each with its own category, in one request
+            items = body.get("items")
+            if (not isinstance(items, list) or not 0 < len(items) <= 500
+                    or any(not isinstance(i, dict) or i.get("txn_id") not in known
+                           or i.get("category") not in store.valid_categories() for i in items)):
+                return 400, {"error": "items (1-500 known transactions, each with a valid category) are required"}
+            for i in items:   # each answer is saved and teaches the app, as a single ✓ would
+                store.decide(i["txn_id"], i["category"])
+            return 200, {"ok": True, "approved": len(items)}
         if path == "/api/decide-many":
             ids = body.get("txn_ids")
             if not isinstance(ids, list) or not 0 < len(ids) <= 500 or not set(ids) <= known or cat not in store.valid_categories():

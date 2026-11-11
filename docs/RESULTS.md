@@ -789,6 +789,7 @@ stop using finance tools because they feel like too much work. Here, "work" turn
 | Server ↔ database | Washington ↔ California, about 8 calls per ✓ | same region (San Francisco) |
 | "Learned … Approve all N similar" box | **never shown** (a bug since the learning feature) | shown, and pinned to the bottom of the screen |
 | Taking answers back | one transaction at a time | undo last; undo a day's answers; start the review over (reversible) |
+| Agreeing with many AI suggestions | one ✓ each, each waiting for the server | select all, untick the wrong ones, approve in one click |
 
 One honest correction: the earlier replays of my real review counted clicks on "Approve all similar" (68 clicks).
 Until today that button was never visible, so a real person clicked more than those replays assumed. With the

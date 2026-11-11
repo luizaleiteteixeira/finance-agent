@@ -245,3 +245,17 @@ class TestUndoMany(unittest.TestCase):
         self.assertEqual([t for t in st.resolve() if t["src"] == "you"], [])
         self.assertFalse([r for r in st.memory()["rules"] if r.get("from_txn") in {t["txn_id"] for t in q}])
         self.assertEqual(handle(st, "POST", "/api/undo-many", {"txn_ids": ["nope"]})[0], 400)
+
+
+class TestApproveSelected(unittest.TestCase):
+    def test_batch_saves_each_answer_with_its_own_category(self):
+        FakeDb.tables = {}
+        st = store()
+        q = [t for t in st.resolve() if t["src"] in ("ai_medium", "ai_low") and t["category"]][:6]
+        items = [{"txn_id": t["txn_id"], "category": t["category"]} for t in q]
+        items[0]["category"] = "home_supplies"
+        code, out = handle(st, "POST", "/api/decide-batch", {"items": items})
+        self.assertEqual((code, out["approved"]), (200, 6))
+        d = store().decisions()
+        self.assertEqual({i["txn_id"]: d[i["txn_id"]]["category"] for i in items}, {i["txn_id"]: i["category"] for i in items})
+        self.assertEqual(handle(st, "POST", "/api/decide-batch", {"items": [{"txn_id": q[0]["txn_id"], "category": "made_up"}]})[0], 400)
