@@ -16,6 +16,7 @@ activity lines from the work done in a session, but the hours must be your real 
 | 2026-11-07 (night) | 0.5 | Testing, evaluation, and iteration | Blind golden labels: labeled all 76 descriptors of the held-out synthetic test world without seeing the generator's or the model's answers (715 transactions). My labels differ from the generator's on 13%, mostly conventions (pharmacy is health, streaming is entertainment, cloud storage is education). |
 | 2026-11-07 (night) | 1 | Testing, evaluation, and iteration | Reviewed and tested the simplified five-tab app, the security pass (refused patterns, hostile PDFs, headers) and the updated real-data story page; asked for a more visual Home with a deep dive of the current month. |
 | 2026-11-07 (night) | 0.5 | Implementation | Designed and checked the "This month in detail" card on Home with my own data online: where the money went against my averages, pace against a typical month, top merchants and biggest purchases. Caught that a partial month was being compared with a whole month; it now compares with a typical month up to the same day. |
+| 2026-11-11 | 5 | Testing, evaluation, and iteration | First user test, with my father, on his own bank exports: signing up, uploading CSVs from a Brazilian bank, reviewing, and naming his own categories. Found three problems that my tests had missed (the account name lost on upload, own categories bouncing back to Other, "Clothing" impossible to create from a Shopping transaction), each fixed the same day; added Personal care and Home supplies; collected his idea of asking for his own charts. |
 
 ## Totals by phase
 
@@ -24,6 +25,6 @@ activity lines from the work done in a session, but the hours must be your real 
 | Project selection and problem definition | 4 | 15 |
 | Focused research and project design | 6 | 5.5 |
 | Implementation | 20 | 8 (combined with testing: 1.5 on 10-26, 3 + 3 on 11-06; 0.5 on 11-07 Home design) |
-| Testing, evaluation, and iteration | 10 | 6.5 (11-07: 1 online review + 4 rules of thumb + 0.5 golden labels + 1 review of the simplified app) |
+| Testing, evaluation, and iteration | 10 | 11.5 (11-07: 1 online review + 4 rules of thumb + 0.5 golden labels + 1 review of the simplified app; 11-11: 5 user test with my father) |
 | Documentation, log, and submission | 5 | |
-| **Total** | **45** | **35** |
+| **Total** | **45** | **40** |

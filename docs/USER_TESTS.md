@@ -45,7 +45,7 @@ and how many rules it learned.
 
 | Date | Tester | Bank / format | Imported | Asked / answers to clear | Confusing | Useful | Would use? | Missing | 0–10 |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-11-11 | My father | CSV export | 0 (failed, see finding 1) | | | | | | |
+| 2026-11-11 | My father | CSV exports (Brazilian bank) | after fix 1: imported | | | | | | |
 
 ## Findings and fixes
 
@@ -65,6 +65,11 @@ and how many rules it learned.
    disagreement. Fixed: a person's own category, or the AI saying Other, is never a disagreement. Also, the category
    filter now picks up a new category without reloading the page. Found by looking only at category names and
    counts in the database.
+3. **2026-11-11, my father: "I created Clothing but it didn't save."** The request never reached the server (the
+   database had his other new categories, not Clothing). Two design causes: Enter did nothing in the name box
+   (only the Save button saved), and the box appeared only on transactions filed as Other, while his clothes were
+   filed as Shopping. Fixed: Enter saves, and every category list ends with "+ New category…", so a category of
+   his own can be created from any transaction.
 
 ## Ideas from testers (not built yet)
 

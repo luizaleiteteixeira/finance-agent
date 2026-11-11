@@ -183,7 +183,13 @@ const differs = t => window.CLOUD && SESSION && DATASET === "mine"
   && !t.category.startsWith("c_") && t.ai_category !== "other"
   && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
 const visibleTabs = () => TABS;
-let S = null, tab = "home", openDrawer = null;
+let S = null, tab = "home", openDrawer = null, newCatFor = null;
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("otherName")) {
+    e.preventDefault();
+    const b = e.target.closest(".row").querySelector('[data-act="nameOther"]'); if (b) b.click();
+  }
+});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // One currency per person: US dollars, or Brazilian reais for someone whose first account is in reais.
@@ -569,9 +575,11 @@ function render() {
   $("list").innerHTML = rows.length ? rowsHtml(rows) : `<div class="empty">No transactions here.</div>`;
 }
 
+const canCreate = () => !window.STATIC && !(window.CLOUD && !SESSION);
 function rowsHtml(rows, mode) {
   const opts = id => S.categories.map(c => `<option value="${c.id}" ${c.id === id ? "selected" : ""}>${esc(c.label)}</option>`).join("")
-                    + (id ? "" : `<option value="" selected>— none —</option>`);
+                    + (id ? "" : `<option value="" selected>— none —</option>`)
+                    + (canCreate() ? `<option value="__new__">+ New category…</option>` : "");
   return rows.map(t => {
     const amt = parseFloat(t.amount);
     return `<div class="row" data-id="${t.txn_id}">
@@ -585,8 +593,8 @@ function rowsHtml(rows, mode) {
       <div>${t.src === "you"
         ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
         : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
-      ${t.category === "other" && !window.STATIC && !(window.CLOUD && !SESSION) ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px" class="learned">
-        <b>What is this?</b> <span class="why">Name it and it becomes a category of your own; similar ones will go there next time.</span>
+      ${(t.category === "other" || newCatFor === t.txn_id) && canCreate() ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px" class="learned">
+        <b>${t.category === "other" ? "What is this?" : "New category"}</b> <span class="why">Name it and it becomes a category of your own; similar ones will go there next time.</span>
         <input class="otherName" maxlength="30" placeholder="for example: Pets, Kids, Gifts to family" style="flex:1;min-width:180px">
         <button class="act primary" data-act="nameOther">Save</button></div>` : ""}
       ${mode === "differs" ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
@@ -1145,6 +1153,7 @@ document.addEventListener("click", async e => {
       const label = row.querySelector(".otherName").value.trim();
       if (label.length < 2) return toast("Type a name first");
       const r = await api("/api/category/name", {txn_id: id, label});
+      newCatFor = null;
       await load(); showLearned(r.learned, t, r.category);
       toast(`Filed under “${r.label}”`);
     } else if (act === "onlyThis") {
@@ -1187,6 +1196,11 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   if (e.target.dataset.act === "change") {
     const id = e.target.closest(".row").dataset.id, t = S.txns.find(x => x.txn_id === id);
+    if (e.target.value === "__new__") {   // name a new category of your own for this transaction
+      newCatFor = id; openDrawer = null; render();
+      const box = document.querySelector(`.row[data-id="${id}"] .otherName`); if (box) box.focus();
+      return;
+    }
     openDrawer = {id, category: e.target.value, pattern: t.pattern, preview: null};
     render();
   } else if (["fMonth", "fAcct", "fCat", "fSrc"].includes(e.target.id)) render();
