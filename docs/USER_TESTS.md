@@ -57,3 +57,11 @@ and how many rules it learned.
    with the name required and focused, a list of accounts already uploaded (so August joins April), and the last
    answers prefilled; a missing name is caught before sending. This is exactly why the tests are run with someone
    other than me.
+
+2. **2026-11-11, my father, naming "Other": a new category kept bouncing back to Other.** He created categories of
+   his own (from "What is this?") and filed transactions in them, but they reappeared under "Differs from my rules"
+   as "you: Vehicles · your rules: Other", and "Use my rules" sent them back to Other, which asked again. Cause: the
+   AI doesn't know a person's own categories, so it still says Other, and the conflict list read that as a
+   disagreement. Fixed: a person's own category, or the AI saying Other, is never a disagreement. Also, the category
+   filter now picks up a new category without reloading the page. Found by looking only at category names and
+   counts in the database.

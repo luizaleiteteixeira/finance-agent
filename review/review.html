@@ -176,8 +176,11 @@ let dataView = "all", auditLeft = null, firstLoad = true;
 let SESSION = null, DATASET = "demo";
 try { DATASET = localStorage.getItem("dataset") === "mine" ? "mine" : "demo"; } catch (e) {}
 // Only where the AI follows my rules of thumb (my own uploaded data online); elsewhere the AI never saw rules.
+// Not a disagreement: a category the person created (the AI doesn't know it exists) or the AI saying
+// "other" (it didn't know). Otherwise a named category would bounce back to Other in a loop.
 const differs = t => window.CLOUD && SESSION && DATASET === "mine"
   && (t.src === "you" || t.src === "memory") && t.ai_category && t.ai_category !== t.category
+  && !t.category.startsWith("c_") && t.ai_category !== "other"
   && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
 const visibleTabs = () => TABS;
 let S = null, tab = "home", openDrawer = null;
@@ -517,6 +520,11 @@ async function load() {
       .forEach(m => $("fMonth").add(new Option(m, m)));
     [...new Set(S.txns.map(t => t.account_name))].forEach(a => $("fAcct").add(new Option(a, a)));
     S.categories.forEach(c => $("fCat").add(new Option(c.label, c.id)));
+  } else {   // categories can be created at any time ("What is this?"): keep the filter in step
+    const keep = $("fCat").value;
+    $("fCat").length = 1;
+    S.categories.forEach(c => $("fCat").add(new Option(c.label, c.id)));
+    $("fCat").value = keep;
   }
   render();
 }

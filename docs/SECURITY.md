@@ -40,6 +40,10 @@ evidence for AI-suggested rules, the HTML-escaping of every value shown on the p
 
 ## Known risks (not fixed)
 
+- **The project owner can see everything.** Row Level Security keeps users apart from each other, not from the
+  database's owner: through the Supabase dashboard (or Claude Code working for me), I can read any user's rows.
+  When debugging a tester's problem I looked only at category names and counts. Testers are told their data is
+  private from other users and visible to me as the operator.
 - **Sign-up without email confirmation**, so the demo is easy to try. Anyone can create many accounts; the per-user
   and whole-app limits bound the cost, not the number of accounts.
 - **Password length** is Supabase's default minimum (6) on the server, although the page asks for 8.
