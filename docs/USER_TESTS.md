@@ -65,3 +65,13 @@ and how many rules it learned.
    disagreement. Fixed: a person's own category, or the AI saying Other, is never a disagreement. Also, the category
    filter now picks up a new category without reloading the page. Found by looking only at category names and
    counts in the database.
+
+## Ideas from testers (not built yet)
+
+1. **2026-11-11, my father: "ask for my own chart" on Home.** Type what you want to see ("Vehicles by month since
+   August", "groceries vs. eating out by week") and get that chart, saved to your Home. Proposed design, keeping
+   "the AI explains, the code calculates": the model only turns the request into a chart specification from a fixed
+   vocabulary (measure: net spending; group by month, week, category, merchant or account; filters on categories,
+   period and accounts; bar, line or stacked), validated by a strict schema; the code computes the numbers with the
+   same rules as every other chart and draws it; requests outside that vocabulary are answered with what it can do.
+   Decision: after the November held-out test, and only if other testers ask for it too.
