@@ -43,7 +43,7 @@
     },
     {
       "id": "health",
-      "label": "Health & Fitness",
+      "label": "Health & Personal care",
       "description": "Pharmacy, doctors, gym, wellness, personal care (haircut, salon, barber, manicure)"
     },
     {
@@ -87,7 +87,7 @@
       "description": "Anything that fits no other category, e.g. government or consulate services"
     }
   ],
-  "note": "v4 (2026-11-11): personal care (haircut, salon) added to Health & Fitness, after the first user test. v3 (2026-11-06): merged coffee into dining ('Eating out'). v2: added reimbursable, social, other. Older runs and the synthetic ground truth may still say 'coffee'; canonical() maps it.",
+  "note": "v4 (2026-11-11): personal care (haircut, salon) added to Health & Fitness, now labeled 'Health & Personal care' (same id), after the first user test. v3 (2026-11-06): merged coffee into dining ('Eating out'). v2: added reimbursable, social, other. Older runs and the synthetic ground truth may still say 'coffee'; canonical() maps it.",
   "merged": {
     "coffee": "dining"
   }
