@@ -399,11 +399,18 @@ async function renderMine() {
         Your first account sets the currency you see; an account in the other currency is converted at the Banco Central
         PTAX rate of each transaction's date, and the original amount is kept. Files are read in memory and not kept: only the transactions. ${live ? "The AI files what it is sure about and asks you about the rest." : "AI categorization is not switched on yet, so simple rules make a first guess and everything goes to review."} Up to ${window.CLOUD.uploadsPerDay} files a day.</p>
       <p class="note"><b>Private:</b> only you can see these rows. Every table has Row Level Security, so the database refuses anyone else's request, including the app's own if it asked for someone else's data.</p>
-      <form id="upForm" class="tripform"><input id="upFiles" type="file" accept=".pdf,.csv,.ofx,.qfx,.txt,application/pdf,text/csv" multiple required style="flex:1;min-width:220px;width:auto">
-        <label>CSV only: account type <select id="upType"><option value="checking">Checking</option><option value="savings">Savings</option><option value="credit_card">Credit card</option></select></label>
-        <label>CSV only: account name <input id="upName" maxlength="80" placeholder="e.g. Chase checking"></label>
-        <label>CSV only: currency <select id="upCur"><option value="USD">US dollars</option><option value="BRL">Brazilian reais</option></select></label>
-        <button class="act primary" type="submit">Upload</button></form>
+      <form id="upForm"><div class="tripform"><input id="upFiles" type="file" accept=".pdf,.csv,.ofx,.qfx,.txt,application/pdf,text/csv" multiple required style="flex:1;min-width:220px;width:auto">
+        <button class="act primary" type="submit">Upload</button></div>
+        <div id="csvBox" class="learned" style="display:none;margin-top:10px;flex-direction:column;align-items:stretch">
+          <b>This is a CSV file: which account is it?</b>
+          <span class="why">A CSV doesn't say which account it comes from. Use the same name every month so the months join up.</span>
+          ${(mineInfo.accounts || []).length ? `<label>Same account as before <select id="upExisting"><option value="">— a new account —</option>${mineInfo.accounts.map(a =>
+            `<option value="${esc(a.name)}" data-type="${esc(a.type)}" data-cur="${esc(a.currency)}">${esc(a.name)}</option>`).join("")}</select></label>` : ""}
+          <div class="tripform" style="margin:0">
+            <label>Account name (required) <input id="upName" maxlength="80" placeholder="for example: Nubank, Morgan Stanley"></label>
+            <label>Type <select id="upType"><option value="checking">Checking</option><option value="savings">Savings</option><option value="credit_card">Credit card</option></select></label>
+            <label>Currency <select id="upCur"><option value="USD">US dollars</option><option value="BRL">Brazilian reais</option></select></label>
+          </div></div></form>
       ${uploading.map(u => `<p class="${u.error ? "warn" : "note"}">${esc(u.name)}: ${u.pending ? "reading and categorizing…" : u.error ? esc(u.error)
         : `${esc(u.kind)} ${esc(u.period)}: ${u.new} new transactions (${u.categorized_by === "ai" ? "AI" : "rules"}), ${u.needs_review} to review${u.reconciled ? "" : " · no balance in a CSV, so it can't be checked against your bank"}${u.converted ? ` · ${u.converted} converted to ${u.currency} at the PTAX rate of each day` : ""}`}</p>`).join("")}
     </div>
@@ -421,10 +428,33 @@ async function renderMine() {
     <div class="card"><h2>Delete my data</h2><p class="note">Removes every uploaded transaction, statement, decision and rule for your own data. The demo practice stays. This cannot be undone.</p>
       <button class="act" id="delMine" style="color:var(--bad)">Delete all my uploaded data</button></div>`;
 }
+function lastCsv() { try { return JSON.parse(localStorage.getItem("lastCsv") || "{}"); } catch (err) { return {}; } }
+document.addEventListener("change", e => {
+  if (e.target.id === "upFiles") {
+    const csv = [...e.target.files].some(f => /\.(csv|txt)$/i.test(f.name));
+    $("csvBox").style.display = csv ? "flex" : "none";
+    if (csv) {
+      const L = lastCsv();
+      if (!$("upName").value && L.name) { $("upName").value = L.name; $("upType").value = L.type || "checking"; $("upCur").value = L.cur || "USD"; }
+      $("upName").focus();
+    }
+  } else if (e.target.id === "upExisting" && e.target.value) {
+    const o = e.target.selectedOptions[0];
+    $("upName").value = e.target.value; $("upType").value = o.dataset.type; $("upCur").value = o.dataset.cur;
+  }
+});
 document.addEventListener("submit", async e => {
   if (e.target.id === "upForm") {
     e.preventDefault();
     const files = [...$("upFiles").files];
+    // Read the answers BEFORE the screen is redrawn (redrawing recreates the form and empties it).
+    const hasCsv = files.some(f => /\.(csv|txt)$/i.test(f.name));
+    const meta = {type: $("upType").value, name: $("upName").value.trim(), cur: $("upCur").value};
+    if (hasCsv && !meta.name) {
+      $("csvBox").style.display = "flex"; $("upName").focus();
+      return toast("Give the account a name first (for example: Nubank)");
+    }
+    if (hasCsv) { try { localStorage.setItem("lastCsv", JSON.stringify(meta)); } catch (err) {} }
     uploading = files.map(f => ({name: f.name, pending: true}));
     renderMine();
     for (const [i, f] of files.entries()) {
@@ -432,8 +462,7 @@ document.addEventListener("submit", async e => {
         const token = await cloudToken();
         const r = await fetch("/api/my/upload", {method: "POST", body: f, headers: {
           "Authorization": "Bearer " + token, "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(f.name),
-          "X-Account-Type": $("upType").value, "X-Account-Name": encodeURIComponent($("upName").value.trim()),
-          "X-Account-Currency": $("upCur").value}});
+          "X-Account-Type": meta.type, "X-Account-Name": encodeURIComponent(meta.name), "X-Account-Currency": meta.cur}});
         const j = await r.json().catch(() => ({error: "Upload failed"}));
         uploading[i] = r.ok ? {name: f.name, ...j} : {name: f.name, error: j.error || "Upload failed"};
       } catch (err) { uploading[i] = {name: f.name, error: err.message}; }

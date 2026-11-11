@@ -45,4 +45,15 @@ and how many rules it learned.
 
 | Date | Tester | Bank / format | Imported | Asked / answers to clear | Confusing | Useful | Would use? | Missing | 0–10 |
 |---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | |
+| 2026-11-11 | My father | CSV export | 0 (failed, see finding 1) | | | | | | |
+
+## Findings and fixes
+
+1. **2026-11-11, my father, first CSV upload: "Give this account a name" even though the form has a name field.**
+   Two causes. (a) A bug: clicking Upload redraws the screen to show progress, and the redraw recreated the form
+   before the upload read it, so the account name was always empty. My tests covered the server, not this step of
+   the page. (b) Design: the CSV fields were small, labeled "CSV only", and their placeholder looked like a filled
+   value. Fixed: the form is read before the redraw; choosing a CSV opens a highlighted "Which account is this?" box
+   with the name required and focused, a list of accounts already uploaded (so August joins April), and the last
+   answers prefilled; a missing name is caught before sending. This is exactly why the tests are run with someone
+   other than me.

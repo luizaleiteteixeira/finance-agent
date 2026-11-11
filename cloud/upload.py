@@ -283,6 +283,10 @@ def recategorize(db, uid):
     return {"recategorized": len(rows), "cost_usd": round(cost, 5)}
 
 
+def accounts(db):
+    return db.select("my_accounts", "select=account_id,name,type,currency&order=name.asc")
+
+
 def statements(db):
     names = {a["account_id"]: a["name"] for a in db.select("my_accounts", "select=account_id,name")}
     rows = db.select("my_statements", "select=account_id,kind,period,source,n,uploaded_at,reconciled,format"

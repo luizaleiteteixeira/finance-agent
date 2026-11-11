@@ -98,7 +98,8 @@ class handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": True})
             if path == "/api/my/statements":
                 db.user_id()
-                return self._json(200, {"statements": statements(db)})
+                from cloud.upload import accounts
+                return self._json(200, {"statements": statements(db), "accounts": accounts(db)})
             if path == "/api/my/delete" and method == "POST":
                 db.user_id()
                 delete_all(db)
