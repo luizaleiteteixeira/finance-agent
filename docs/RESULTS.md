@@ -632,3 +632,17 @@ purchases into it; they went to review, not silently wrong, but it was noise, so
 | Transactions filed as Personal care | — | 5 (4 pharmacy) | 1 (sent to review) |
 
 Within run-to-run variation; adding a category did not hurt the categorizer.
+
+## Naming "Other": each person's own categories (2026-11-11)
+
+From the first user test and the finding that a split that makes sense to one person doesn't to another: anything
+filed as **Other** shows "What is this?". The name typed becomes a category of the person's own (stored with their
+memory, private, per dataset online), the transaction moves there, and a memory rule sends similar transactions
+there next time instead of Other. Typing the name of an existing category uses that category; income, transfers
+and reimbursable keep their fixed meaning; at most 20 own categories. This is how a bank's single-account
+categories become categories across all of a person's banks. Tests: `tests/test_custom_categories.py`.
+
+**A bug found by its test:** the merchant key kept store numbers ("BANFIELD PET HOSPITAL **#100**"), so memory did
+not recognize branch #101 of the same merchant; common in real descriptions ("WALGREENS #3021", "TRADER JOE S #123").
+Keys now stop before "#number". Reruns, no API cost: E2 unchanged; the merchant-check replay 151 vs 152 clicks;
+the replay of my real months still 68 clicks and 0 silent errors, with 62 rules instead of 64.

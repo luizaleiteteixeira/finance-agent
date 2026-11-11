@@ -577,6 +577,10 @@ function rowsHtml(rows, mode) {
       <div>${t.src === "you"
         ? `<button class="act" data-act="undo" title="Undo my decision">Undo</button>`
         : `<button class="act ok" data-act="approve" title="Category is right">✓</button>`}</div>
+      ${t.category === "other" && !window.STATIC && !(window.CLOUD && !SESSION) ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px" class="learned">
+        <b>What is this?</b> <span class="why">Name it and it becomes a category of your own; similar ones will go there next time.</span>
+        <input class="otherName" maxlength="30" placeholder="for example: Pets, Kids, Gifts to family" style="flex:1;min-width:180px">
+        <button class="act primary" data-act="nameOther">Save</button></div>` : ""}
       ${mode === "differs" ? `<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px">
         You: <b>${esc(catLabel(t.category))}</b> · Your rules: <b>${esc(catLabel(t.ai_category))}</b>
         <button class="act primary" data-act="useRules">Use my rules (${esc(catLabel(t.ai_category))})</button>
@@ -1129,6 +1133,12 @@ document.addEventListener("click", async e => {
       const r = await api("/api/decide", {txn_id: id, category: t.ai_category}); await load(); showLearned(r.learned, t, t.ai_category);
     } else if (act === "keepMine") {
       await api("/api/action", {id: `keep:${id}:${t.ai_category}`, status: "dismissed"}); toast("Kept yours"); await load();
+    } else if (act === "nameOther") {
+      const label = row.querySelector(".otherName").value.trim();
+      if (label.length < 2) return toast("Type a name first");
+      const r = await api("/api/category/name", {txn_id: id, label});
+      await load(); showLearned(r.learned, t, r.category);
+      toast(`Filed under “${r.label}”`);
     } else if (act === "onlyThis") {
       await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false}); openDrawer = null;
       learned = null; renderLearned(); toast("Saved for this transaction only"); await load();

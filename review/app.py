@@ -64,7 +64,7 @@ def unsafe_pattern(pattern):
 
 def suggest_pattern(desc):
     """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers)."""
-    key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
+    key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\s*#\s*\d|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
     key = key.rstrip(" *-#.")
     # A payment processor or P2P prefix alone ("PAYPAL", "SQ", "VENMO") is not a merchant: a rule on
     # it would re-file every merchant behind that processor. Keep the next token too.
@@ -186,13 +186,55 @@ class Store:
         atomic_write(self.home / "actions.json", state)
 
     def rules(self):
-        return load_rules(self.memory_path)
+        return compile_rules(self.memory()["rules"], extra=[c["id"] for c in self.custom_categories()])
+
+    # --- A person's own categories, named from "Other" --------------------------------------------
+    # When something lands in "Other", the person can say what it is ("Pets"). That becomes a category
+    # of their own: it appears in their lists and charts, the transaction moves there, and a memory rule
+    # sends similar transactions there next time instead of "Other". Stored with their memory, so it is
+    # theirs alone (and per dataset online). Spending categories only: income, transfers and
+    # reimbursable keep their fixed meaning.
+    MAX_CUSTOM_CATEGORIES = 20
+
+    def custom_categories(self):
+        return self.memory().get("custom_categories", [])
+
+    def all_categories(self):
+        return categories() + [{"id": c["id"], "label": c["label"], "description": "Your own category"}
+                               for c in self.custom_categories()]
+
+    def valid_categories(self):
+        return self.cat_ids | {c["id"] for c in self.custom_categories()}
+
+    def name_other(self, txn_id, label):
+        """Create (or reuse) the person's category called `label` and file this transaction there."""
+        label = " ".join(str(label).split())[:30]
+        if len(label) < 2:
+            raise ValueError("Give it a name of at least 2 characters.")
+        mem = self.memory()
+        mine = mem.setdefault("custom_categories", [])
+        hit = next((c for c in mine if c["label"].lower() == label.lower()), None)
+        std = next((c for c in categories() if c["label"].lower() == label.lower()), None)
+        if std:
+            cat = std["id"]                       # they typed an existing category's name: use it
+        elif hit:
+            cat = hit["id"]
+        else:
+            if len(mine) >= self.MAX_CUSTOM_CATEGORIES:
+                raise ValueError(f"You already have {self.MAX_CUSTOM_CATEGORIES} categories of your own.")
+            base = "c_" + (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "mine")[:30]
+            cat, n = base, 2
+            while cat in {c["id"] for c in mine}:
+                cat, n = f"{base}_{n}", n + 1
+            mine.append({"id": cat, "label": label, "added_at": now()})
+            self.save_memory(mem)
+        return {"category": cat, "label": label, "learned": self.decide(txn_id, cat)}
 
     def save_memory(self, mem):
         atomic_write(self.memory_path, mem)
 
     def categories_list(self):
-        return categories()
+        return self.all_categories()
 
     def ask(self, question):
         from agent.agent import ask
@@ -384,7 +426,7 @@ class Store:
         Returns what was learned, for the page to show."""
         t = next(x for x in self.txns if x["txn_id"] == txn_id)
         mem = self.memory()
-        current = lookup(compile_rules(mem["rules"]), t)
+        current = lookup(compile_rules(mem["rules"], extra=[c["id"] for c in mem.get("custom_categories", [])]), t)
         if current and current["category"] == category:
             for r in mem["rules"]:
                 if r["id"] == current["id"]:
@@ -499,7 +541,7 @@ def handle(store, method, path, body, dataset_note=None):
     """The JSON API, shared by the local server and the online version. Returns (status, body)."""
     if method == "GET":
         if path == "/api/state":
-            cats = [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in categories()]
+            cats = [{"id": c["id"], "label": c["label"], "description": c["description"]} for c in store.all_categories()]
             rules = [{k: v for k, v in r.items() if not k.startswith("_")} for r in store.memory()["rules"]]
             kept = [k for k in store.action_state() if k.startswith("keep:")]
             return 200, {"txns": store.resolve(), "categories": cats, "rules": rules, "dataset_note": dataset_note,
@@ -528,16 +570,20 @@ def handle(store, method, path, body, dataset_note=None):
     cat = body.get("category")
     try:
         if path == "/api/decide":
-            if body.get("txn_id") not in known or cat not in store.cat_ids:
+            if body.get("txn_id") not in known or cat not in store.valid_categories():
                 return 400, {"error": "unknown transaction or category"}
             learned = store.decide(body["txn_id"], cat, learn=body.get("learn", True) is not False)
             return 200, {"ok": True, "learned": learned}
         if path == "/api/decide-many":
             ids = body.get("txn_ids")
-            if not isinstance(ids, list) or not 0 < len(ids) <= 500 or not set(ids) <= known or cat not in store.cat_ids:
+            if not isinstance(ids, list) or not 0 < len(ids) <= 500 or not set(ids) <= known or cat not in store.valid_categories():
                 return 400, {"error": "txn_ids (1-500 known transactions) and a valid category are required"}
             how = "once" if body.get("learn") == "once" else "each"
             return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat, how)}
+        if path == "/api/category/name":
+            if body.get("txn_id") not in known:
+                return 400, {"error": "unknown transaction"}
+            return 200, {"ok": True, **store.name_other(body["txn_id"], body.get("label", ""))}
         if path == "/api/undo":
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
@@ -545,7 +591,7 @@ def handle(store, method, path, body, dataset_note=None):
             return 200, {"ok": True}
         if path in ("/api/rule/preview", "/api/rule/save"):
             pattern = body.get("pattern", "")
-            if cat not in store.cat_ids:
+            if cat not in store.valid_categories():
                 return 400, {"error": "a valid category is required"}
             why = unsafe_pattern(pattern)
             if why:

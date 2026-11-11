@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-11-07T20:22:07+00:00",
+  "run_at": "2026-11-11T14:07:06+00:00",
   "world": "test (held-out, seed 2026)",
   "predictions": "/Users/luizateixeira/Desktop/MBA/finance-agent/runs/llm-v1-test/predictions.csv",
   "user_answers": "my golden labels where available (753 txns), generator truth elsewhere",

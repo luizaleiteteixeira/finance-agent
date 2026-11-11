@@ -21,13 +21,15 @@ from agent.common import ROOT, canonical, category_ids, read_csv, write_csv
 
 
 def load(path):
-    return compile_rules(json.loads(Path(path).read_text())["rules"])
+    mem = json.loads(Path(path).read_text())
+    return compile_rules(mem["rules"], extra=[c["id"] for c in mem.get("custom_categories", [])])
 
 
-def compile_rules(rules):
-    """Canonical categories and compiled regexes, for rules from a file or a database."""
+def compile_rules(rules, extra=()):
+    """Canonical categories and compiled regexes, for rules from a file or a database.
+    extra: the person's own category ids (named from "Other"), which their rules may use."""
     rules = [dict(r) for r in rules]
-    valid = set(category_ids())
+    valid = set(category_ids()) | set(extra)
     for r in rules:
         r["category"] = canonical(r["category"])
         if r["category"] not in valid:

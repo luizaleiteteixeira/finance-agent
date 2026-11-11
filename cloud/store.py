@@ -276,7 +276,7 @@ class CloudStore(Store):
         return copy.deepcopy(self._memory)
 
     def rules(self):
-        return compile_rules(self._memory["rules"])
+        return compile_rules(self._memory["rules"], extra=[c["id"] for c in self._memory.get("custom_categories", [])])
 
     def save_memory(self, mem):
         self._memory = mem
