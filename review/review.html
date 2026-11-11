@@ -191,6 +191,10 @@ const differs = t => window.CLOUD && SESSION && DATASET === "mine"
   && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
 const visibleTabs = () => TABS;
 let S = null, tab = "home", openDrawer = null, newCatFor = null;
+document.addEventListener("click", e => {   // from To review: open what's already filed in My data
+  const b = e.target.closest("[data-look]"); if (!b) return;
+  tab = "data"; dataView = "all"; $("fSrc").value = b.dataset.look; render(); window.scrollTo(0, 0);
+});
 document.addEventListener("change", e => {   // ticking a row only updates the selection bar (no redraw)
   if (!e.target.classList || !e.target.classList.contains("pick")) return;
   const id = e.target.closest(".row").dataset.id;
@@ -589,7 +593,7 @@ function render() {
   if (window.CLOUD && DATASET === "mine" && !n && tab !== "guide") { tab = "data"; dataView = "statements"; }
   const counts = {review: toReview};
   $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] ? `<span class="n">${counts[x.id]}</span>` : ""}</button>`).join("")
-    + `<button class="tab ${tab === "guide" ? "on" : ""}" data-tab="guide" style="margin-left:auto">How it works</button>`;
+    + `<button class="tab ${tab === "guide" ? "on" : ""}" data-tab="guide" style="margin-left:auto">ⓘ How it works</button>`;
   $("hint").textContent = "";
   const listView = tab === "data" && dataView === "all";
   $("filtersWrap").style.display = listView ? "" : "none";
@@ -671,7 +675,14 @@ async function renderReview() {
   const total = need.length + dif.length + auditLeft;
   if (badge) badge.textContent = total;
   const sec = (title, note) => `<div class="card"><h2>${title}</h2><p class="note" style="margin:0">${note}</p></div>`;
-  $("list").innerHTML = (total ? "" : `<div class="card"><h2>Nothing to review 🎉</h2><p class="note" style="margin:0">Everything is filed. New statements will bring new items here.</p></div>`)
+  const lookOver = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+      <button class="act" data-look="ai_high">What the AI filed on its own (${T.filter(t => t.src === "ai_high").length})</button>
+      <button class="act" data-look="memory">Filed by my memory (${T.filter(t => t.src === "memory").length})</button>
+      <button class="act" data-look="you">My answers (${T.filter(t => t.src === "you").length})</button>
+      ${T.some(t => t.marketplace) ? `<button class="act" data-look="marketplace">Marketplace purchases (${T.filter(t => t.marketplace).length})</button>` : ""}</div>`;
+  $("list").innerHTML = (total ? "" : `<div class="card"><h2>Nothing to review 🎉</h2><p class="note" style="margin:0">To review shows only what needs you:
+      what the AI is unsure about, a one-time check of its work, and answers that disagree with your rules. Everything is filed now;
+      new statements will bring new items here. To look over or change anything already filed, open it in My data:</p>${lookOver}</div>`)
     + (need.length ? sec(`The AI is unsure (${need.length})`, "Approve with ✓ or pick the right category. Each answer teaches the app, and similar ones are filed for you.")
         + `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-6px 0 8px">
              <button class="act" data-act="pickAll">Select all ${need.filter(t => t.category).length}</button>
