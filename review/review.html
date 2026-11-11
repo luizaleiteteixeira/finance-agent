@@ -923,8 +923,8 @@ function renderGuide() {
     <p class="why" style="margin:0">The AI reads and explains; the code does every calculation, from your statements only.</p>
   </div>
   <div class="card"><h2 style="margin-top:0">The first time <span class="why">(about 20–30 minutes)</span></h2>
-    ${step(1, "Upload your statements", `In <b>My data → My statements</b>${online ? "" : " (online version)"}. PDF from Bank of America, or OFX/QFX/CSV from almost any bank, Brazilian banks included (reais converted at the Central Bank rate of each day).`)}
-    ${step(2, "Answer your rules of thumb", "Same page. A few quick questions about what only you can decide: a dinner you paid for friends, a family trip, marketplace purchases (Amazon, Mercado Livre)… The AI follows your answers.")}
+    ${step(1, "Answer your rules of thumb", `In <b>My data → My statements &amp; rules of thumb</b>, the first card. A few quick questions about what only you can decide: a dinner you paid for friends, a family trip, marketplace purchases (Amazon, Mercado Livre)… Answer them before uploading, so the AI follows them from the first filing. You can change them any time.`)}
+    ${step(2, "Upload your statements", `Same page, below${online ? "" : " (online version)"}. PDF from Bank of America, or OFX/QFX/CSV from almost any bank, Brazilian banks included (reais converted at the Central Bank rate of each day).`)}
     ${step(3, "Clear <b>To review</b>", "The AI asks only when it isn't sure. Approve with ✓ or pick the right category. Every answer teaches the app: similar transactions are filed for you, and “Approve all similar” handles a whole group in one click.")}
     ${step(4, "Check the AI's work, once", "Also in To review: its confident answers grouped by store. One look per store; what you confirm is not asked again.")}
   </div>
@@ -941,7 +941,7 @@ function renderGuide() {
     </ul>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 24px">
-    ${mine ? `<button class="act primary" data-guide="data">Start: upload my statements</button>` : ""}
+    ${mine ? `<button class="act primary" data-guide="data">Start: my rules of thumb and statements</button>` : ""}
     <button class="act ${mine ? "" : "primary"}" data-guide="home">Got it, show me Home</button>
     ${online && !SESSION ? `<span class="why" style="align-self:center">Exploring a made-up demo persona. Create a free account (top right) to use your own statements.</span>` : ""}
   </div>`;
