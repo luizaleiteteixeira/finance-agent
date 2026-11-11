@@ -1,0 +1,52 @@
+{
+  "predictions": "runs/llm-v3-test/predictions.csv",
+  "n": 753,
+  "accuracy": 0.8898,
+  "by_difficulty": {
+    "adversarial": {
+      "accuracy": 0.6667,
+      "n": 3
+    },
+    "ambiguous": {
+      "accuracy": 0.7607,
+      "n": 117
+    },
+    "clean": {
+      "accuracy": 1.0,
+      "n": 256
+    },
+    "messy": {
+      "accuracy": 0.9392,
+      "n": 329
+    },
+    "opaque": {
+      "accuracy": 0.0417,
+      "n": 24
+    },
+    "p2p_blind": {
+      "accuracy": 1.0,
+      "n": 11
+    },
+    "p2p_memo": {
+      "accuracy": 0.1538,
+      "n": 13
+    }
+  },
+  "auto_filed": 649,
+  "auto_filed_accuracy": 0.9476,
+  "review_queue": 104,
+  "errors_caught_by_review": "49/83",
+  "errors_auto_filed_silently": 34,
+  "adversarial_sent_to_review": "3/3",
+  "top_errors (true -> predicted)": [
+    "groceries -> subscriptions: 20",
+    "entertainment -> subscriptions: 10",
+    "education -> subscriptions: 10",
+    "transfer -> other: 7",
+    "health -> personal_care: 5",
+    "transport -> utilities: 4",
+    "education -> other: 4",
+    "transfer -> shopping: 4"
+  ],
+  "truth": "my golden labels (golden_test.csv)"
+}

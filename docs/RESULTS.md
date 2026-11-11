@@ -618,3 +618,17 @@ the numbers. Rerun of E1 on the held-out test world against my blind labels:
 No meaningful change: the 0.4-point difference is within the model's run-to-run variation (the same model gives a
 different answer on some transactions on every run, mostly on the unsure ones that go to review). The headline
 numbers in the README stay those of v1; production now uses v2.
+
+**Then a separate category instead (same day, at my request).** Rather than folding personal care into Health &
+Fitness, there is now a **Personal care** category ("haircut, salon, barber, manicure, spa and beauty services; not
+pharmacies"), prompt `categorize-v3`. The first wording also said "toiletries", which pulled 4 pharmacy (Walgreens)
+purchases into it; they went to review, not silently wrong, but it was noise, so the wording now excludes pharmacies.
+
+| E1, my blind labels | v1 (before) | v3 first wording | v3 final wording |
+|---|---|---|---|
+| Accuracy | 90.2% | 89.0% | 90.0% |
+| Errors filed silently | 32 | 34 | 34 |
+| Injected memos sent to review | 3/3 | 3/3 | 3/3 |
+| Transactions filed as Personal care | — | 5 (4 pharmacy) | 1 (sent to review) |
+
+Within run-to-run variation; adding a category did not hurt the categorizer.
