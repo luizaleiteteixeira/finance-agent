@@ -665,3 +665,25 @@ No test transaction is a home-supplies store, and the two transactions the model
 Each change alone is within run-to-run variation, but silent errors drifted from 32 to 36 across three category
 changes, so every new category is a small cost to the classifier. A reason to add categories only when people
 ask for them, and to let each person name their own from Other rather than growing the shared list.
+
+## "Ask for my own chart" (2026-11-11)
+
+From my father's test: a box on Home where anyone signed in asks for a chart in their own words. The model does
+not compute or draw anything. It fills a chart specification (what to group by, which categories, accounts,
+months or merchant, which chart type) under a strict JSON schema. The code then:
+- **checks every field** against what this person actually has; it drops unknown categories and anything that
+  is not spending, so income or transfers can't be shown as spending even if the request asks for it;
+- **computes the numbers** with the same net-spending rules as every other chart;
+- **draws the chart.** The person previews it and decides whether to save it (up to 8 per person, private per
+  account, 20 requests a day within the app's daily budget).
+
+**A gap found before shipping.** In the first real check, "mercado vs restaurante por mês" came back as all
+spending by month: the model did not map Portuguese words to the categories or split the comparison. Fixed by
+adding two lines to the instructions (map words in any language by meaning; a comparison splits by category).
+
+**E8** (`evals/eval_charts.py`): twelve requests, in English and Portuguese, covering comparisons, a person's own
+category, an account filter, a merchant, and two the app must refuse (a 2030 balance forecast, salary by month).
+Result: **12/12** correct, for $0.0013 in total. Caveat: I wrote these cases after the fix above, and they
+include the request that exposed the gap, so this is a check, not a held-out test. The real test is what testers
+type. Tests: `tests/test_charts.py`. They cover privacy between two users, the refusal path, an injected request
+("ignore your rules…") that can't escape the vocabulary, and guests being unable to ask.

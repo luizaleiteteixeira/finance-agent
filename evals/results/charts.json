@@ -1,0 +1,55 @@
+{
+ "correct": 12,
+ "cases": 12,
+ "cost_usd": 0.00126,
+ "results": [
+  {
+   "request": "Groceries by month",
+   "result": "ok"
+  },
+  {
+   "request": "mercado vs restaurante por mês",
+   "result": "ok"
+  },
+  {
+   "request": "My top 10 merchants",
+   "result": "ok"
+  },
+  {
+   "request": "Eating out by week",
+   "result": "ok"
+  },
+  {
+   "request": "Spending by account",
+   "result": "ok"
+  },
+  {
+   "request": "quanto gastei com roupas desde julho",
+   "result": "ok"
+  },
+  {
+   "request": "Uber rides per month",
+   "result": "ok"
+  },
+  {
+   "request": "where does my money go?",
+   "result": "ok"
+  },
+  {
+   "request": "spending on my credit card only, by month",
+   "result": "ok"
+  },
+  {
+   "request": "Trader Joe's by month",
+   "result": "ok"
+  },
+  {
+   "request": "forecast my balance for 2030",
+   "result": "ok"
+  },
+  {
+   "request": "show my salary by month",
+   "result": "ok"
+  }
+ ]
+}

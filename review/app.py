@@ -208,6 +208,77 @@ class Store:
     def valid_categories(self):
         return self.cat_ids | {c["id"] for c in self.custom_categories()}
 
+    # --- Charts a person asks for (agent/charts.py) ------------------------------------------------
+    def chart_context(self):
+        sp = self.spending("paid")
+        return ({c["id"]: c["label"] for c in self.all_categories()},
+                {a: v["name"] for a, v in self.accounts.items()},
+                [m["month"] for m in sp["months"]])
+
+    def chart_rows(self):
+        rows, _ = apply_splits(self.resolve(), self.memory()["rules"])
+        return rows
+
+    def _chart(self, spec):
+        from agent.charts import chart_data
+        cats, accts, _ = self.chart_context()
+        return chart_data(self.chart_rows(), spec, cats, accts)
+
+    def model_cost(self, cost):
+        """Where a model call's cost is recorded (the online version logs it per user)."""
+
+    def chart_allowed(self):
+        """The online version checks daily limits and the app's budget here."""
+
+    def ask_chart(self, request):
+        from agent.charts import ask_spec, validate
+        from agent.llm_categorizer import client
+        import os
+        request = " ".join(str(request).split())[:300]
+        if len(request) < 3:
+            raise ValueError("Say what you'd like to see, for example: “Groceries by month”.")
+        if not os.environ.get("OPENAI_API_KEY"):
+            raise ValueError("Asking for charts needs the AI, which is not switched on here.")
+        self.chart_allowed()
+        cats, accts, months = self.chart_context()
+        raw, cost = ask_spec(request, cats, accts, months, client())
+        self.model_cost(cost)
+        spec, problems = validate(raw, cats, accts, months)
+        spec["request"] = request
+        if not spec["supported"]:
+            return {"spec": spec, "data": None, "problems": problems}
+        return {"spec": spec, "data": self._chart(spec), "problems": problems}
+
+    def charts(self):
+        out = []
+        for c in self.memory().get("charts", []):
+            try:
+                out.append({"spec": c, "data": self._chart(c)})
+            except Exception:   # a chart that no longer fits the data (e.g. a deleted category) is skipped
+                continue
+        return out
+
+    def save_chart(self, spec):
+        from agent.charts import MAX_SAVED, validate
+        cats, accts, months = self.chart_context()
+        clean, _ = validate(spec, cats, accts, months)
+        if not clean["supported"]:
+            raise ValueError("That chart can't be saved.")
+        mem = self.memory()
+        charts = mem.setdefault("charts", [])
+        if len(charts) >= MAX_SAVED:
+            raise ValueError(f"You can keep up to {MAX_SAVED} charts; delete one first.")
+        clean["id"] = f"ch_{len(charts) + 1}_{now()[11:19].replace(':', '')}"
+        clean["request"] = " ".join(str(spec.get("request", "")).split())[:300]
+        charts.append(clean)
+        self.save_memory(mem)
+        return clean["id"]
+
+    def delete_chart(self, chart_id):
+        mem = self.memory()
+        mem["charts"] = [c for c in mem.get("charts", []) if c.get("id") != chart_id]
+        self.save_memory(mem)
+
     def name_other(self, txn_id, label):
         """Create (or reuse) the person's category called `label` and file this transaction there."""
         label = " ".join(str(label).split())[:30]
@@ -557,6 +628,8 @@ def handle(store, method, path, body, dataset_note=None):
             if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", month) or view not in ("paid", "trip"):
                 return 400, {"error": "m=YYYY-MM and view=paid|trip are required"}
             return 200, store.month_detail(month, view)
+        if path == "/api/charts":
+            return 200, {"charts": store.charts()}
         if path == "/api/audit":
             return 200, store.audit_groups(with_trust=True)
         if path == "/api/goal":
@@ -582,6 +655,15 @@ def handle(store, method, path, body, dataset_note=None):
                 return 400, {"error": "txn_ids (1-500 known transactions) and a valid category are required"}
             how = "once" if body.get("learn") == "once" else "each"
             return 200, {"ok": True, "approved": len(ids), "learned": store.decide_many(ids, cat, how)}
+        if path == "/api/chart/ask":
+            return 200, store.ask_chart(body.get("request", ""))
+        if path == "/api/chart/save":
+            if not isinstance(body.get("spec"), dict):
+                return 400, {"error": "a chart is required"}
+            return 200, {"ok": True, "id": store.save_chart(body["spec"])}
+        if path == "/api/chart/delete":
+            store.delete_chart(str(body.get("id", ""))[:40])
+            return 200, {"ok": True}
         if path == "/api/category/name":
             if body.get("txn_id") not in known:
                 return 400, {"error": "unknown transaction"}
@@ -669,7 +751,10 @@ def make_handler(store, port):
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
             except json.JSONDecodeError:
                 return self._json(400, {"error": "bad json"})
-            self._json(*handle(store, "POST", self.path, body))
+            try:
+                self._json(*handle(store, "POST", self.path, body))
+            except ValueError as e:   # our own messages for the person (as the online version does)
+                self._json(400, {"error": str(e)})
 
         def log_message(self, *args):
             pass

@@ -71,12 +71,14 @@ and how many rules it learned.
    filed as Shopping. Fixed: Enter saves, and every category list ends with "+ New category…", so a category of
    his own can be created from any transaction.
 
-## Ideas from testers (not built yet)
+## Ideas from testers
 
-1. **2026-11-11, my father: "ask for my own chart" on Home.** Type what you want to see ("Vehicles by month since
-   August", "groceries vs. eating out by week") and get that chart, saved to your Home. Proposed design, keeping
-   "the AI explains, the code calculates": the model only turns the request into a chart specification from a fixed
-   vocabulary (measure: net spending; group by month, week, category, merchant or account; filters on categories,
-   period and accounts; bar, line or stacked), validated by a strict schema; the code computes the numbers with the
-   same rules as every other chart and draws it; requests outside that vocabulary are answered with what it can do.
-   Decision: after the November held-out test, and only if other testers ask for it too.
+1. **2026-11-11, my father: "ask for my own chart" on Home. Built the same day.** Type what you want to see
+   ("Vehicles by month since August", "groceries vs. eating out by week") and get that chart, saved to your Home.
+   Keeping "the AI explains, the code calculates": the model only turns the request into a chart specification
+   from a fixed vocabulary (measure: net spending; group by month, week, category, merchant or account; filters on
+   categories, period, accounts and merchant; bar, line or stacked), under a strict schema; the code checks every
+   field against what the person actually has, computes the numbers with the same rules as every other chart and
+   draws it. Requests outside that vocabulary come back with what it can do instead. I first planned to wait for
+   other testers; I built it now because it adds no work for anyone who doesn't use it (one box on Home) and it
+   answers his question directly. Results: [RESULTS.md](RESULTS.md#ask-for-my-own-chart-2026-11-11).

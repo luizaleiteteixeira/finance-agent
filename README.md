@@ -50,6 +50,7 @@ did not produce; and it gives guidance, never investment advice or money movemen
 | ★ **Learning from experience over episodes; judge the outcome, not a proxy** (Ms. Pac-Man) | Each month is an episode: my answers become memory and the next month is replayed with it; the outcome is my review effort and silent errors (`evals/eval_learning.py`) | Queue 14% → 2–3%; the curve exposed a bug (one PayPal answer became a rule for every PayPal merchant) |
 | ★ **A local model for private data** (Personal wiki) | Private mode: Gemma 4 through MLX, no network (`agent/local_categorizer.py`) | 79.7% vs 90.2% cloud, $0, but 83 silent errors vs 32: cloud stays the default |
 | **Agents that use tools** | "Ask": Responses API function calling over 5 deterministic tools (`agent/agent.py`) | Right tool 20/20; amounts wrong without tools |
+| **The model writes a specification, the code executes it** | "My charts" on Home: the model fills a strict chart schema; code checks each field against the person's own categories and accounts, computes and draws (`agent/charts.py`) | E8: 12/12 requests (English and Portuguese, 2 refusals); an injected request can't show income as spending |
 | **Guardrails and prompt injection** | Transaction text treated as untrusted data; injected memos in the test set; refusals; the people-and-airlines guardrail | Injected memos sent to review 3/3; agent resisted 4/4; declined 8/8 |
 | **Human in the loop** | Review queue, rule preview before saving, "approve all similar", the merchant check, undo everywhere | My real review: 76 answers cleared 225 transactions |
 | **Prompting with user context** | Rules of thumb per person, added to the categorizer's instructions; AI proposes new rules from my overrides | What I *said* lowered agreement (71% → 67%); rules learned from what I *did* raised it (87%) |
@@ -156,7 +157,8 @@ cp .env.example .env                        # add OPENAI_API_KEY
 The app has five tabs. The flow is: upload a statement, clear **To review**, read **Home**.
 - **Home:** this month in detail (where it went against my averages, pace through the month against a typical
   month, top merchants, biggest purchases; any month can be picked), spending by category and month (travel counted
-  when paid or when taken), next actions, savings goal, and an AI summary whose numbers are all checked.
+  when paid or when taken), **my charts** (ask for a chart in your own words; the AI picks what to show, the code
+  checks it and computes the numbers), next actions, savings goal, and an AI summary whose numbers are all checked.
 - **To review:** one queue with one count, in order: what the AI is unsure about; a one-time check of what it
   filed on its own, grouped by merchant; and (online, own data) earlier answers my rules of thumb disagree with.
   Every answer teaches the app.
@@ -177,6 +179,7 @@ With my real data, the same app runs without `--demo` on `data/private/`:
 .venv/bin/python -m evals.eval_categorizer --data data/synthetic_test runs/rules-test/predictions.csv runs/llm-v1-test/predictions.csv   # E1
 .venv/bin/python -m evals.eval_learning              # E2 learning curve (no API calls)
 .venv/bin/python -m evals.eval_agent                 # E3/E4/E5 agent: 30 cases (~$0.01)
+.venv/bin/python -m evals.eval_charts                # E8 "ask for my own chart": 12 requests (~$0.002)
 HF_HUB_OFFLINE=1 ~/local-gemma/.venv/bin/python -m agent.local_categorizer --data data/synthetic_test --run-id local-gemma-e4b-test   # E6
 ```
 

@@ -145,6 +145,9 @@ class GuestStore(Store):
             raise ValueError("Without an account, the Ask tab replays the recorded questions below.")
         return replay(r)
 
+    def ask_chart(self, request):
+        raise AuthError("Create a free account (top right) to ask for your own charts.")
+
 
 class CloudStore(Store):
     """The same Store, with one signed-in user's state read from and written to Postgres."""
@@ -311,6 +314,16 @@ class CloudStore(Store):
         self._decisions.pop(txn_id, None)
 
     # --- AI features ---------------------------------------------------------------------------
+    CHARTS_PER_DAY = 20
+
+    def chart_allowed(self):
+        since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        if len(self.db.select("usage", "select=id&kind=eq.ask&at=gte." + q(since))) >= self.CHARTS_PER_DAY:
+            raise ValueError("You have reached today's limit of AI requests; please try again tomorrow.")
+        check_budget(self.db)
+
+    def model_cost(self, cost):
+        self.db.insert("usage", {"user_id": self.uid, "kind": "ask", "cost_usd": round(cost, 6)})
     def last_summary(self):
         return super().last_summary() if self.dataset == "demo" else None
 
