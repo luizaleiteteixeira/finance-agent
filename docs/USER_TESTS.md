@@ -126,6 +126,10 @@ and how many rules it learned.
 13. **Me: "an average of $6.6k a month can't be right."** It was right, but misleading. It is the average of only
     two full months, August (a $3.8k trip) and September (a $1.6k Apple Store purchase). Without travel it is about
     $4.4k. Open question: whether to let a person mark a purchase as one-off so it stays out of "usual" spending.
+14. **My father: "I keep telling it the bakery is Supermarkets."** His memory already filed "Pães e Doces" as
+    Supermarkets, but the AI, following the rules of thumb, says a bakery is Eating out. So "Differs from my
+    rules" flagged every new purchase there, and "Keep mine" settled one transaction at a time. Now "Keep mine"
+    settles that store for good. No new rule was needed.
 
 ## Ideas from testers
 

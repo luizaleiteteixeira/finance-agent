@@ -188,7 +188,11 @@ try { DATASET = localStorage.getItem("dataset") === "mine" ? "mine" : "demo"; } 
 const differs = t => window.CLOUD && SESSION && DATASET === "mine"
   && (t.src === "you" || t.src === "memory") && t.ai_category && t.ai_category !== t.category
   && !t.category.startsWith("c_") && t.ai_category !== "other"
-  && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`);
+  && !(S.kept || []).includes(`keep:${t.txn_id}:${t.ai_category}`)
+  && !(S.kept || []).includes(keepKey(t));
+// "Keep mine" holds for the store, not one transaction: otherwise every new purchase at a store I had
+// already settled (my father's bakery: his Supermarkets vs. the rules' Eating out) was asked again.
+const keepKey = t => t.pattern && t.pattern.length <= 150 ? `keep:${t.pattern}:${t.ai_category}` : `keep:${t.txn_id}:${t.ai_category}`;
 const visibleTabs = () => TABS;
 let S = null, tab = "home", openDrawer = null, newCatFor = null;
 document.addEventListener("click", e => {   // Home → every travel expense, to set its trip month
@@ -1405,7 +1409,7 @@ document.addEventListener("click", async e => {
     } else if (act === "useRules") {
       const r = await api("/api/decide", {txn_id: id, category: t.ai_category}); await load(); showLearned(r.learned, t, t.ai_category);
     } else if (act === "keepMine") {
-      await api("/api/action", {id: `keep:${id}:${t.ai_category}`, status: "dismissed"}); toast("Kept yours"); await load();
+      await api("/api/action", {id: keepKey(t), status: "dismissed"}); toast("Kept yours, for this store from now on"); await load();
     } else if (act === "nameOther") {
       const label = row.querySelector(".otherName").value.trim();
       if (label.length < 2) return toast("Type a name first");
