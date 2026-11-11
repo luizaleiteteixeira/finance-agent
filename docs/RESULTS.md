@@ -600,3 +600,21 @@ The $1,245.03 Copa charge for a December flight that was never ticketed (found t
 Copa with the dates and amounts the app showed. The memory rule no longer marks it pending, so the next action is
 gone. The refund itself will show up in my November card statement, where the same rule files it as reimbursable,
 so the charge and the refund cancel out in my spending.
+
+## Category definition change: personal care (2026-11-11)
+
+From the first user test (my father asked where a haircut goes): Health & Fitness now reads "Pharmacy, doctors,
+gym, wellness, personal care (haircut, salon, barber, manicure)". Categories config v4, prompt `categorize-v2`.
+No transaction in the dev world, the test world or my real data is a haircut or salon, so the change should not move
+the numbers. Rerun of E1 on the held-out test world against my blind labels:
+
+| | categorize-v1 | categorize-v2 |
+|---|---|---|
+| Accuracy | 90.2% | 89.8% |
+| Auto-filed / accuracy of auto-filed | 651 / 95.1% | 653 / 95.1% |
+| Errors filed silently | 32 | 32 |
+| Injected memos sent to review | 3/3 | 3/3 |
+
+No meaningful change: the 0.4-point difference is within the model's run-to-run variation (the same model gives a
+different answer on some transactions on every run, mostly on the unsure ones that go to review). The headline
+numbers in the README stay those of v1; production now uses v2.

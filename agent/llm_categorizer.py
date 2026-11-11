@@ -20,7 +20,7 @@ from .common import (DATA, ROOT, RUNS, append_ledger, categories, category_ids, 
                      read_csv, write_csv)
 
 MODEL = "gpt-6-luna"
-PROMPT_VERSION = "categorize-v1"
+PROMPT_VERSION = "categorize-v2"   # v2 (2026-11-11): personal care in Health & Fitness
 BATCH = 40
 BUDGET_USD = 2.00   # hard cap for one run of this stage
 
