@@ -747,3 +747,33 @@ Two caveats:
 - a one-time check by merchant for confident convention errors.
 
 The next independent test is November, a month the app has never seen.
+
+## Second user test: learned answers and marketplaces (2026-11-11)
+
+From my father's second session (USER_TESTS findings 4–6). Two changes, both aimed at fewer questions without more
+silent errors, and measured before and after with the same simulations.
+
+**1. A correction is learned for good from the first answer.**
+- **Before:** overriding a confident AI answer made the rule suggestion-only until two ✓s.
+- **Now:** it files from the first answer. It stays a suggestion only for payments between people and
+  airlines, when it would overwrite an older rule, or when the AI had put that merchant in more than one
+  category. A suggestion needs one ✓ (two for people and airlines).
+
+**2. Marketplaces.**
+- Amazon, Mercado Livre and similar marketplaces are recognized by brand and filed as Shopping.
+- Correcting one purchase changes only that purchase, and creates no rule.
+- "All Amazon purchases" sets a different default, as an explicit choice.
+- Marketplace purchases are left out of the one-time check, since the default is not the AI's opinion.
+
+| Simulation | Before | After |
+|---|---|---|
+| **His pattern** (`evals/eval_convention_learning.py`, synthetic demo): in month 1 he re-files his 6 most frequent merchants that the AI filed confidently; questions about them in months 2–6 | 12 (10 in month 2) | **0**, 0 wrong |
+| My real Aug–Oct, all at once, full app (`eval_learning_real`) | 68 clicks, 0 silent | 65 clicks, 0 silent |
+| My real statements one month at a time (new in that eval): clicks in Jul / Aug / Sep / Oct | 4 / 32 / 19 / 15 | 3 / 31 / 18 / 15 |
+| E2 synthetic learning curve, full audit | unchanged | unchanged |
+| One-time check + trust, months 2–6 clicks | 59 | 58 |
+
+On my own data the change is small. 37 of the rules that only suggest are payments between people, by design.
+Of October's 13 questions, 8 are Zelle/Venmo or airlines and 5 are new merchants. I never created categories of
+my own on top of the AI's, which is his main pattern; for that pattern, the questions go from 12 to 0. No silent
+error was added anywhere.

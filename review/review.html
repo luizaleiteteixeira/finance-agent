@@ -157,7 +157,8 @@
     <select id="fAcct"><option value="">All accounts</option></select>
     <select id="fCat"><option value="">All categories</option></select>
     <select id="fSrc"><option value="">Any source</option><option value="ai_high">AI, sure</option>
-      <option value="ai_unsure">AI, unsure</option><option value="memory">My memory</option><option value="you">Decided by me</option></select>
+      <option value="ai_unsure">AI, unsure</option><option value="memory">My memory</option><option value="you">Decided by me</option>
+      <option value="marketplace">Marketplace purchases (Amazon, Mercado Livre…)</option></select>
   </div>
   <p class="hint" id="hint"></p>
   <div id="learned"></div>
@@ -540,6 +541,7 @@ function inTab(t) {
   const f = $("fSrc").value;
   if (!f) return true;
   if (f === "ai_unsure") return t.src === "ai_medium" || t.src === "ai_low";
+  if (f === "marketplace") return !!t.marketplace;
   return t.src === f;
 }
 
@@ -645,6 +647,13 @@ function drawerHtml(t) {
       ${p.changes.length > 40 ? `<div class="why">…and ${p.changes.length - 40} more</div>` : ""}
       <div class="opts"><button class="act primary" data-act="saveRule">Save rule</button></div></div>`;
   }
+  if (t.marketplace && !p) return `<div class="drawer">Change to <b>${esc(catLabel(d.category))}</b>:
+    <span class="why">${esc(t.marketplace)} purchases can be anything, so by default one answer changes only that purchase.</span>
+    <div class="opts">
+      <button class="act primary" data-act="onlyThis">Only this purchase</button>
+      <button class="act" data-act="marketAll">All ${esc(t.marketplace)} purchases</button>
+      <button class="act" data-act="cancel">Cancel</button>
+    </div></div>`;
   return `<div class="drawer">Change to <b>${esc(catLabel(d.category))}</b>:
     <div class="opts">
       <button class="act primary" data-act="justThis">Save and learn for similar</button>
@@ -668,10 +677,14 @@ function renderLearned() {
   if (!L || !window.S) { el.innerHTML = ""; return; }
   const cat = esc(catLabel(L.category)), n = (L.to_approve || []).length;
   let msg;
-  if (L.confirmed) msg = L.soft ? `Confirmed the suggestion (${esc(L.rule)}). One more confirmation and these are filed for you.`
-                                : `Confirmed memory rule ${esc(L.rule)}.`;
+  if (L.marketplace) msg = `Only this purchase changed: ${esc(L.marketplace)} purchases can be anything, so one answer doesn't decide the next.
+       <button class="act" data-act="marketDefault">File all ${esc(L.marketplace)} purchases as ${cat}</button>`;
+  else if (L.confirmed) msg = L.soft ? `Confirmed the suggestion (${esc(L.rule)}). One more confirmation and these are filed for you.`
+                                : `Confirmed memory rule ${esc(L.rule)}${L.filed ? `: <b>${L.filed}</b> similar filed for you` : ""}. You won't be asked about these again.`;
   else if (L.soft) msg = `Learned <b>${cat}</b> for similar transactions, as a suggestion only (${L.why_soft === "p2p" ? "payments between people depend on context"
-       : L.why_soft === "airline" ? "airline charges depend on who the ticket was for" : "it would change answers that were already confident"}).`;
+       : L.why_soft === "airline" ? "airline charges depend on who the ticket was for"
+       : L.why_soft === "over_rule" ? "it would change answers from one of your earlier rules"
+       : "this merchant's purchases were in different categories"}).`;
   else msg = `Learned <b>${cat}</b> for similar transactions${L.filed ? `: <b>${L.filed}</b> filed for you right away` : ""}. You won't be asked about these again.`;
   el.innerHTML = `<div class="learned">${msg}
     ${n ? `<button class="act primary" data-act="approveSimilar">Approve all ${n} similar as ${cat}</button>` : ""}
@@ -856,7 +869,7 @@ async function renderChartsCard() {
     <p class="note">Ask for a chart in your own words. The AI only chooses what to show; the numbers come from the same calculations as every other chart.</p>
     <form id="chartForm" class="tripform"><input id="chartReq" maxlength="300" style="flex:1;min-width:220px;width:auto" placeholder="for example: groceries vs. eating out by month">
       <button class="act primary" type="submit" ${chartBusy ? "disabled" : ""}>${chartBusy ? "Making it…" : "Make chart"}</button></form>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px">${["Groceries by month", "My top 10 merchants", "Eating out by week", "Spending by account"].map(q =>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px">${["Supermarkets by month", "My top 10 merchants", "Eating out by week", "Spending by account"].map(q =>
       `<button class="act" type="button" data-chart-example="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     ${P ? `<div class="learned" style="display:block;margin-top:10px">${P.data
         ? `<b>${esc(P.spec.title)}</b> <span class="why">${esc(P.spec.explanation)}</span>${drawChart(P.data, P.spec)}
@@ -1238,6 +1251,11 @@ document.addEventListener("click", async e => {
       newCatFor = null;
       await load(); showLearned(r.learned, t, r.category);
       toast(`Filed under “${r.label}”`);
+    } else if (act === "marketAll") {
+      const cat = openDrawer.category;
+      await api("/api/rule/save", {pattern: t.pattern, category: cat,
+                                   note: `Default for ${t.marketplace} purchases (purchases I decide one by one keep my answer)`});
+      openDrawer = null; toast(`All ${t.marketplace} purchases are now filed under ${catLabel(cat)}`); await load();
     } else if (act === "onlyThis") {
       await api("/api/decide", {txn_id: id, category: openDrawer.category, learn: false}); openDrawer = null;
       learned = null; renderLearned(); toast("Saved for this transaction only"); await load();
@@ -1254,6 +1272,10 @@ document.addEventListener("click", async e => {
       const r = await api("/api/decide-many", {txn_ids: L.to_approve, category: L.category});
       toast(`Approved ${r.approved} similar` + (r.learned && r.learned.confirmed && !r.learned.soft ? " · rule now files automatically" : ""));
       await load();
+    } else if (act === "marketDefault") {
+      const L = learned; learned = null; renderLearned();
+      await api("/api/rule/save", {pattern: L.pattern, category: L.category, note: `Default for ${L.marketplace} purchases (purchases I decide one by one keep my answer)`});
+      toast(`All ${L.marketplace} purchases now go to ${catLabel(L.category)}`); await load();
     } else if (act === "undoLearn") {
       const L = learned; learned = null; renderLearned();
       await api("/api/undo", {txn_id: L.txn_id}); toast("Undone: answer and what it learned"); await load();

@@ -87,6 +87,33 @@ def replay(base, preds, truth, guard, learn, bulk):
             "rules_suggest_only": sum(1 for r in rules if r.get("soft"))}
 
 
+def replay_by_month(base, preds, truth):
+    """Statements arrive one month at a time (the second user test's complaint: a new month asked the
+    same questions again). Full app: guardrail, learning, approve all similar. Clicks per month."""
+    st = Sim(base, preds, True, True)
+    everything = list(base.txns)
+    out = {}
+    for m in sorted({t["date"][:7] for t in everything}):
+        st.txns = [t for t in everything if t["date"][:7] <= m]
+        clicks = 0
+        while True:
+            queue = sorted((t for t in st.resolve() if t["src"] in ("ai_medium", "ai_low")), key=lambda t: t["date"])
+            if not queue:
+                break
+            res = st.decide(queue[0]["txn_id"], truth[queue[0]["txn_id"]])
+            clicks += 1
+            todo = (res or {}).get("to_approve") or []
+            if todo and all(truth[x] == res["category"] for x in todo):
+                st.decide_many(todo, res["category"])
+                clicks += 1
+        n = sum(1 for t in everything if t["date"][:7] == m)
+        rows = {t["txn_id"]: t for t in st.resolve()}
+        silent = sum(1 for x, t in rows.items() if t["date"][:7] == m
+                     and t["src"] in ("memory", "ai_high") and t["category"] != truth[x])
+        out[m] = {"transactions": n, "clicks": clicks, "silent_errors": silent}
+    return out
+
+
 def main():
     local = Store(P / "bofa", P / "runs/llm-v1-bofa/predictions.csv", P / "memory.json", P / "decisions.json")
     final = {t["txn_id"]: t for t in local.resolve()}
@@ -103,12 +130,15 @@ def main():
         "guardrail + learning": replay(base, online, truth, True, True, False),
         "guardrail + learning + approve all similar": replay(base, online, truth, True, True, True),
     }
-    out = {"transactions": len(online), "runs": runs}
+    monthly = replay_by_month(base, online, truth)
+    out = {"transactions": len(online), "runs": runs, "by_month_full_app": monthly}
     OUT.write_text(json.dumps(out, indent=1))
     print(f"{len(online)} transactions (my Aug-Oct statements), truth = my local app's final categories")
     for k, v in runs.items():
         print(f"  {k:62} clicks {v['clicks']:3}  silent errors {v['silent_errors']:2}  "
               f"rules {v['rules_learned']:3} ({v['rules_suggest_only']} suggest-only)")
+    print("  one month at a time (full app):  " + "; ".join(f"{m}: {v['transactions']} txns, {v['clicks']} clicks, "
+                                                           f"{v['silent_errors']} silent" for m, v in monthly.items()))
 
 
 if __name__ == "__main__":

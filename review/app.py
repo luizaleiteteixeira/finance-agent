@@ -23,7 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from agent.common import canonical, categories, now, read_csv  # noqa: E402
-from agent.guardrails import WHY as CONTEXT_WHY, needs_context  # noqa: E402
+from agent.guardrails import (WHY as CONTEXT_WHY, MARKETPLACE_DEFAULT, marketplace,  # noqa: E402
+                              marketplace_pattern, needs_context)
 from agent.memory import compile_rules, load as load_rules, lookup  # noqa: E402
 from agent.tools import apply_splits, counts_for_month, coverage, spending_by_month, to_json, travel_breakdown, trip_fit, by_trip_month, goal_status, month_detail  # noqa: E402
 
@@ -63,7 +64,11 @@ def unsafe_pattern(pattern):
 
 
 def suggest_pattern(desc):
-    """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers)."""
+    """A merchant key: the description up to the first ID-like part (Conf#, DES:, long numbers).
+    A marketplace's key is the brand alone ("AMAZON.COM*2K4X9" and "AMZN Mktp US*R83" are both Amazon)."""
+    mk = marketplace(desc)
+    if mk:
+        return marketplace_pattern(mk)
     key = re.split(r'\s+for "|\s+Conf#|\s+DES:|\s+ID:|\s*#\s*\d|\*?(?=[A-Z]*\d)[A-Z0-9]{6,}|\s\d{3,}|\d{3}-\d', desc)[0]
     key = key.rstrip(" *-#.")
     # A payment processor or P2P prefix alone ("PAYPAL", "SQ", "VENMO") is not a merchant: a rule on
@@ -71,6 +76,11 @@ def suggest_pattern(desc):
     if len(key) < 4 or re.fullmatch(PROCESSOR, key, re.I):
         key = " ".join(desc.split()[:2]).rstrip(" *-#.")
     return "^" + re.escape(key)
+
+
+def confirmations_needed(txn):
+    """✓s before a suggestion-only rule files by itself: two where context decides (people, airlines)."""
+    return 2 if needs_context(txn) else 1
 
 
 def usual_spending(sp):
@@ -421,13 +431,20 @@ class Store:
             p = self.preds[t["txn_id"]]
             d = decisions.get(t["txn_id"])
             r = lookup(rules, t)
+            mk = marketplace(t)
             if d:
                 cat, src, why = canonical(d["category"]), "you", "You decided this"
             elif r and r.get("soft"):   # learned from one answer, but context-dependent: suggest, don't file
+                n = confirmations_needed(t)
                 cat, src, why = r["category"], "ai_medium", (f"Suggested from your earlier answer (rule “{r['id']}”). "
-                                                             "✓ to confirm; after two confirmations it is filed for you.")
+                                                             + ("✓ to confirm; after two confirmations it is filed for you." if n == 2
+                                                                else "✓ once to confirm, and similar ones are filed for you from then on."))
             elif r:
                 cat, src, why = r["category"], "memory", f"Memory rule “{r['id']}”: {r.get('note', '')}"
+            elif mk:   # a marketplace: the statement can't say what was bought (agent/guardrails.py)
+                cat, src = MARKETPLACE_DEFAULT, "ai_high"
+                why = (f"{mk} purchase: filed as Shopping, since the statement doesn't say what you bought. "
+                       "Know what it was? Change it; only this purchase changes.")
             else:
                 cat, src, why = p["category"], f"ai_{p['confidence']}", p["reason"]
                 ctx = needs_context(t) if src == "ai_high" else None
@@ -438,7 +455,7 @@ class Store:
                         "rule": r["id"] if r and not d else "",
                         "ai_category": p["category"], "ai_confidence": p["confidence"],
                         "account_name": self.accounts[t["account_id"]]["name"],
-                        "pattern": suggest_pattern(t["description"])})
+                        "pattern": suggest_pattern(t["description"]), "marketplace": mk or ""})
         return out
 
     def decide(self, txn_id, category, learn=True):
@@ -491,11 +508,17 @@ class Store:
 
         - Same merchant key as the review screen suggests (never a processor prefix alone).
         - If a rule already gives this category, count a confirmation instead; a suggestion-only rule
-          becomes a filing rule after two confirmations.
+          becomes a filing rule after one confirmation (two for payments between people and airlines).
         - Suggestion-only ("soft") when the category depends on context (payments between people,
-          airline charges), or when the new rule would change any answer that was already confident
-          (an older rule or a sure AI answer): those then show up in review, pre-filled, instead of
-          being silently re-filed. This is the guard against the over-broad rules found earlier.
+          airline charges), when the new rule would change an answer from an older rule of mine, or when
+          the AI had confidently put this merchant's transactions in more than one category (a sign the
+          key covers different kinds of purchase). Those then show up in review, pre-filled, instead of
+          being silently re-filed: the guard against the over-broad rules found earlier.
+          Overriding the AI's one confident category for a merchant is a convention of mine, and is
+          filed from then on (second user test: suggestions that always waited for a ✓ meant every new
+          month asked the same questions again).
+        - A marketplace purchase teaches nothing about the next one (it can be anything): no rule; the
+          page offers to make this category the default for that marketplace instead.
         Returns what was learned, for the page to show."""
         t = next(x for x in self.txns if x["txn_id"] == txn_id)
         mem = self.memory()
@@ -504,17 +527,24 @@ class Store:
             for r in mem["rules"]:
                 if r["id"] == current["id"]:
                     r["confirmations"] = r.get("confirmations", 0) + 1
-                    if r.get("soft") and r["confirmations"] >= 2:
+                    if r.get("soft") and r["confirmations"] >= confirmations_needed(t):
                         r["soft"] = False
-                        r["note"] = r.get("note", "") + "; confirmed twice, now filed automatically"
+                        r["note"] = r.get("note", "") + "; confirmed, now filed automatically"
             self.save_memory(mem)
-            return {"rule": current["id"], "confirmed": True, "soft": bool(current.get("soft"))
-                    and current.get("confirmations", 0) + 1 < 2}
+            still = bool(current.get("soft")) and current.get("confirmations", 0) + 1 < confirmations_needed(t)
+            return {"rule": current["id"], "confirmed": True, "soft": still,
+                    **({} if still or not current.get("soft") else self.similar(current["id"], txn_id))}
+        mk = marketplace(t)
+        if mk:
+            return {"marketplace": mk, "category": category, "pattern": marketplace_pattern(mk)}
         pattern = suggest_pattern(t["description"])
         if len(pattern) < 6:
             return None
         preview = self.preview_rule(pattern, category)
-        soft = bool(needs_context(t)) or bool(preview["risky"])
+        changed = [c for c in preview["changes"] if c["txn_id"] in set(preview["risky"])]
+        over_rule = any(c["src"] == "memory" for c in changed)
+        mixed = len({c["category"] for c in changed if c["src"] == "ai_high"}) >= 2
+        soft = bool(needs_context(t)) or over_rule or mixed
         n = 1 + sum(1 for r in mem["rules"] if r["id"].startswith("auto_"))
         rule = {"id": f"auto_{n}", "match": pattern, "category": category, "auto": True, "soft": soft,
                 "from_txn": txn_id, "confirmations": 0, "added_at": now(),
@@ -522,7 +552,7 @@ class Store:
         mem["rules"].insert(0, rule)
         self.save_memory(mem)
         return {"rule": rule["id"], "soft": soft, "category": category,
-                "why_soft": needs_context(t) or ("would change confident answers" if soft else None),
+                "why_soft": needs_context(t) or ("over_rule" if over_rule else "mixed" if mixed else None),
                 **self.similar(rule["id"], txn_id)}
 
     def similar(self, rule_id, except_txn=None):
@@ -559,7 +589,7 @@ class Store:
         trusted = self.trusted()
         groups, skipped = {}, {}
         for t in self.resolve():
-            if t["src"] == "ai_high":
+            if t["src"] == "ai_high" and not t["marketplace"]:   # a marketplace default is not the AI's answer
                 if t["category"] in trusted:
                     skipped[t["category"]] = skipped.get(t["category"], 0) + 1
                 else:

@@ -111,7 +111,7 @@ class TestLearning(unittest.TestCase):
         groups = handle(st, "GET", "/api/audit", None)[1]["groups"]
         self.assertTrue(groups)
         total = sum(g["n"] for g in groups)
-        self.assertEqual(total, sum(1 for t in st.resolve() if t["src"] == "ai_high"))
+        self.assertEqual(total, sum(1 for t in st.resolve() if t["src"] == "ai_high" and not t["marketplace"]))
         self.assertEqual([g["n"] for g in groups], sorted((g["n"] for g in groups), reverse=True))
         g = groups[0]
         code, out = handle(st, "POST", "/api/decide-many", {"txn_ids": g["txn_ids"], "category": "other", "learn": "once"})
@@ -129,6 +129,65 @@ class TestLearning(unittest.TestCase):
         ids = [t["txn_id"] for t in st.resolve()[:3]]
         code, out = handle(st, "POST", "/api/decide-many", {"txn_ids": ids, "category": "other"})
         self.assertEqual((code, out["approved"]), (200, 3))
+
+
+
+class TestMarketplacesAndConventions(unittest.TestCase):
+    """Second user test (my father): marketplaces learned as many merchants, and learned answers that kept
+    waiting for a ✓ in every new month."""
+
+    def setUp(self):
+        FakeDb.tables = {}
+
+    def add(self, st, rows):
+        """rows: (txn_id, description, AI category, AI confidence)."""
+        base = st.txns[0]
+        st.txns = st.txns + [{**copy.deepcopy(base), "txn_id": i, "description": d, "memo": ""} for i, d, _, _ in rows]
+        st.preds = {**st.preds, **{i: {"txn_id": i, "category": c, "confidence": conf, "reason": "test"} for i, _, c, conf in rows}}
+        return st
+
+    def row(self, st, txn_id):
+        return next(r for r in st.resolve() if r["txn_id"] == txn_id)
+
+    def test_marketplace_is_shopping_and_one_answer_changes_only_that_purchase(self):
+        st = self.add(store(), [("m1", "MERCADOLIVRE*3PRODUTOS", "home_supplies", "medium"),
+                                ("m2", "MERCADO LIVRE*MERCADOLIV", "other", "low"),
+                                ("m3", "PAG*MERCADOLIVRE", "shopping", "high")])
+        for i in ("m1", "m2", "m3"):
+            r = self.row(st, i)
+            self.assertEqual((r["category"], r["src"], r["marketplace"]), ("shopping", "ai_high", "Mercado Livre"))
+        n_rules = len(st.memory()["rules"])
+        code, out = handle(st, "POST", "/api/decide", {"txn_id": "m1", "category": "home_supplies"})
+        self.assertEqual((code, out["learned"]["marketplace"]), (200, "Mercado Livre"))
+        self.assertEqual(len(st.memory()["rules"]), n_rules)                        # nothing learned
+        self.assertEqual(self.row(st, "m2")["category"], "shopping")
+        # the explicit choice: a default for every Mercado Livre purchase; m1 keeps my own answer
+        code, _ = handle(st, "POST", "/api/rule/save", {"pattern": out["learned"]["pattern"], "category": "home_supplies"})
+        self.assertEqual(code, 200)
+        self.assertEqual([self.row(st, i)["category"] for i in ("m1", "m2", "m3")], ["home_supplies"] * 3)
+        self.assertEqual(self.row(st, "m1")["src"], "you")
+
+    def test_marketplaces_are_not_in_the_one_time_check(self):
+        st = self.add(store(), [("m1", "AMAZON.COM*2K4X91ZB2", "shopping", "high")])
+        groups = handle(st, "GET", "/api/audit", None)[1]["groups"]
+        self.assertNotIn("m1", [i for g in groups for i in g["txn_ids"]])
+
+    def test_overriding_the_ais_one_category_is_learned_for_good(self):
+        st = self.add(store(), [(f"u{i}", f"UNIQLO USA 012{i}", "shopping", "high") for i in range(3)])
+        out = handle(st, "POST", "/api/decide", {"txn_id": "u0", "category": "home_supplies"})[1]["learned"]
+        self.assertFalse(out["soft"])
+        self.assertEqual({self.row(st, f"u{i}")["src"] for i in (1, 2)}, {"memory"})
+
+    def test_mixed_merchant_stays_a_suggestion_until_confirmed_once(self):
+        st = self.add(store(), [("x0", "CORNER STORE #771", "groceries", "high"),
+                                ("x1", "CORNER STORE #772", "shopping", "high"),
+                                ("x2", "CORNER STORE #773", "groceries", "high")])
+        out = handle(st, "POST", "/api/decide", {"txn_id": "x0", "category": "home_supplies"})[1]["learned"]
+        self.assertEqual((out["soft"], out["why_soft"]), (True, "mixed"))
+        self.assertEqual(self.row(st, "x1")["src"], "ai_medium")                    # suggested, pre-filled
+        out = handle(st, "POST", "/api/decide", {"txn_id": "x1", "category": "home_supplies"})[1]["learned"]
+        self.assertEqual((out["confirmed"], out["soft"]), (True, False))           # one ✓ is enough
+        self.assertEqual(self.row(st, "x2")["src"], "memory")
 
 
 if __name__ == "__main__":

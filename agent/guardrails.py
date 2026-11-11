@@ -30,3 +30,38 @@ WHY = {
     "p2p": "Payment between people: only you know if it was a split, a payback or a gift.",
     "airline": "Airline charge: only you know if the ticket was yours or bought for someone who pays you back.",
 }
+
+
+# --- Online marketplaces ----------------------------------------------------------------------------
+# From the second user test (my father): "AMAZON.COM*2K4X9" and "MERCADOLIVRE*3PRODUTOS" were each learned as
+# a different merchant, and he had to answer the same marketplace again and again. A marketplace purchase can
+# be anything (detergent, clothes, a phone), so the statement never says what was bought:
+#  - its merchant key is the brand alone, whatever comes after it;
+#  - it is filed as Shopping by default (or the person's own default for that marketplace);
+#  - fixing one purchase changes only that purchase; a default for all of them is a separate, explicit choice.
+# Amazon Prime, Fresh, Kindle, Music and AWS are not the marketplace and are left to the AI.
+MARKETPLACES = {
+    "Amazon": r"AMZN\s?MKTP|AMZN\.COM|AMAZON\.COM|AMAZON\s?(MKTP|MKTPL|MARKETPLACE|MARKETPL|RETA|SERVICOS|BR\b)|AMZ\s?\*|^AMAZON\s?\*",
+    "Mercado Livre": r"MERCADO\s?LIVRE|MERCADOLIVRE|MERCADO\s?LIBRE|MERCADOLIBRE",
+    "Shopee": r"SHOPEE",
+    "AliExpress": r"ALIEXPRESS",
+    "Shein": r"SHEIN",
+    "Temu": r"\bTEMU\b",
+    "Magalu": r"MAGALU|MAGAZINE\s?LUIZA|MAGAZINELUIZA",
+    "Americanas": r"AMERICANAS",
+    "eBay": r"\bEBAY\b",
+    "Etsy": r"\bETSY\b",
+}
+_MARKETPLACE_RX = {name: re.compile(rx, re.I) for name, rx in MARKETPLACES.items()}
+MARKETPLACE_DEFAULT = "shopping"
+
+
+def marketplace(txn):
+    """The marketplace's name ("Amazon"), or None."""
+    desc = txn.get("description", "") if isinstance(txn, dict) else str(txn)
+    return next((name for name, rx in _MARKETPLACE_RX.items() if rx.search(desc)), None)
+
+
+def marketplace_pattern(name):
+    """The rule pattern that matches every purchase from this marketplace."""
+    return MARKETPLACES[name]

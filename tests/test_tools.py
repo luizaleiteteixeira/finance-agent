@@ -231,7 +231,9 @@ class MerchantKey(unittest.TestCase):
         k = suggest_pattern("PAYPAL *8HJ2KD")
         self.assertTrue(re.search(k, "PAYPAL *8HJ2KD"))
         self.assertFalse(re.search(k, "PAYPAL *JMSTUDIO"))      # a different PayPal merchant
-        self.assertEqual(suggest_pattern("AMAZON MKTPL*BY9FK5B10 Amzn.com/billWA"), "^AMAZON\\ MKTPL")
+        k = suggest_pattern("AMAZON MKTPL*BY9FK5B10 Amzn.com/billWA")   # a marketplace: the brand is the key
+        self.assertTrue(re.search(k, "AMZN Mktp US*R83LM2", re.I) and re.search(k, "AMAZON.COM*2K4X9", re.I))
+        self.assertFalse(re.search(k, "AMAZON PRIME*1A2B3", re.I))
         self.assertFalse(re.search(suggest_pattern("SQ *ARTIS COFFEE"), "SQ *1951 COFFEE COMPA"))
 
 

@@ -3,8 +3,8 @@
   {
    "month": "2026-04",
    "txns": 134,
-   "groups_checked": 71,
-   "clicks": 88,
+   "groups_checked": 68,
+   "clicks": 83,
    "silent_errors": 0
   },
   {
@@ -39,7 +39,7 @@
    "month": "2026-09",
    "txns": 112,
    "groups_checked": 1,
-   "clicks": 6,
+   "clicks": 5,
    "silent_errors": 0
   }
  ],
@@ -47,8 +47,8 @@
   {
    "month": "2026-04",
    "txns": 134,
-   "groups_checked": 71,
-   "clicks": 88,
+   "groups_checked": 68,
+   "clicks": 83,
    "silent_errors": 0
   },
   {
@@ -83,7 +83,7 @@
    "month": "2026-09",
    "txns": 112,
    "groups_checked": 1,
-   "clicks": 6,
+   "clicks": 5,
    "silent_errors": 0
   }
  ]

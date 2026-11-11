@@ -99,6 +99,10 @@ def _week(d):
 
 
 def _merchant(r):
+    from agent.guardrails import marketplace
+    mk = marketplace(r.get("description", ""))
+    if mk:
+        return mk
     return re.sub(r"\\(.)", r"\1", (r.get("pattern") or "").lstrip("^")) or r.get("description", "")[:30]
 
 

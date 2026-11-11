@@ -70,6 +70,27 @@ and how many rules it learned.
    (only the Save button saved), and the box appeared only on transactions filed as Other, while his clothes were
    filed as Shopping. Fixed: Enter saves, and every category list ends with "+ New category…", so a category of
    his own can be created from any transaction.
+4. **2026-11-11, my father, second month: "it learned, but I have to tick everything again."** He uploaded
+   another month, and the transactions he had already taught the app came back in To review, one ✓ each. Cause:
+   when an answer overrode a category the AI had given confidently (he moved clothes from Shopping to his own
+   Clothing), the new rule became a suggestion only, filed for good only after two confirmations. That guard was
+   built against over-broad rules (one PayPal answer once re-filed every PayPal merchant). But overriding the AI's
+   one category for a merchant is exactly what a person's convention looks like, so every correction he made
+   waited for ticks. Fixed: such a rule files automatically from the first answer. It stays a suggestion only
+   when (a) the merchant is a payment between people or an airline, (b) it would change an answer from an older
+   rule of his, or (c) the AI had put that merchant in more than one category. A suggestion now needs one ✓
+   (two for people and airlines). Measured: [RESULTS.md](RESULTS.md#second-user-test-learned-answers-and-marketplaces-2026-11-11).
+5. **Same session: "Amazon, then an asterisk and a lot of stuff."** "AMAZON.COM*2K4X9" and "AMZN Mktp US*R83"
+   were different merchants to the app, and so was each Mercado Livre purchase, so he answered the same store
+   again and again, and Mercado Livre was not filed as Shopping. Fixed: a marketplace (Amazon, Mercado Livre,
+   Shopee, AliExpress, Shein, Temu, Magalu, Americanas, eBay, Etsy) is recognized by its brand and filed as
+   Shopping. A marketplace purchase can be anything, so changing one changes only that one (detergent →
+   Home supplies), and "All Amazon purchases" sets a different default when someone wants one (he would use his
+   own Marketplace category; I keep Shopping). My data has a "Marketplace purchases" filter to see and fix them,
+   instead of a new tab.
+6. **Same session: "Groceries" sounds like food only.** A supermarket bill includes cleaning products and more.
+   The label is now **Supermarkets**; the category and its definition are unchanged, so nothing is re-filed and
+   the AI's instructions are the same (they use the definition, not the label).
 
 ## Ideas from testers
 
