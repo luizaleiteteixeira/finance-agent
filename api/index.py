@@ -141,7 +141,7 @@ class handler(BaseHTTPRequestHandler):
                 return self._json(200, recategorize(db, db.user_id()))
             if path == "/api/my/start-over" and method == "POST":
                 from cloud.upload import recategorize
-                r = recategorize(db, db.user_id())          # fresh AI answers with my current rules of thumb
+                r = recategorize(db, db.user_id(), examples=False)   # fresh AI answers, without my old answers as examples
                 return self._json(200, {**r, **CloudStore.for_user(db, "mine").start_over()})
             if path == "/api/my/bring-back" and method == "POST":
                 return self._json(200, CloudStore.for_user(db, "mine").bring_back())

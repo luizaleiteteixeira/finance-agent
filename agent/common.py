@@ -16,7 +16,8 @@ if os.environ.get("FINANCE_LEDGER"):
     LEDGER = Path(os.environ["FINANCE_LEDGER"])
 
 # USD per million tokens, Standard tier (OpenAI pricing page, checked 2026-10-06).
-RATES = {"gpt-6-luna": {"input_uncached": 0.10, "input_cached": 0.01, "output": 0.50}}
+RATES = {"gpt-6-luna": {"input_uncached": 0.10, "input_cached": 0.01, "output": 0.50},
+         "text-embedding-3-small": {"input_uncached": 0.02}}
 
 
 def load_json(path):

@@ -849,3 +849,37 @@ store name and my product name.
 
 Caveat: these are clean, printed, made-up receipts. Real photos (creased, faded thermal paper, long receipts in
 two photos) are the real test, and the arithmetic check is what will catch misreads there.
+
+## RAG: retrieving my own similar answers for stores the app has never seen (2026-11-12)
+
+**Why.** Memory rules only fire on the exact same store. A new store ("PADARIA SÃO JORGE") went to the AI with no
+idea of how I file that kind of place. With retrieval, every transaction I decided is embedded
+(`text-embedding-3-small`). For each new transaction, my 3 most similar answers above a fixed similarity floor
+(0.40, set before measuring) go to the categorizer as examples of my conventions. The AI still decides, and the
+prompt says similar is not the same. Code: `agent/retrieval.py`.
+
+**E11** (`evals/eval_retrieval.py`). The same transactions are categorized without and with the examples; the
+examples come only from earlier months.
+
+- *Synthetic test world:* not informative. It repeats the same stores every month, so only 19 transactions were
+  new to the app. Both arms scored the same (63%), and the errors there are the prompt-injection traps and Amtrak.
+- *My own statements* (Jul–Oct). 106 transactions from stores new that month, 90 of which got at least one
+  similar past answer. The truth is only what I decided myself. 4 runs per arm:
+
+| | Without examples | With my similar answers |
+|---|---|---|
+| Accuracy | 42.5–44.3% (mean 43.4%) | **51.9–53.8% (mean 52.8%)** |
+| Questions asked | 63–76 (mean 70) | **60–69 (mean 63)** |
+| Errors filed silently | 4–14 (mean 9.3) | 7–11 (mean 9.0) |
+
+Accuracy rises about 9 points and the run ranges don't overlap. Questions fall about 10%. Silent errors don't
+change (they vary a lot from run to run). Cost: about $0.003 per run of 106 transactions, embeddings included.
+
+**Caveats.**
+- Accuracy is low in both arms because these are the hard cases: new stores, scored only on rows I decided
+  myself.
+- The examples come from the same person whose answers are the truth. That is the point (my conventions), but it
+  is also why this measures *my* conventions and nothing more general.
+
+**Decision: on.** The app now uses retrieval when categorizing uploads and when re-filing with my rules. It is
+off for **Start my review over**, because a fresh review shouldn't be steered by the answers being set aside.

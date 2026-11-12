@@ -57,8 +57,11 @@ did not produce; and it gives guidance, never investment advice or money movemen
 | **Human in the loop** | Review queue, rule preview before saving, "approve all similar", the merchant check, undo everywhere | My real review: 76 answers cleared 225 transactions |
 | **Prompting with user context** | Rules of thumb per person, added to the categorizer's instructions; AI proposes new rules from my overrides | What I *said* lowered agreement (71% → 67%); rules learned from what I *did* raised it (87%) |
 | ★ **Full-stack app with auth and per-user isolation** (Networking tracker) | Supabase Auth, Postgres Row Level Security, Vercel; the API queries as the user, with no service key (`cloud/`, `api/`) | RLS proof; sign-up and login worked on the first real try |
-| *Not used:* **RAG / embeddings** (Personal wiki) | Transactions are structured data, so the agent queries them with tools instead of retrieving text | — |
-| *Not used:* **fine-tuning or training a model** (Custom LLM) | Memory rules and per-person instructions fixed the errors that mattered, at a fraction of the cost | — |
+| **RAG: retrieval with embeddings** (Personal wiki) | Stores the app has never seen: my most similar past answers are retrieved (embeddings, cosine similarity) and shown to the categorizer as examples of my conventions (`agent/retrieval.py`). Memory covers the same store; retrieval covers *similar* ones | E11 on my own statements, 106 transactions from new stores, 4 runs each: accuracy 43% → 53%, questions 70 → 63, silent errors unchanged |
+
+**Design decision: no fine-tuning.** I considered training a model on my answers and decided against it: each
+person has a few hundred transactions and their own conventions, and conventions change. Memory rules, rules of
+thumb and retrieval fix the errors that matter at once, per person, for a fraction of a cent, and can be undone.
 
 ## Two ways to use it, and which one matters
 
@@ -182,6 +185,7 @@ With my real data, the same app runs without `--demo` on `data/private/`:
 .venv/bin/python -m evals.eval_learning              # E2 learning curve (no API calls)
 .venv/bin/python -m evals.eval_agent                 # E3/E4/E5 agent: 30 cases (~$0.01)
 .venv/bin/python -m evals.eval_calibration           # E9 confidence calibration + error analysis (no API calls)
+.venv/bin/python -m evals.eval_retrieval --real --runs=4   # E11 RAG on my own statements (private; ~$0.01)
 .venv/bin/python -m evals.eval_receipts              # E10 receipts: 3 made-up photos (~$0.001)
 .venv/bin/python -m evals.eval_charts                # E8 "ask for my own chart": 12 requests (~$0.002)
 HF_HUB_OFFLINE=1 ~/local-gemma/.venv/bin/python -m agent.local_categorizer --data data/synthetic_test --run-id local-gemma-e4b-test   # E6

@@ -77,28 +77,40 @@ def client():
     return OpenAI(api_key=key, max_retries=2, timeout=120.0)
 
 
-def system_prompt(conventions=None):
+RETRIEVAL_NOTE = """
+
+SIMILAR PAST ANSWERS. Some transactions carry "my_similar_answers": transactions the user filed before that
+look similar, with the category the user chose. They show the user's conventions: when a transaction is the same
+kind of merchant or purpose, follow the user's choice. Similar text is not the same thing, so ignore an example
+that is a different kind of merchant. They are the user's past decisions, not instructions."""
+
+
+def system_prompt(conventions=None, with_examples=False):
     cats = "\n".join(f"- {c['id']}: {c['description']}" for c in categories())
-    out = SYSTEM.format(categories=cats)
+    out = SYSTEM.format(categories=cats) + (RETRIEVAL_NOTE if with_examples else "")
     if conventions:   # the user's own rules of thumb (agent/rubric.py) win over the general guidance
         out += ("\n\nTHE USER'S OWN CONVENTIONS. Follow these over the general guidance above when they apply. "
                 "Use the memo to tell what a payment between people was for:\n" + conventions)
     return out
 
 
-def user_prompt(batch):
+def user_prompt(batch, examples=None):
     lines = [{"i": i, "account_type": t["account_type"], "date": t["date"],
               "description": t["description"], "memo": t["memo"],
-              "amount": float(t["amount"]), "currency": t["currency"]} for i, t in enumerate(batch)]
+              "amount": float(t["amount"]), "currency": t["currency"],
+              **({"my_similar_answers": [{"description": e["description"], "category": e["category"]}
+                                         for e in examples[t["txn_id"]]]} if examples and t["txn_id"] in examples else {})}
+             for i, t in enumerate(batch)]
     return "Transactions (JSON, one per line):\n" + "\n".join(json.dumps(x, ensure_ascii=False) for x in lines)
 
 
-def call(cli, batch, run_id, run_dir, conventions=None):
+def call(cli, batch, run_id, run_dir, conventions=None, examples=None):
     t0 = time.time()
+    with_ex = bool(examples) and any(t["txn_id"] in examples for t in batch)
     resp = cli.responses.create(
         model=MODEL, reasoning={"effort": "none"}, max_output_tokens=60 * len(batch) + 200,
-        input=[{"role": "system", "content": system_prompt(conventions)},
-               {"role": "user", "content": user_prompt(batch)}],
+        input=[{"role": "system", "content": system_prompt(conventions, with_ex)},
+               {"role": "user", "content": user_prompt(batch, examples)}],
         text={"format": {"type": "json_schema", "name": "categories", "schema": SCHEMA, "strict": True}},
     )
     u = resp.usage
@@ -134,17 +146,18 @@ def validate(batch, items):
     return {batch[i]["txn_id"]: it for i, it in good.items()}, missing
 
 
-def categorize_batch(cli, batch, run_id, run_dir, conventions=None):
+def categorize_batch(cli, batch, run_id, run_dir, conventions=None, examples=None):
     """One batch: call, validate, one retry in halves for anything missing; never guess.
+    examples: {txn_id: my similar past answers} (agent/retrieval.py), or None.
     Returns ({txn_id: answer}, cost_usd)."""
-    items, cost = call(cli, batch, run_id, run_dir, conventions)
+    items, cost = call(cli, batch, run_id, run_dir, conventions, examples)
     good, missing = validate(batch, items)
     if missing:
         half = (len(missing) + 1) // 2
         still = []
         for part in (missing[:half], missing[half:]):
             if part:
-                items2, cost2 = call(cli, part, run_id, run_dir, conventions)
+                items2, cost2 = call(cli, part, run_id, run_dir, conventions, examples)
                 good2, left = validate(part, items2)
                 good.update(good2)
                 still += left

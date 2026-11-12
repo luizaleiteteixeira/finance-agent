@@ -33,8 +33,18 @@ def safe_name(name):
     return "".join(c for c in name if c.isalnum() or c in "._- ")[:120] or "statement.pdf"
 
 
-def categorize(rows, use_llm, conventions=None, accounts=None):
-    """{txn_id: {category, confidence, reason}}, cost."""
+def my_past_answers(db):
+    """[(transaction, category I chose)] for my own data: what retrieval (agent/retrieval.py) shows the AI."""
+    chosen = {d["txn_id"]: d["category"] for d in db.select("decisions", "select=txn_id,category&dataset=eq.mine&limit=20000")}
+    if not chosen:
+        return []
+    rows = db.select("my_transactions", "select=txn_id,description,memo&limit=20000")
+    return [(r, chosen[r["txn_id"]]) for r in rows if r["txn_id"] in chosen]
+
+
+def categorize(rows, use_llm, conventions=None, accounts=None, past=None):
+    """{txn_id: {category, confidence, reason}}, cost.
+    past: my earlier answers; the AI sees my most similar ones as examples (E11: +9 points on new stores)."""
     if not use_llm:
         from agent.rules import categorize as rule
         return {r["txn_id"]: {"category": rule(r), "confidence": "low",
@@ -46,9 +56,17 @@ def categorize(rows, use_llm, conventions=None, accounts=None):
     batch_in = [{**r, "account_type": kinds.get(r["account_id"], "checking")} for r in rows]
     batches = [batch_in[k:k + BATCH] for k in range(0, len(batch_in), BATCH)]
     cli = client()
-    out, cost = {}, 0.0
+    out, cost, examples = {}, 0.0, None
+    if past:
+        try:
+            from agent.retrieval import similar_answers
+            ids = {r["txn_id"] for r in rows}
+            examples, cost = similar_answers(rows, [(t, c) for t, c in past if t["txn_id"] not in ids], cli)
+        except Exception as e:   # examples help; they are never required
+            print(f"retrieval failed, categorizing without examples: {type(e).__name__}", flush=True)
+            examples = None
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for good, c in pool.map(lambda b: categorize_batch(cli, b, "upload-online", RUN_DIR, conventions), batches):
+        for good, c in pool.map(lambda b: categorize_batch(cli, b, "upload-online", RUN_DIR, conventions, examples), batches):
             out.update(good)
             cost += c
     return out, cost
@@ -208,7 +226,7 @@ def upload(db, uid, data, filename, account_type=None, account_name=None, accoun
             use_llm = False
     conventions = my_conventions(db)
     try:
-        answers, cost = categorize(new, use_llm, conventions, accounts)
+        answers, cost = categorize(new, use_llm, conventions, accounts, my_past_answers(db) if use_llm else None)
     except Exception as e:   # the AI is a convenience: never lose an upload because of it
         print(f"categorization failed, using rules: {type(e).__name__}", flush=True)
         use_llm = False
@@ -258,7 +276,7 @@ def my_conventions(db):
     return instructions_all((rows[0].get("rubric") if rows else None) or {})
 
 
-def recategorize(db, uid):
+def recategorize(db, uid, examples=True):
     """Re-file the AI layer of all my uploaded transactions with my current rules of thumb.
     My decisions and memory rules are untouched (they still win)."""
     if not os.environ.get("OPENAI_API_KEY"):
@@ -273,7 +291,8 @@ def recategorize(db, uid):
     txns = [{"txn_id": r["txn_id"], "account_id": r["account_id"], "date": r["date"], "description": r["description"],
              "memo": r["memo"], "amount": f"{float(r['amount']):.2f}", "currency": "USD"} for r in rows]
     accounts = {a["account_id"]: a["type"] for a in db.select("my_accounts", "select=account_id,type")}
-    answers, cost = categorize(txns, True, my_conventions(db), accounts)
+    # Starting the review over is a fresh look: my old answers are not shown to the AI then.
+    answers, cost = categorize(txns, True, my_conventions(db), accounts, my_past_answers(db) if examples else None)
     db.upsert("my_transactions", [{**{k: r[k] for k in ("user_id", "txn_id", "account_id", "date", "description",
                                                           "memo", "amount", "source")},
                                    "category": answers[r["txn_id"]]["category"],

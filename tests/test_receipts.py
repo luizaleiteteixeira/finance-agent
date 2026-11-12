@@ -177,3 +177,23 @@ class TestEditAndLearn(unittest.TestCase):
         self.assertTrue(out["checked"])
         with self.assertRaises(ValueError):
             self.rc.update(self.db, "user-a", {"id": r["id"], "date": "12/12/2025"})
+
+
+class TestRetrieval(unittest.TestCase):
+    def test_similar_past_answers_reach_the_prompt_and_unrelated_ones_dont(self):
+        from agent.retrieval import similar_answers
+        from agent.llm_categorizer import system_prompt, user_prompt
+        vec = {"PADARIA SAO JORGE": [1, 0, 0], "PAES E DOCES": [0.9, 0.1, 0], "SHELL OIL": [0, 0, 1]}
+        cli = mock.MagicMock()
+        cli.embeddings.create.side_effect = lambda model, input: type("R", (), {
+            "data": [type("D", (), {"embedding": vec[x]})() for x in input],
+            "usage": type("U", (), {"total_tokens": 10})()})()
+        new = [{"txn_id": "n1", "description": "PADARIA SAO JORGE", "memo": ""}]
+        past = [({"txn_id": "p1", "description": "PAES E DOCES", "memo": ""}, "groceries"),
+                ({"txn_id": "p2", "description": "SHELL OIL", "memo": ""}, "transport")]
+        ex, cost = similar_answers(new, past, cli)
+        self.assertEqual([e["category"] for e in ex["n1"]], ["groceries"])        # the gas station is too different
+        prompt = user_prompt([{**new[0], "account_type": "credit_card", "date": "2026-11-01", "amount": "-12", "currency": "BRL"}], ex)
+        self.assertIn("my_similar_answers", prompt)
+        self.assertIn("SIMILAR PAST ANSWERS", system_prompt(None, True))
+        self.assertNotIn("SIMILAR PAST ANSWERS", system_prompt(None, False))
