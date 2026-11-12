@@ -951,15 +951,24 @@ function renderGuide() {
       <b>The goal: an accurate picture of your spending, with as little work as possible.</b></p>
     <p class="why" style="margin:0">The AI reads and explains; the code does every calculation, from your statements only.</p>
   </div>
-  <div class="card"><h2 style="margin-top:0">Where things are</h2>
-    <p class="note" style="margin:0 0 8px">${online ? `At the top right, <b>Viewing</b> switches between the <b>Demo persona</b> (a made-up person, to try everything safely), <b>My statements</b> (your own data) and <b>Receipts</b>. ` : ""}Below, five tabs:</p>
+  <div class="card"><h2 style="margin-top:0">At the top of the page</h2>
     <table class="tbl" style="width:100%"><tbody>
-      <tr><td style="white-space:nowrap"><b>Home</b></td><td>Your month at a glance: this month against your usual, where it went, ready-made charts and your own, next actions, savings goal.</td></tr>
+      <tr><td style="white-space:nowrap"><b>ⓘ How it works</b></td><td>This page.</td></tr>
+      ${online ? `<tr><td style="white-space:nowrap"><b>My real-data story</b></td><td>What I (the person who built this) learned using it on my own statements, with names and balances hidden. A read, not part of the app.</td></tr>
+      <tr><td style="white-space:nowrap"><b>Viewing: Demo persona</b></td><td>A made-up person with six months of statements, to try everything without your data. Your clicks there are saved to your account but never touch your own statements.</td></tr>
+      <tr><td style="white-space:nowrap"><b>Viewing: My statements</b></td><td>Your own data: the statements you upload, private to your account.</td></tr>
+      <tr><td style="white-space:nowrap"><b>Viewing: Receipts</b></td><td>A separate page: photograph receipts (notas fiscais) to see stores, products and prices. It doesn't change your categories or charts. The photo is not kept.</td></tr>
+      <tr><td style="white-space:nowrap"><b>Sign in / Create an account</b></td><td>Needed for your own statements and receipts. Without an account you can explore the Demo persona.</td></tr>` : ""}
+    </tbody></table>
+  </div>
+  <div class="card"><h2 style="margin-top:0">The five tabs</h2>
+    <p class="note" style="margin:0 0 8px">The same five tabs whether you're viewing the Demo persona or your own statements; they show whichever you picked.</p>
+    <table class="tbl" style="width:100%"><tbody>
+      <tr><td style="white-space:nowrap"><b>Home</b></td><td>Your month at a glance: this month against your usual, where it went, spending by category and month, travel, ready-made charts and your own, next actions, savings goal.</td></tr>
       <tr><td style="white-space:nowrap"><b>To review</b></td><td>Only what needs you: what the AI isn't sure about (select all, untick, approve in one click), a one-time check of its work, and answers that disagree with your rules. Empty means everything is filed.</td></tr>
       <tr><td style="white-space:nowrap"><b>Ask</b></td><td>Questions in your own words (“how much did I spend on Uber in September?”). The AI picks the calculation; every number is checked.</td></tr>
       <tr><td style="white-space:nowrap"><b>Does it fit?</b></td><td>Before a trip or a big purchase: would your balances stay above your minimums?</td></tr>
-      <tr><td style="white-space:nowrap"><b>My data</b></td><td>Everything: every transaction (change or undo any of them), memory rules, and ${online ? "<b>My statements &amp; rules of thumb</b>: upload statements, answer your rules of thumb, start your review over" : "your rules"}.</td></tr>
-      ${online ? `<tr><td style="white-space:nowrap"><b>Receipts</b></td><td>Separate from the rest: photograph receipts (notas fiscais) to see stores, products and prices. The photo is not kept.</td></tr>` : ""}
+      <tr><td style="white-space:nowrap"><b>My data</b></td><td>Everything, in three views: <b>All transactions</b> (change or undo any of them, filter by month, account, category or who filed it), <b>Memory rules</b> (what the app learned from you)${online ? ", and <b>My statements &amp; rules of thumb</b> (upload statements, answer your rules of thumb, your plan, start your review over, delete your data)" : ""}.</td></tr>
     </tbody></table>
   </div>
   <div class="card"><h2 style="margin-top:0">The first time <span class="why">(about 20–30 minutes)</span></h2>
