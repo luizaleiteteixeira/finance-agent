@@ -130,6 +130,9 @@ and how many rules it learned.
     Supermarkets, but the AI, following the rules of thumb, says a bakery is Eating out. So "Differs from my
     rules" flagged every new purchase there, and "Keep mine" settled one transaction at a time. Now "Keep mine"
     settles that store for good. No new rule was needed.
+15. **Me: "someone may use it without me there."** Every tab (and the Receipts page) now starts with "ⓘ How to use
+    this tab": what you see there, what to do, and how to change or undo things. It opens by itself the first
+    time a tab is visited and then stays folded, one click away. "How it works" stays the overview.
 
 ## Ideas from testers
 

@@ -133,6 +133,9 @@
   ul.how { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
   #learned { position: sticky; bottom: 12px; z-index: 5; }
   #learned .learned { box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  .howto { background: var(--info-soft); border-radius: 10px; padding: 8px 14px; margin-bottom: 12px; font-size: 13.5px; }
+  .howto summary { cursor: pointer; color: var(--info); font-weight: 600; }
+  .howto ul { margin: 6px 0 2px; padding-left: 18px; line-height: 1.55; }
   .learned { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--accent-soft);
              border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-size: 13.5px; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
@@ -156,6 +159,7 @@
   <nav class="tabs" id="tabs"></nav>
 </header>
 <main>
+  <div id="howto"></div>
   <div id="filtersWrap" class="filters">
     <input id="q" type="search" placeholder="Search description or memo">
     <select id="fMonth"><option value="">All months</option></select>
@@ -609,6 +613,7 @@ function render() {
   $("tabs").innerHTML = visibleTabs().map(x => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}">${x.label}${counts[x.id] ? `<span class="n">${counts[x.id]}</span>` : ""}</button>`).join("")
     + `<button class="tab ${tab === "guide" ? "on" : ""}" data-tab="guide" style="margin-left:auto">ⓘ How it works</button>`;
   $("hint").textContent = "";
+  $("howto").innerHTML = howtoHtml();
   const listView = tab === "data" && dataView === "all";
   $("filtersWrap").style.display = listView ? "" : "none";
   $("list").className = listView || (tab === "data" && dataView === "rules") ? "list" : "spend";
@@ -939,6 +944,59 @@ document.addEventListener("change", e => {
   const choices = [...e.target.options].map(o => o.value).reverse();
   renderMonthCard(monthPick, choices);
 });
+
+// ---- "How to use this tab": a short manual at the top of every tab, for anyone using the app on their own.
+// Opens by itself the first time a tab is visited; after that it stays folded, one click away.
+const HOWTO = {
+  home: ["What you see: this month against your usual, where the money went, spending by category and month, travel, charts, next actions and your savings goal.", [
+    "<b>This month in detail:</b> pick another month in the menu at its top right.",
+    "<b>Count travel in:</b> “the month I paid” or “the month of the trip”. To say which month a trip expense belongs to, use the link in the Travel card (or My data → Travel).",
+    "<b>My charts:</b> click a ready-made chart (subscriptions, shopping by store…), or type what you want to see and click Make chart. <b>Save to my Home</b> keeps it here; ✕ removes it.",
+    "<b>Next actions:</b> Done, Snooze or Dismiss each one.",
+    "Something looks wrong? Fix the transaction in <b>My data</b>; every chart follows."]],
+  review: ["Only what needs you. When it's empty, everything is filed.", [
+    "<b>The AI is unsure:</b> if the category shown is right, click ✓. If not, pick the right one in the menu, then “learn for similar” (similar ones are filed for you) or “only this one”.",
+    "<b>Many at once:</b> <b>Select all</b>, untick the ones you disagree with, then <b>Approve N selected</b> at the bottom of the screen.",
+    "After an answer, a box at the bottom shows what the app learned, with <b>Approve all N similar</b> when it found more of the same.",
+    "<b>Undo last</b> takes back your last answer (or batch); <b>See all my answers</b> lists them, newest first.",
+    "<b>Check the AI's work, once:</b> its confident answers grouped by store. Confirm a group, or change it in one go.",
+    "<b>Differs from my rules:</b> your answer disagrees with your rules of thumb. <b>Keep mine</b> settles that store for good; <b>Use my rules</b> switches to the rule.",
+    "Payments between people (Zelle, Venmo, Pix) and airline tickets are always asked: only you know what they were for."]],
+  ask: ["Questions about your money in your own words.", [
+    "Type a question (“how much did I spend on Uber in September?”) or click an example.",
+    "The AI picks the calculation; the code does it, and every number in the answer is checked.",
+    "It explains your own data. It won't give investment advice or move money."]],
+  trip: ["Before a trip or a big purchase: would your balances stay above your minimums?", [
+    "Enter the cost and the month, and see your cash month by month until then.",
+    "It uses your plan (income, minimum in checking and savings): set it in <b>My data → My statements &amp; rules of thumb</b>."]],
+  data_all: ["Every transaction. You can change anything here, any time.", [
+    "<b>Change a category:</b> pick it in the menu, then “learn for similar” or “only this one”. <b>Undo</b> returns a transaction to the AI's answer.",
+    "<b>A category of your own:</b> choose “+ New category…” in any menu (or answer “What is this?” on something filed as Other).",
+    "<b>Filters:</b> search, month, account, category, and who filed it: the AI, your memory, you, or marketplace purchases.",
+    "<b>Decided by me</b> lists your answers newest first, with <b>Undo all N from a day</b>.",
+    "Travel expenses show <b>Trip: [month]</b>: pick the month the trip belongs to."]],
+  data_rules: ["What the app learned from your answers: one rule per store or pattern.", [
+    "Each rule says which transactions it files and where. Delete a rule if it's wrong; the transactions go back to the AI's answer or to review.",
+    "“Suggests only” rules wait for one ✓ before filing by themselves (two for payments between people and airlines)."]],
+  data_statements: ["Your statements and your rules of thumb.", [
+    "<b>Rules of thumb:</b> answer the questions about what only you can decide (dinners with friends, trips, marketplaces…) and click Save my rules. Then <b>Re-file</b> to apply them to what you uploaded.",
+    "<b>Upload:</b> PDF from Bank of America, or OFX/QFX/CSV from almost any bank, Brazilian banks too. For a CSV, say which account it is (the same name as last time, so months join up).",
+    "<b>Start my review over:</b> the AI files everything again and your earlier answers are set aside; <b>Bring back my earlier answers</b> undoes it.",
+    "<b>My plan:</b> income and minimums, used by Does it fit? and the savings goal. <b>Delete my data</b> removes everything you uploaded and decided."]],
+};
+const howtoOpen = {};
+document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.howto) howtoOpen[d.dataset.howto] = d.open; }, true);
+function howtoHtml() {
+  const key = tab === "data" ? `data_${dataView}` : tab;
+  const h = HOWTO[key];
+  if (!h || window.STATIC) return "";
+  if (!(key in howtoOpen)) {   // first visit to this tab ever: open; afterwards folded (kept as the person leaves it)
+    let seen = true; try { seen = localStorage.getItem("howto:" + key) === "1"; localStorage.setItem("howto:" + key, "1"); } catch (e) {}
+    howtoOpen[key] = !seen;
+  }
+  return `<details class="howto" data-howto="${key}" ${howtoOpen[key] ? "open" : ""}><summary>ⓘ How to use this tab</summary>
+    <p style="margin:6px 0 0">${h[0]}</p><ul>${h[1].map(x => `<li>${x}</li>`).join("")}</ul></details>`;
+}
 
 // ---- How it works: for anyone who hasn't read the README (shown first on the first visit) -----------
 function renderGuide() {

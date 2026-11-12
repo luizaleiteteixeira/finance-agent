@@ -56,6 +56,9 @@
   .banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
   .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; }
   input[type=search] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); width: 100%; margin-bottom: 8px; }
+  .howto { background: var(--accent-soft); border-radius: 10px; padding: 8px 14px; margin-bottom: 14px; font-size: 13.5px; }
+  .howto summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .howto ul { margin: 6px 0 2px; padding-left: 18px; line-height: 1.55; }
   .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
            padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
@@ -79,6 +82,8 @@ const money = (v, cur) => (SYM[cur] || cur + " ") + Number(v).toLocaleString(cur
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 let SB = null, SESSION = null, R = null, productQuery = "", busy = "", editing = null, draft = null;
 const open = new Set();   // receipts left open, kept open across redraws
+let howtoOpen = null;
+document.addEventListener("toggle", e => { if (e.target.id === "howtoBox") howtoOpen = e.target.open; }, true);
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3000); }
 
 async function api(path, opts = {}) {
@@ -140,7 +145,15 @@ function render() {
          <p class="why" style="margin:8px 0 0">Photos (JPG, PNG, HEIC from iPhone) or PDFs of notas fiscais. One receipt per file, flat and well lit. Up to 10 at a time.</p></div>`
     : `<div class="banner">These are three made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
   const prods = B.products.filter(p => !productQuery || p.name.toLowerCase().includes(productQuery));
-  $("main").innerHTML = upload + (R.receipts.length ? `
+  if (howtoOpen === null) { let seen = true; try { seen = localStorage.getItem("howto:receipts") === "1"; localStorage.setItem("howto:receipts", "1"); } catch (e) {} howtoOpen = !seen; }
+  const howto = `<details class="howto" id="howtoBox" ${howtoOpen ? "open" : ""}><summary>ⓘ How to use this page</summary><ul>
+    <li><b>Add:</b> “+ Add receipt photos”: photos (JPG, PNG, HEIC from iPhone) or PDFs, one receipt per file, up to 10 at a time. On a phone you can take the photo right there.</li>
+    <li><b>✓ adds up</b> means the products, minus discounts, plus tax, equal the printed total. <b>⚠ check</b> means they don't: open the receipt and fix what was misread.</li>
+    <li><b>Edit:</b> open a receipt (click it) → Edit: store, date, products (add or remove lines), discount, tax and total. Save checks the sum again.</li>
+    <li><b>It learns:</b> rename a store and every receipt from it (and the next ones) gets your name; rename a product and your other receipts and the next ones follow.</li>
+    <li><b>Where</b> (stores), <b>By month</b> and <b>What</b> (every product, times bought, quantity, total; search by name) add up all your receipts.</li>
+    <li>The photo is not kept, only what was read, in your account. <b>Delete this receipt</b> removes it.</li></ul></details>`;
+  $("main").innerHTML = howto + upload + (R.receipts.length ? `
     <div class="stats">
       <div class="stat"><b>${R.receipts.length}</b><span>receipts</span></div>
       <div class="stat"><b>${B.stores.length}</b><span>stores</span></div>
