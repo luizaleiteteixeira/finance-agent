@@ -108,3 +108,72 @@ class TestOnline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReceiptsDb:
+    """An in-memory stand-in for the few PostgREST queries cloud/receipts.py makes (one user)."""
+    def __init__(self):
+        self.t = {"receipts": [], "receipt_store_names": [], "receipt_item_names": [], "usage": []}
+
+    def _filter(self, table, query):
+        import urllib.parse
+        rows = self.t[table]
+        for part in query.split("&"):
+            if "=eq." in part:
+                k, v = part.split("=eq.", 1)
+                rows = [r for r in rows if str(r.get(k)) == urllib.parse.unquote(v)]
+        return rows
+
+    def select(self, table, query=""):
+        return [json.loads(json.dumps(r)) for r in self._filter(table, query)]
+
+    def insert(self, table, row):
+        import uuid
+        self.t[table].append({"id": str(uuid.uuid4()), **row})
+
+    def update(self, table, query, values):
+        for r in self._filter(table, query):
+            r.update(json.loads(json.dumps(values)))
+
+    def upsert(self, table, rows, on_conflict):
+        for row in rows if isinstance(rows, list) else [rows]:
+            keys = on_conflict.split(",")
+            self.t[table] = [r for r in self.t[table] if any(r.get(k) != row.get(k) for k in keys)] + [row]
+
+    def rpc(self, fn):
+        return 0
+
+
+class TestEditAndLearn(unittest.TestCase):
+    def setUp(self):
+        from cloud import receipts as rc
+        self.rc, self.db = rc, ReceiptsDb()
+        self.env = mock.patch.dict(os.environ, {"OPENAI_API_KEY": "test"}); self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+
+    def add(self, store="SUPERMERCADO BOA ESCOLHA LTDA"):
+        with mock.patch("cloud.receipts.read", return_value=(check({**READ, "store": store}), 0.0003)), \
+                mock.patch("agent.llm_categorizer.client"):
+            self.rc.add(self.db, "user-a", b"jpg", "image/jpeg")
+        return self.db.t["receipts"][-1]
+
+    def test_correcting_store_and_products_is_remembered_for_the_next_receipts(self):
+        first, second = self.add(), self.add()
+        items = [{**i, "name": "Pão francês" if i["name"] == "PAO FRANCES KG" else i["name"]} for i in first["items"]]
+        out = self.rc.update(self.db, "user-a", {"id": first["id"], "store": "Boa Escolha", "items": items, "all_from_store": True})
+        self.assertEqual((out["renamed"], out["products_learned"], out["other_receipts_updated"]), (2, 1, 1))
+        self.assertEqual({r["store"] for r in self.db.t["receipts"]}, {"Boa Escolha"})
+        third = self.add()                                              # the next receipt comes in corrected
+        self.assertEqual(third["store"], "Boa Escolha")
+        self.assertIn("Pão francês", [i["name"] for i in third["items"]])
+
+    def test_an_edit_is_checked_again(self):
+        r = self.add()
+        out = self.rc.update(self.db, "user-a", {"id": r["id"], "total": "99.00"})
+        self.assertFalse(out["checked"])
+        out = self.rc.update(self.db, "user-a", {"id": r["id"], "total": "22.85"})
+        self.assertTrue(out["checked"])
+        with self.assertRaises(ValueError):
+            self.rc.update(self.db, "user-a", {"id": r["id"], "date": "12/12/2025"})

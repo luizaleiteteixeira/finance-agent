@@ -77,7 +77,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const SYM = {BRL: "R$ ", USD: "$", EUR: "€"};
 const money = (v, cur) => (SYM[cur] || cur + " ") + Number(v).toLocaleString(cur === "BRL" ? "pt-BR" : "en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-let SB = null, SESSION = null, R = null, productQuery = "", busy = "";
+let SB = null, SESSION = null, R = null, productQuery = "", busy = "", editing = null, draft = null;
+const open = new Set();   // receipts left open, kept open across redraws
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3000); }
 
 async function api(path, opts = {}) {
@@ -156,18 +157,71 @@ function render() {
       ${prods.slice(0, 60).map(p => `<tr><td>${esc(p.name)}</td><td class="n">${p.times}</td><td class="n">${+p.quantity.toFixed(3)}</td><td class="n">${money(p.total, p.currency)}</td></tr>`).join("")}</table>
       ${prods.length > 60 ? `<p class="why">…and ${prods.length - 60} more. Search to find one.</p>` : ""}</div>
     <div class="card"><h2>Receipts</h2>
-      ${R.receipts.map(r => `<details><summary><b>${esc(r.store)}</b><span class="why">${r.date || "no date"}</span>
+      ${R.receipts.map(r => `<details data-rid="${esc(r.id)}" ${open.has(r.id) || editing === r.id ? "open" : ""}><summary><b>${esc(r.store)}</b><span class="why">${r.date || "no date"}</span>
           <span>${r.total ? money(r.total, r.currency) : "—"}</span>
           ${r.checked ? `<span class="badge" title="The products add up to the total">✓ adds up</span>` : `<span class="badge warn" title="${esc(r.note)}">⚠ check</span>`}</summary>
         ${r.note ? `<p class="why" style="color:var(--warn)">${esc(r.note)}</p>` : ""}
-        <table><tr><th>Product</th><th class="n">Qty</th><th class="n">Total</th></tr>
+        ${editing === r.id ? editForm(r) : `<table><tr><th>Product</th><th class="n">Qty</th><th class="n">Total</th></tr>
           ${r.items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${+(+i.quantity).toFixed(3)}</td><td class="n">${money(i.total, r.currency)}</td></tr>`).join("")}
           ${+r.discount ? `<tr><td>Discount</td><td></td><td class="n">−${money(r.discount, r.currency)}</td></tr>` : ""}
           ${+r.tax ? `<tr><td>Tax</td><td></td><td class="n">${money(r.tax, r.currency)}</td></tr>` : ""}</table>
-        ${SESSION && !R.demo ? `<button class="act" data-del="${esc(r.id)}" style="margin-top:6px">Delete this receipt</button>` : ""}</details>`).join("")}
+        ${SESSION && !R.demo ? `<div style="display:flex;gap:6px;margin-top:6px"><button class="act" data-edit="${esc(r.id)}">Edit</button>
+          <button class="act" data-del="${esc(r.id)}">Delete this receipt</button></div>` : ""}`}</details>`).join("")}
     </div>` : `<div class="card"><p class="note" style="margin:0">No receipts yet. Add a photo above.</p></div>`);
 }
 
+// Editing what was read: the code checks the arithmetic again; a new store name can apply to every receipt
+// read with the same name, and to the next ones (the app remembers it).
+const inp = (cls, v, extra = "") => `<input class="${cls}" value="${esc(v ?? "")}" ${extra} style="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);width:100%">`;
+function editForm(r) {
+  const d = draft;
+  return `<div style="display:grid;gap:8px;margin-top:6px">
+    <div class="grid2" style="gap:8px"><label class="why">Store ${inp("e-store", d.store, 'maxlength="60"')}</label>
+      <label class="why">Date ${inp("e-date", d.date, 'type="date"')}</label></div>
+    ${r.store_read ? `<label class="why" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="e-all" ${d.all ? "checked" : ""}>
+      If I rename the store: also rename the other receipts read as “${esc(r.store_read)}”, and the next ones</label>` : ""}
+    <table><tr><th>Product</th><th class="n" style="width:80px">Qty</th><th class="n" style="width:110px">Total</th><th style="width:30px"></th></tr>
+      ${d.items.map((i, k) => `<tr data-k="${k}"><td>${inp("e-name", i.name, 'maxlength="80"')}</td><td>${inp("e-qty", i.quantity, 'inputmode="decimal"')}</td>
+        <td>${inp("e-total", i.total, 'inputmode="decimal"')}</td><td><button class="act" data-rm="${k}" title="Remove this product" aria-label="Remove">✕</button></td></tr>`).join("")}
+    </table>
+    <div><button class="act" data-add-item>+ Add a product</button></div>
+    <div class="grid2" style="gap:8px;grid-template-columns:repeat(3,1fr)"><label class="why">Discount ${inp("e-discount", d.discount, 'inputmode="decimal"')}</label>
+      <label class="why">Tax ${inp("e-tax", d.tax, 'inputmode="decimal"')}</label><label class="why">Total paid ${inp("e-totalpaid", d.total, 'inputmode="decimal"')}</label></div>
+    <div style="display:flex;gap:6px"><button class="act primary" data-save="${esc(r.id)}">Save</button><button class="act" data-cancel>Cancel</button></div></div>`;
+}
+function readForm() {   // what's typed now, so adding or removing a product keeps it
+  const box = document.querySelector(`details[data-rid="${editing}"]`), v = c => box.querySelector("." + c)?.value ?? "";
+  draft = {...draft, store: v("e-store"), date: v("e-date"), discount: v("e-discount"), tax: v("e-tax"), total: v("e-totalpaid"),
+           all: !!box.querySelector(".e-all")?.checked,
+           items: [...box.querySelectorAll("tr[data-k]")].map(tr => ({...draft.items[+tr.dataset.k], name: tr.querySelector(".e-name").value,
+             quantity: parseFloat(String(tr.querySelector(".e-qty").value).replace(",", ".")) || 1, total: tr.querySelector(".e-total").value}))};
+}
+document.addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("details[data-rid]"); if (!d) return;
+  if (d.open) open.add(d.dataset.rid); else open.delete(d.dataset.rid); }, true);
+document.addEventListener("click", async e => {
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { const r = R.receipts.find(x => x.id === ed.dataset.edit);
+    editing = r.id; draft = {store: r.store, date: r.date || "", discount: r.discount, tax: r.tax, total: r.total || "", all: true,
+      items: r.items.map(i => ({...i, read: i.read || i.name}))}; return render(); }
+  if (e.target.closest("[data-cancel]")) { editing = draft = null; return render(); }
+  if (e.target.closest("[data-add-item]")) { readForm(); draft.items.push({name: "", quantity: 1, total: ""}); return render(); }
+  const rm = e.target.closest("[data-rm]"); if (rm) { readForm(); draft.items.splice(+rm.dataset.rm, 1); return render(); }
+  const sv = e.target.closest("[data-save]");
+  if (sv) {
+    readForm();
+    const body = {id: sv.dataset.save, store: draft.store.trim(), date: draft.date || null, discount: draft.discount || "0",
+                  tax: draft.tax || "0", total: draft.total, all_from_store: draft.all,
+                  items: draft.items.filter(i => i.name.trim() && String(i.total).trim())};
+    try {
+      const r = await api("/api/receipts/update", {method: "POST", body: JSON.stringify(body), headers: {"Content-Type": "application/json"}});
+      editing = draft = null;
+      const learnedMsg = [r.renamed > 1 ? `${r.renamed} receipts from this store renamed` : "",
+        r.products_learned ? `${r.products_learned} product name${r.products_learned > 1 ? "s" : ""} learned${r.other_receipts_updated ? `, ${r.other_receipts_updated} other receipt${r.other_receipts_updated > 1 ? "s" : ""} updated` : ""}` : ""].filter(Boolean).join(" · ");
+      toast(`Saved · ${r.checked ? "✓ adds up" : r.note}${learnedMsg ? " · " + learnedMsg + ". Next receipts will come in this way." : ""}`);
+      await load();
+    } catch (err) { toast("Error: " + err.message); }
+  }
+});
 document.addEventListener("change", e => { if (e.target.id === "pick" && e.target.files.length) upload(e.target.files); });
 document.addEventListener("click", e => {   // back to the main app, on the chosen view
   const g = e.target.closest("[data-go]"); if (!g) return;

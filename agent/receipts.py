@@ -56,7 +56,8 @@ SCHEMA = {
 
 SYSTEM = """You transcribe a photo of a shopping receipt (a Brazilian nota fiscal / cupom, or a receipt from
 any country) into JSON. Copy what is printed; do not compute, guess or fix anything.
-- store: the store's name as printed. date: the purchase date as YYYY-MM-DD (Brazilian receipts are day/month/year).
+- store: the store's everyday name: the trade name (nome fantasia) if printed, otherwise the legal name
+  without suffixes such as LTDA, S.A., S/A, ME, EIRELI, EPP or INC. date: the purchase date as YYYY-MM-DD (Brazilian receipts are day/month/year).
 - currency: BRL for reais (R$), USD for dollars, otherwise the ISO code.
 - items: one entry per product line: the product name as printed (without item numbers or codes), the quantity
   (1 if not shown; for weighed items, the weight), and the line total as printed, with a dot for decimals.
@@ -91,8 +92,11 @@ def check(r):
         if total is None or not name:
             continue
         q = it.get("quantity")
-        items.append({"name": name, "quantity": float(q) if isinstance(q, (int, float)) and 0 < q < 10000 else 1.0,
-                      "total": f"{total:.2f}"})
+        item = {"name": name, "quantity": float(q) if isinstance(q, (int, float)) and 0 < q < 10000 else 1.0,
+                "total": f"{total:.2f}"}
+        if it.get("read"):   # the text the AI read, kept when a person renames the product (to learn from it)
+            item["read"] = _clean_text(it["read"])
+        items.append(item)
     total = _money(r.get("total"))
     discount = _money(r.get("discount")) if r.get("discount") else Decimal(0)
     tax = _money(r.get("tax")) if r.get("tax") else Decimal(0)

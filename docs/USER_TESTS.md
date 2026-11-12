@@ -150,3 +150,9 @@ and how many rules it learned.
    product: times bought, quantity, total) and by month. Why build it: the app worked so well for him that he
    wants to use it in more ways. It also adds no work for anyone who doesn't use it, and it is good practice for
    me. Results: [RESULTS.md](RESULTS.md#receipts-notas-fiscais-2026-11-12).
+   **Same day, from me: correcting what was read.** Some receipts came in with the company's legal name ("…
+   LTDA") or "store not read". Every receipt now has **Edit**: store, date, products, discount, tax and total.
+   The code checks the arithmetic again. Corrections teach the app, as answers do for statements: a store
+   renamed is applied to every receipt read with that name and to the next ones, and a product renamed ("PAO
+   FRANCES KG" → "Pão francês") is applied to my other receipts and to the next ones. The AI is also asked for
+   the store's everyday name (nome fantasia), without LTDA, S.A. and the like.

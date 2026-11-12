@@ -840,5 +840,12 @@ the supermarket receipt were both read exactly, and both added up.
 a date, and it added up to the printed total ("✓ adds up"). Checked from the database's control fields only:
 whether it added up, how many products, the currency, and whether a date was read.
 
+**Corrections that teach (2026-11-12).** Editing a receipt re-runs the code's arithmetic check. Renaming a store
+or a product is stored per person (`receipt_store_names`, `receipt_item_names`, both under the same forced RLS).
+It is applied to the person's other receipts and to every later receipt with the same text as read. This is
+the memory idea from the statements side (one answer, and the next ones are right) applied to receipts.
+Tested in `tests/test_receipts.py`: after one correction, the next receipt from that store came in with my
+store name and my product name.
+
 Caveat: these are clean, printed, made-up receipts. Real photos (creased, faded thermal paper, long receipts in
 two photos) are the real test, and the arithmetic check is what will catch misreads there.
