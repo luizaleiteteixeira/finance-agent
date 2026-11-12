@@ -191,8 +191,8 @@ class handler(BaseHTTPRequestHandler):
         rel = self.path.split("?")[0].lstrip("/")
         rel = "story/index.html" if rel in ("story", "story/") else rel
         f = (ROOT / "public" / rel).resolve()
-        if rel.startswith("story/") and f.is_file() and (ROOT / "public") in f.parents:
-            ctype = "image/jpeg" if f.suffix == ".jpg" else "text/html; charset=utf-8"
+        if rel.startswith(("story/", "samples/")) and f.is_file() and (ROOT / "public") in f.parents:
+            ctype = {".jpg": "image/jpeg", ".png": "image/png", ".csv": "text/csv; charset=utf-8"}.get(f.suffix, "text/html; charset=utf-8")
             return self._send(200, f.read_bytes(), ctype)
         self._json(404, {"error": "not found"})
 

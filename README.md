@@ -4,9 +4,57 @@ A personal-finance AI agent that files my transactions, learns from my correctio
 fits my money, with numbers I can trust. Built for my **Applied Agentic AI Independent Study** at Haas (MBA 290T
 foundations), first for myself on my own bank data, then opened to other people.
 
-**Live app:** https://finance-agent-luiza.vercel.app · **[My real-data story](https://finance-agent-luiza.vercel.app/story)** ·
+**Live app:** https://finance-agent-luiza.vercel.app · **[Try it in 15 minutes](#try-it-yourself-about-15-minutes)** · **[What's new](#whats-new-and-what-to-test)** · **[My real-data story](https://finance-agent-luiza.vercel.app/story)** ·
 [Results](docs/RESULTS.md) · [Security](docs/SECURITY.md) · [User tests](docs/USER_TESTS.md) ·
 [Plan](docs/PLAN.md) · [Research](docs/RESEARCH.md) · [Sources](docs/SOURCES.md) · [Hours log](docs/HOURS_LOG.md)
+
+## Try it yourself (about 15 minutes)
+
+Everything below works with made-up data, so you never need to upload anything of your own.
+
+**Sample files** (all invented): two months of a credit card,
+[August](https://finance-agent-luiza.vercel.app/samples/sample_card_2026-08.csv) and
+[September](https://finance-agent-luiza.vercel.app/samples/sample_card_2026-09.csv) (CSV), and two receipts:
+[a Brazilian supermarket](https://finance-agent-luiza.vercel.app/samples/receipt_supermarket_br.png) and
+[a US store](https://finance-agent-luiza.vercel.app/samples/receipt_target_us.png).
+
+1. **Open the app:** https://finance-agent-luiza.vercel.app. The **ⓘ How it works** guide opens first: what the app
+   does, what is at the top of the page, and what each tab is for. Every tab also starts with **ⓘ How to use this
+   tab**.
+2. **Look around without an account.** You see the *Demo persona*, a made-up analyst with six months of
+   statements. Look at **Home** (this month in detail; **My charts** → click "My subscriptions"), **Ask** (click an
+   example question), and **Does it fit?** (a trip against the minimums).
+3. **Create an account** (top right; any email, no confirmation). Your clicks are now saved to your account.
+4. **Your own data, made up:** at the top, switch *Viewing* to **My statements**. In **My statements & rules of
+   thumb**, answer the rules of thumb, then upload the **August** CSV. Say it's a credit card and give it a name.
+5. **To review:** approve what's right with ✓, or **Select all**, untick what you disagree with, and approve the
+   rest at once. Change a category or two: watch the box at the bottom saying what the app learned.
+6. **See it learn:** upload the **September** CSV to the same account name. To review should now ask much less,
+   because stores you answered are filed for you. That is the point of the project.
+7. **Home:** this month against your usual, where it went, **My charts** (ready-made, or ask "Supermarkets by
+   week").
+8. **Receipts** (top of the page): add the two sample receipts. Each one says **✓ adds up** when the products
+   equal the printed total. Open one → **Edit**, rename the store, and add the other one again: it comes in with
+   your name.
+9. **Take it all back:** My data → **Decided by me** → *Undo all from today*, or **Delete my data** at the bottom of
+   My statements.
+
+Feedback: what was confusing, what you expected and didn't find. These go into [USER_TESTS.md](docs/USER_TESTS.md).
+
+## What's new, and what to test
+
+Newest first. Each line is something you can check in the app.
+
+| Date | What changed | How to test it |
+|---|---|---|
+| 2026-11-12 | **RAG:** stores the app has never seen are filed using your most similar past answers (E11: accuracy 43% → 53% on new stores) | After step 6, a *new* store similar to one you answered (e.g. another bakery) should come in the way you filed the first |
+| 2026-11-12 | **Receipts:** edit what was read; renamed stores and products are learned for the next receipts; HEIC (iPhone) and PDF accepted | Step 8 |
+| 2026-11-12 | **ⓘ How to use this tab** at the top of every tab; the guide explains everything at the top of the page | Open each tab once |
+| 2026-11-12 | **Receipts page** (notas fiscais): stores, products and prices from a photo; the photo is not kept | Step 8 |
+| 2026-11-11 | **Approve many at once** (select all, untick, approve); instant ✓; undo last, undo a day, start the review over | Step 5 and step 9 |
+| 2026-11-11 | **Marketplaces** (Amazon, Mercado Livre…) are one store each, Shopping by default, a rule of thumb to choose; **trip month** for each travel expense | Rules of thumb (step 4); My data → Travel |
+| 2026-11-11 | **My charts:** ready-made charts and charts asked for in your own words | Step 7 |
+| 2026-11-10 | Uploads from **any bank** (OFX/QFX, CSV), **Brazilian banks** in reais (converted at the Central Bank rate) | Step 4 |
 
 ## The problem and my goal
 
