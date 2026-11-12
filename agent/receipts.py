@@ -16,7 +16,25 @@ from decimal import Decimal, InvalidOperation
 
 MODEL = "gpt-6-luna"
 MAX_IMAGE_BYTES = 4_000_000
-IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+PDF = "application/pdf"   # notas fiscais often arrive by e-mail as a PDF (DANFE / NFC-e)
+HEIC = {"image/heic", "image/heif"}   # iPhone photos; the model can't read them, so they become JPEG here
+
+
+def to_jpeg(data, max_side=1600):
+    """A HEIC/HEIF photo as a JPEG of at most max_side pixels (iPhone photos; most browsers can't convert them)."""
+    import io
+    from PIL import Image, ImageOps
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+    try:
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    except Exception:
+        raise ValueError("This photo couldn't be opened; try saving it as JPG.")
+    im.thumbnail((max_side, max_side))
+    out = io.BytesIO()
+    im.save(out, "JPEG", quality=88)
+    return out.getvalue()
 
 SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -93,15 +111,20 @@ def check(r):
 def read(image, mime, client, model=MODEL):
     """(receipt, cost). Raises ValueError for anything that isn't a readable receipt photo."""
     from agent.common import cost_usd
-    if mime not in IMAGE_TYPES:
-        raise ValueError("Upload a photo (JPG, PNG or WebP).")
+    if mime not in IMAGE_TYPES and mime != PDF and mime not in HEIC:
+        raise ValueError("Upload a photo (JPG, PNG, HEIC, WebP) or a PDF.")
     if not 0 < len(image) <= MAX_IMAGE_BYTES:
-        raise ValueError("Upload a photo up to 4 MB.")
+        raise ValueError("Upload a file up to 4 MB.")
+    if mime in HEIC:
+        image, mime = to_jpeg(image), "image/jpeg"
+    if mime == PDF and not image.startswith(b"%PDF"):
+        raise ValueError("That file isn't a PDF.")
     url = f"data:{mime};base64,{base64.b64encode(image).decode()}"
+    part = ({"type": "input_file", "filename": "receipt.pdf", "file_data": url} if mime == PDF
+            else {"type": "input_image", "image_url": url})
     resp = client.responses.create(
         model=model, max_output_tokens=4000, instructions=SYSTEM,
-        input=[{"role": "user", "content": [{"type": "input_text", "text": "The receipt:"},
-                                            {"type": "input_image", "image_url": url}]}],
+        input=[{"role": "user", "content": [{"type": "input_text", "text": "The receipt:"}, part]}],
         text={"format": {"type": "json_schema", "name": "receipt", "schema": SCHEMA, "strict": True}})
     u = resp.usage
     cached = getattr(getattr(u, "input_tokens_details", None), "cached_tokens", 0) or 0

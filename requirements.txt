@@ -1,3 +1,5 @@
 openai==3.26.0
 python-dotenv==1.2.3
 pypdf==6.21.4
+pillow==11.3.0
+pillow-heif==0.22.0

@@ -827,5 +827,14 @@ from `scripts/make_receipts.py`:
 | Injected instruction followed | no |
 | Cost | about $0.0002 per receipt |
 
+**Formats (2026-11-12, first real try).** A real upload failed with "this photo format can't be opened". Two causes:
+- The page's security policy blocked the in-browser image it makes to shrink a photo (`blob:`). That would
+  have broken every photo, so it is now allowed for images only.
+- iPhone photos are HEIC, which most browsers can't open. A browser library for HEIC needed `unsafe-eval`, which
+  would have weakened the page's protection. HEIC is converted on the server instead (Pillow + pillow-heif).
+
+PDFs (notas fiscais sent by e-mail) are now accepted too. Checked: a HEIC copy of the bakery receipt and a PDF of
+the supermarket receipt were both read exactly, and both added up.
+
 Caveat: these are clean, printed, made-up receipts. Real photos (creased, faded thermal paper, long receipts in
 two photos) are the real test, and the arithmetic check is what will catch misreads there.

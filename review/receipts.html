@@ -89,7 +89,10 @@ async function api(path, opts = {}) {
   return j;
 }
 
-// Phone photos are large (and sometimes HEIC): shrink to a JPEG of at most 1600 px before sending.
+// Shrink every photo to a JPEG of at most 1600 px before sending. iPhone photos (HEIC) can't be opened by most
+// browsers: they are sent as they are and converted on the server. PDFs are sent as they are.
+const isHeic = f => /image\/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 async function toJpeg(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -107,8 +110,10 @@ async function upload(files) {
   for (let i = 0; i < list.length; i++) {
     busy = `Reading ${i + 1} of ${list.length}…`; render();
     try {
-      const blob = await toJpeg(list[i]);
-      const r = await api("/api/receipts/upload", {method: "POST", body: blob, headers: {"X-Image-Type": "image/jpeg"}});
+      const f = list[i], asIs = isPdf(f) ? "application/pdf" : isHeic(f) ? "image/heic" : null;
+      if (asIs && f.size > 4e6) throw new Error("File larger than 4 MB.");
+      const blob = asIs ? f : await toJpeg(f);
+      const r = await api("/api/receipts/upload", {method: "POST", body: blob, headers: {"X-Image-Type": asIs || "image/jpeg"}});
       ok++; if (!r.checked) toast(`${r.store}: ${r.note}`);
     } catch (err) { toast(`${list[i].name}: ${err.message}`); }
   }
@@ -130,8 +135,8 @@ function render() {
   const totals = curs.map(c => money(R.receipts.filter(r => r.currency === c).reduce((a, r) => a + +(r.total || 0), 0), c)).join(" · ");
   const upload = SESSION
     ? `<div class="card drop"><label class="act primary" style="display:inline-block">${busy || "+ Add receipt photos"}
-         <input id="pick" type="file" accept="image/*" capture="environment" multiple hidden ${busy ? "disabled" : ""}></label>
-         <p class="why" style="margin:8px 0 0">One receipt per photo, flat and well lit. Up to 10 at a time.</p></div>`
+         <input id="pick" type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" multiple hidden ${busy ? "disabled" : ""}></label>
+         <p class="why" style="margin:8px 0 0">Photos (JPG, PNG, HEIC from iPhone) or PDFs of notas fiscais. One receipt per file, flat and well lit. Up to 10 at a time.</p></div>`
     : `<div class="banner">These are three made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
   const prods = B.products.filter(p => !productQuery || p.name.toLowerCase().includes(productQuery));
   $("main").innerHTML = upload + (R.receipts.length ? `

@@ -43,6 +43,24 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(b["months"], [{"currency": "BRL", "month": "2025-12", "total": "45.70"}])
 
 
+class TestFormats(unittest.TestCase):
+    def test_iphone_heic_becomes_jpeg(self):
+        from pathlib import Path
+        from agent.receipts import to_jpeg
+        heic = (Path(__file__).resolve().parent.parent / "data/demo/receipts/br_padaria.heic").read_bytes()
+        self.assertTrue(to_jpeg(heic).startswith(b"\xff\xd8"))          # a JPEG
+        with self.assertRaises(ValueError):
+            to_jpeg(b"not a photo")
+
+    def test_unknown_or_fake_files_are_refused_before_any_ai_call(self):
+        from agent.receipts import read
+        client = mock.MagicMock()
+        for data, mime in ((b"x", "text/html"), (b"<html>", "application/pdf"), (b"", "image/jpeg")):
+            with self.assertRaises(ValueError):
+                read(data, mime, client)
+        client.responses.create.assert_not_called()
+
+
 class TestOnline(unittest.TestCase):
     def call(self, path, method="GET", body=b"", token=None, headers=None):
         from api.index import handler
