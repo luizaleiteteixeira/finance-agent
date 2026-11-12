@@ -65,7 +65,7 @@
 <body>
 <header>
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
-    <h1>Receipts</h1><span class="why"><a href="/">← Back to my finances</a> · <span id="who"></span></span></div>
+    <h1>Receipts</h1><span class="why" id="who"></span></div>
   <p class="sub">Photograph a receipt (nota fiscal) and see what you bought: stores, products and prices. The AI reads the photo; the code
     checks that the products add up to the total. The photo is not kept, only what was read, in your account. No CPF or card number is ever saved.</p>
 </header>
@@ -164,6 +164,10 @@ function render() {
 }
 
 document.addEventListener("change", e => { if (e.target.id === "pick" && e.target.files.length) upload(e.target.files); });
+document.addEventListener("click", e => {   // back to the main app, on the chosen view
+  const g = e.target.closest("[data-go]"); if (!g) return;
+  try { localStorage.setItem("dataset", g.dataset.go); } catch (err) {}
+});
 document.addEventListener("input", e => {
   if (e.target.id !== "pq") return;
   productQuery = e.target.value.toLowerCase(); const pos = e.target.selectionStart; render();
@@ -181,7 +185,10 @@ async function load() { R = await api("/api/receipts"); render(); }
   if (window.CLOUD) {
     SB = supabase.createClient(window.CLOUD.url, window.CLOUD.key);
     SESSION = (await SB.auth.getSession()).data.session;
-    $("who").innerHTML = SESSION ? esc(SESSION.user.email) : `<a href="/">Sign in</a>`;
+    // the same switch as the main app: receipts belong to the account, next to my statements
+    $("who").innerHTML = SESSION
+      ? `Viewing: <a href="/" data-go="demo">Demo persona</a> | <a href="/" data-go="mine">My statements</a> | <b>Receipts</b> · ${esc(SESSION.user.email)}`
+      : `<a href="/">← Back to the app</a> · <a href="/">Sign in</a>`;
   }
   try { await load(); } catch (err) { $("main").innerHTML = `<div class="card"><p class="note">Could not load: ${esc(err.message)}</p></div>`; }
 })();
