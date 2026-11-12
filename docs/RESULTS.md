@@ -836,5 +836,9 @@ from `scripts/make_receipts.py`:
 PDFs (notas fiscais sent by e-mail) are now accepted too. Checked: a HEIC copy of the bakery receipt and a PDF of
 the supermarket receipt were both read exactly, and both added up.
 
+**First real receipt (2026-11-12):** a screenshot taken on my computer, in reais. It was read with 2 products and
+a date, and it added up to the printed total ("✓ adds up"). Checked from the database's control fields only:
+whether it added up, how many products, the currency, and whether a date was read.
+
 Caveat: these are clean, printed, made-up receipts. Real photos (creased, faded thermal paper, long receipts in
 two photos) are the real test, and the arithmetic check is what will catch misreads there.
