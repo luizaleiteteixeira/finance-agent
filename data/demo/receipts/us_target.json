@@ -1,0 +1,34 @@
+{
+ "store": "TARGET",
+ "date": "2026-09-20",
+ "currency": "USD",
+ "total": "58.15",
+ "items": [
+  {
+   "name": "UP&UP PAPER TOWELS 6PK",
+   "quantity": 1,
+   "total": "12.99"
+  },
+  {
+   "name": "TIDE PODS 42CT",
+   "quantity": 1,
+   "total": "13.49"
+  },
+  {
+   "name": "GOOD&GATHER EGGS 12CT",
+   "quantity": 1,
+   "total": "4.29"
+  },
+  {
+   "name": "CERAVE MOISTURIZER",
+   "quantity": 1,
+   "total": "17.99"
+  },
+  {
+   "name": "MAINSTAYS MUG",
+   "quantity": 2,
+   "total": "6.00"
+  }
+ ],
+ "personal_ids_on_receipt": false
+}

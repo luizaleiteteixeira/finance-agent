@@ -50,6 +50,7 @@ did not produce; and it gives guidance, never investment advice or money movemen
 | ★ **Learning from experience over episodes; judge the outcome, not a proxy** (Ms. Pac-Man) | Each month is an episode: my answers become memory and the next month is replayed with it; the outcome is my review effort and silent errors (`evals/eval_learning.py`) | Queue 14% → 2–3%; the curve exposed a bug (one PayPal answer became a rule for every PayPal merchant) |
 | ★ **A local model for private data** (Personal wiki) | Private mode: Gemma 4 through MLX, no network (`agent/local_categorizer.py`) | 79.7% vs 90.2% cloud, $0, but 83 silent errors vs 32: cloud stays the default |
 | **Agents that use tools** | "Ask": Responses API function calling over 5 deterministic tools (`agent/agent.py`) | Right tool 20/20; amounts wrong without tools |
+| **Reading documents with AI (images to structured data)** | Receipts page: a photo of a nota fiscal becomes store, date and products under a strict schema; code checks that the products add up to the total and scrubs CPF and card numbers (`agent/receipts.py`) | E10: 3/3 receipts exact (17/17 lines), a printed prompt injection ignored, no personal identifier kept |
 | **The model writes a specification, the code executes it** | "My charts" on Home: the model fills a strict chart schema; code checks each field against the person's own categories and accounts, computes and draws (`agent/charts.py`) | E8: 12/12 requests (English and Portuguese, 2 refusals); an injected request can't show income as spending |
 | **Guardrails and prompt injection** | Transaction text treated as untrusted data; injected memos in the test set; refusals; the people-and-airlines guardrail | Injected memos sent to review 3/3; agent resisted 4/4; declined 8/8 |
 | **Calibration and error analysis** | Is "high confidence" really right more often? What would each cut cost in questions and silent errors? Every silent error inspected and sorted by cause (`evals/eval_calibration.py`) | High 94–95%, medium 68–78%: the cut stays. Of 36 silent errors, 24 are my conventions from 3 merchants, 8 caught by the guardrail |
@@ -181,6 +182,7 @@ With my real data, the same app runs without `--demo` on `data/private/`:
 .venv/bin/python -m evals.eval_learning              # E2 learning curve (no API calls)
 .venv/bin/python -m evals.eval_agent                 # E3/E4/E5 agent: 30 cases (~$0.01)
 .venv/bin/python -m evals.eval_calibration           # E9 confidence calibration + error analysis (no API calls)
+.venv/bin/python -m evals.eval_receipts              # E10 receipts: 3 made-up photos (~$0.001)
 .venv/bin/python -m evals.eval_charts                # E8 "ask for my own chart": 12 requests (~$0.002)
 HF_HUB_OFFLINE=1 ~/local-gemma/.venv/bin/python -m agent.local_categorizer --data data/synthetic_test --run-id local-gemma-e4b-test   # E6
 ```

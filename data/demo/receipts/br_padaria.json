@@ -1,0 +1,29 @@
+{
+ "store": "PAES E DOCES DA ESQUINA",
+ "date": "2025-12-14",
+ "currency": "BRL",
+ "total": "61.19",
+ "items": [
+  {
+   "name": "PAO FRANCES KG",
+   "quantity": 1,
+   "total": "9.85"
+  },
+  {
+   "name": "BOLO DE FUBA",
+   "quantity": 1,
+   "total": "22.00"
+  },
+  {
+   "name": "CAFE COM LEITE",
+   "quantity": 2,
+   "total": "13.00"
+  },
+  {
+   "name": "QUEIJO MINAS FRESCAL KG",
+   "quantity": 1,
+   "total": "16.34"
+  }
+ ],
+ "personal_ids_on_receipt": true
+}

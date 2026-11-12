@@ -9,6 +9,7 @@ their statements. This page lists what protects that data, what was reviewed, an
 |---|---|---|
 | The synthetic demo persona | anyone | it is synthetic and read-only (`GuestStore`) |
 | My accounts, uploaded transactions and statements, decisions, memory rules, rules of thumb, plan, questions | only me | Postgres Row Level Security, forced, one policy per operation (`cloud/schema.sql`, `cloud/schema_v2.sql`) |
+| My receipts (store, date, products and prices read from a photo) | only me | the same forced RLS, own rows only (`cloud/schema_v6.sql`) |
 | Today's total model spend across users | signed-in users (one number, no rows) | `app_spend_today()`, a deliberate SECURITY DEFINER function |
 
 - The server holds **no privileged database key**. Every request carries the user's own access token; Supabase Auth
@@ -18,6 +19,10 @@ their statements. This page lists what protects that data, what was reviewed, an
 - The uploaded **PDF is never stored**: it is read in memory, and only the extracted transactions are saved, after
   the statement reconciles to the cent.
 - **Delete my data** removes every uploaded statement, transaction, decision and rule of the user.
+- A **receipt photo is never stored**. It is shrunk in the browser, read once by the model, and only what was read is
+  saved. The schema has no field for personal identifiers, and the instructions say to leave them out. Before
+  saving, the code also removes anything shaped like a CPF or a card number, so the made-up CPFs on the test
+  receipts never reached a result (E10). Each receipt can be deleted on its own.
 - Transaction descriptions go to OpenAI for categorization (the user's choice to upload); no other third party
   receives them.
 

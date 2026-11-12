@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e4e3df;
+    --accent: #2f6f4f; --accent-soft: #e5f0ea; --warn: #8a5a00; --warn-soft: #fbf1dc; --bad: #a3322a;
+    --s1: #2a78d6; --grid: #e1e0d9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161615; --panel: #1f1f1d; --text: #ecebe6; --muted: #9b9a94; --line: #34332f;
+      --accent: #7cc39b; --accent-soft: #23362b; --warn: #e6b65c; --warn-soft: #3a2f1a; --bad: #ef8a80;
+      --s1: #3987e5; --grid: #2c2c2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  a { color: var(--accent); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header, main { max-width: 1000px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 0; }
+  main { padding-bottom: 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  .sub, .note, .why { color: var(--muted); }
+  .sub { margin: 0 0 16px; }
+  .note { margin: 0 0 10px; font-size: 13px; }
+  .why { font-size: 12.5px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .act { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); cursor: pointer; }
+  .act.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
+  .act:disabled { opacity: .6; cursor: default; }
+  .hbar { display: grid; grid-template-columns: minmax(110px, 52%) 1fr 84px; gap: 8px; align-items: center; margin: 5px 0; font-size: 13px; }
+  .hbar .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .track { height: 12px; }
+  .hbar .fill { height: 12px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
+  .hbar .val { text-align: right; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; border-top: 0; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  details { border-top: 1px solid var(--line); padding: 8px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  summary b { flex: 1; min-width: 160px; }
+  .badge { font-size: 11.5px; padding: 1px 7px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; }
+  input[type=search] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); width: 100%; margin-bottom: 8px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+<!--CLOUD-->
+</head>
+<body>
+<header>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <h1>Receipts</h1><span class="why"><a href="/">← Back to my finances</a> · <span id="who"></span></span></div>
+  <p class="sub">Photograph a receipt (nota fiscal) and see what you bought: stores, products and prices. The AI reads the photo; the code
+    checks that the products add up to the total. The photo is not kept, only what was read, in your account. No CPF or card number is ever saved.</p>
+</header>
+<main id="main"><p class="note">Loading…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const SYM = {BRL: "R$ ", USD: "$", EUR: "€"};
+const money = (v, cur) => (SYM[cur] || cur + " ") + Number(v).toLocaleString(cur === "BRL" ? "pt-BR" : "en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let SB = null, SESSION = null, R = null, productQuery = "", busy = "";
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3000); }
+
+async function api(path, opts = {}) {
+  const headers = {...(opts.headers || {})};
+  if (SESSION) { const {data} = await SB.auth.getSession(); if (data.session) headers.Authorization = "Bearer " + data.session.access_token; }
+  const r = await fetch(path, {...opts, headers});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
+
+// Phone photos are large (and sometimes HEIC): shrink to a JPEG of at most 1600 px before sending.
+async function toJpeg(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("This photo format can't be opened here; take it as JPG or PNG.")); i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function upload(files) {
+  const list = [...files].slice(0, 10);
+  let ok = 0;
+  for (let i = 0; i < list.length; i++) {
+    busy = `Reading ${i + 1} of ${list.length}…`; render();
+    try {
+      const blob = await toJpeg(list[i]);
+      const r = await api("/api/receipts/upload", {method: "POST", body: blob, headers: {"X-Image-Type": "image/jpeg"}});
+      ok++; if (!r.checked) toast(`${r.store}: ${r.note}`);
+    } catch (err) { toast(`${list[i].name}: ${err.message}`); }
+  }
+  busy = ""; await load();
+  if (ok) toast(`Read ${ok} receipt${ok > 1 ? "s" : ""}`);
+}
+
+function bars(rows, label, cur, many) {
+  if (!rows.length) return "";
+  const max = Math.max(...rows.map(r => +r.total), 1);
+  return (many ? `<p class="why" style="margin:8px 0 2px">In ${cur === "BRL" ? "reais" : cur === "USD" ? "dollars" : cur}</p>` : "") + rows.map(r => `<div class="hbar"><span class="lab" title="${esc(label(r))}">${esc(label(r))}</span>
+    <span class="track"><span class="fill" style="display:block;width:${(100 * r.total / max).toFixed(1)}%"></span></span>
+    <span class="val">${money(r.total, cur)}</span></div>`).join("");
+}
+
+function render() {
+  if (!R) return;
+  const B = R.breakdown, curs = [...new Set(R.receipts.map(r => r.currency))];
+  const totals = curs.map(c => money(R.receipts.filter(r => r.currency === c).reduce((a, r) => a + +(r.total || 0), 0), c)).join(" · ");
+  const upload = SESSION
+    ? `<div class="card drop"><label class="act primary" style="display:inline-block">${busy || "+ Add receipt photos"}
+         <input id="pick" type="file" accept="image/*" capture="environment" multiple hidden ${busy ? "disabled" : ""}></label>
+         <p class="why" style="margin:8px 0 0">One receipt per photo, flat and well lit. Up to 10 at a time.</p></div>`
+    : `<div class="banner">These are three made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
+  const prods = B.products.filter(p => !productQuery || p.name.toLowerCase().includes(productQuery));
+  $("main").innerHTML = upload + (R.receipts.length ? `
+    <div class="stats">
+      <div class="stat"><b>${R.receipts.length}</b><span>receipts</span></div>
+      <div class="stat"><b>${B.stores.length}</b><span>stores</span></div>
+      <div class="stat"><b>${B.products.length}</b><span>different products</span></div>
+      <div class="stat"><b style="font-size:18px">${totals}</b><span>spent on these receipts</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Where</h2><p class="note">Spent at each store.</p>${curs.map(c => bars(B.stores.filter(s => s.currency === c), s => `${s.store} (${s.receipts})`, c, curs.length > 1)).join("")}</div>
+      <div class="card"><h2>By month</h2><p class="note">Spent on receipts each month.</p>${curs.map(c => bars(B.months.filter(m => m.currency === c), m => `${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}`, c, curs.length > 1)).join("") || '<p class="why">No dates read.</p>'}</div>
+    </div>
+    <div class="card"><h2>What</h2><p class="note">Every product, most spent first: how many times it was bought, how much in all.</p>
+      <input type="search" id="pq" placeholder="Find a product (e.g. café, leite)" value="${esc(productQuery)}">
+      <table><tr><th>Product</th><th class="n">Times</th><th class="n">Quantity</th><th class="n">Total</th></tr>
+      ${prods.slice(0, 60).map(p => `<tr><td>${esc(p.name)}</td><td class="n">${p.times}</td><td class="n">${+p.quantity.toFixed(3)}</td><td class="n">${money(p.total, p.currency)}</td></tr>`).join("")}</table>
+      ${prods.length > 60 ? `<p class="why">…and ${prods.length - 60} more. Search to find one.</p>` : ""}</div>
+    <div class="card"><h2>Receipts</h2>
+      ${R.receipts.map(r => `<details><summary><b>${esc(r.store)}</b><span class="why">${r.date || "no date"}</span>
+          <span>${r.total ? money(r.total, r.currency) : "—"}</span>
+          ${r.checked ? `<span class="badge" title="The products add up to the total">✓ adds up</span>` : `<span class="badge warn" title="${esc(r.note)}">⚠ check</span>`}</summary>
+        ${r.note ? `<p class="why" style="color:var(--warn)">${esc(r.note)}</p>` : ""}
+        <table><tr><th>Product</th><th class="n">Qty</th><th class="n">Total</th></tr>
+          ${r.items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${+(+i.quantity).toFixed(3)}</td><td class="n">${money(i.total, r.currency)}</td></tr>`).join("")}
+          ${+r.discount ? `<tr><td>Discount</td><td></td><td class="n">−${money(r.discount, r.currency)}</td></tr>` : ""}
+          ${+r.tax ? `<tr><td>Tax</td><td></td><td class="n">${money(r.tax, r.currency)}</td></tr>` : ""}</table>
+        ${SESSION && !R.demo ? `<button class="act" data-del="${esc(r.id)}" style="margin-top:6px">Delete this receipt</button>` : ""}</details>`).join("")}
+    </div>` : `<div class="card"><p class="note" style="margin:0">No receipts yet. Add a photo above.</p></div>`);
+}
+
+document.addEventListener("change", e => { if (e.target.id === "pick" && e.target.files.length) upload(e.target.files); });
+document.addEventListener("input", e => {
+  if (e.target.id !== "pq") return;
+  productQuery = e.target.value.toLowerCase(); const pos = e.target.selectionStart; render();
+  const q = $("pq"); q.focus(); q.setSelectionRange(pos, pos);
+});
+document.addEventListener("click", async e => {
+  const d = e.target.closest("[data-del]"); if (!d) return;
+  if (!confirm("Delete this receipt? What was read from it is removed from your account.")) return;
+  try { await api("/api/receipts/delete", {method: "POST", body: JSON.stringify({id: d.dataset.del}), headers: {"Content-Type": "application/json"}}); toast("Deleted"); await load(); }
+  catch (err) { toast("Error: " + err.message); }
+});
+
+async function load() { R = await api("/api/receipts"); render(); }
+(async () => {
+  if (window.CLOUD) {
+    SB = supabase.createClient(window.CLOUD.url, window.CLOUD.key);
+    SESSION = (await SB.auth.getSession()).data.session;
+    $("who").innerHTML = SESSION ? esc(SESSION.user.email) : `<a href="/">Sign in</a>`;
+  }
+  try { await load(); } catch (err) { $("main").innerHTML = `<div class="card"><p class="note">Could not load: ${esc(err.message)}</p></div>`; }
+})();
+</script>
+</body>
+</html>

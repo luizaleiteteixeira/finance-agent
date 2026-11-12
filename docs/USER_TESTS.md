@@ -142,3 +142,11 @@ and how many rules it learned.
    draws it. Requests outside that vocabulary come back with what it can do instead. I first planned to wait for
    other testers; I built it now because it adds no work for anyone who doesn't use it (one box on Home) and it
    answers his question directly. Results: [RESULTS.md](RESULTS.md#ask-for-my-own-chart-2026-11-11).
+2. **2026-11-12, my father: receipts (notas fiscais). Built as a page of its own.** He wanted to photograph
+   receipts and see what he buys: stores, products, prices. It is separate from the categories and the charts: a
+   **Receipts** page (link at the top of the app), same account and the same privacy. The AI transcribes the
+   photo into a strict schema. The code checks that the products, minus discounts, plus tax, equal the printed
+   total; a receipt that doesn't add up is kept but marked "check". The page shows where (stores), what (each
+   product: times bought, quantity, total) and by month. Why build it: the app worked so well for him that he
+   wants to use it in more ways. It also adds no work for anyone who doesn't use it, and it is good practice for
+   me. Results: [RESULTS.md](RESULTS.md#receipts-notas-fiscais-2026-11-12).

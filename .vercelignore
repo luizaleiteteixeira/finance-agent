@@ -13,3 +13,4 @@
 /scripts
 /tests
 **/__pycache__
+/data/demo/receipts/*.png

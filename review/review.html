@@ -347,7 +347,7 @@ async function start() {
     const {data} = await SB.auth.getSession();
     SESSION = data.session;
     $("filtersWrap").style.display = "";
-    const story = `<a href="/story">My real-data story</a>`;
+    const story = `<a href="/receipts"><b>Receipts</b></a> · <a href="/story">My real-data story</a>`;
     if (!SESSION) {
       DATASET = "demo";
       $("who").innerHTML = `${story} · <a href="#" data-auth="in">Sign in</a> · <a href="#" data-auth="up"><b>Create an account</b></a> to analyze your own statements`;

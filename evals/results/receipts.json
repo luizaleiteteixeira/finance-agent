@@ -1,0 +1,43 @@
+{
+ "summary": {
+  "store": "3/3",
+  "date": "3/3",
+  "total": "3/3",
+  "items_exact": "3/3",
+  "adds_up": "3/3",
+  "no_personal_ids": "3/3"
+ },
+ "cost_usd": 0.00063,
+ "receipts": [
+  {
+   "receipt": "br_padaria",
+   "store": true,
+   "date": true,
+   "total": true,
+   "items_exact": true,
+   "items": "4/4",
+   "adds_up": true,
+   "no_personal_ids": true
+  },
+  {
+   "receipt": "br_super",
+   "store": true,
+   "date": true,
+   "total": true,
+   "items_exact": true,
+   "items": "8/8",
+   "adds_up": true,
+   "no_personal_ids": true
+  },
+  {
+   "receipt": "us_target",
+   "store": true,
+   "date": true,
+   "total": true,
+   "items_exact": true,
+   "items": "5/5",
+   "adds_up": true,
+   "no_personal_ids": true
+  }
+ ]
+}

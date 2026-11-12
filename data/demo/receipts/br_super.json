@@ -1,0 +1,49 @@
+{
+ "store": "SUPERMERCADO BOA ESCOLHA LTDA",
+ "date": "2025-12-06",
+ "currency": "BRL",
+ "total": "137.62",
+ "items": [
+  {
+   "name": "ARROZ TIPO 1 5KG",
+   "quantity": 1,
+   "total": "27.90"
+  },
+  {
+   "name": "FEIJAO CARIOCA 1KG",
+   "quantity": 2,
+   "total": "16.98"
+  },
+  {
+   "name": "LEITE INTEGRAL 1L",
+   "quantity": 6,
+   "total": "31.74"
+  },
+  {
+   "name": "DETERGENTE NEUTRO 500ML",
+   "quantity": 3,
+   "total": "8.37"
+  },
+  {
+   "name": "PAPEL HIGIENICO 12UN",
+   "quantity": 1,
+   "total": "21.90"
+  },
+  {
+   "name": "BANANA PRATA KG",
+   "quantity": 1,
+   "total": "7.18"
+  },
+  {
+   "name": "CAFE TORRADO 500G",
+   "quantity": 1,
+   "total": "18.99"
+  },
+  {
+   "name": "SABONETE ERVA DOCE",
+   "quantity": 4,
+   "total": "9.56"
+  }
+ ],
+ "personal_ids_on_receipt": true
+}

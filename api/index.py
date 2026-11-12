@@ -22,6 +22,8 @@ from cloud.store import ASKS_PER_DAY, AuthError, CloudStore, GuestStore, Supabas
 from cloud.upload import MAX_BYTES, UPLOADS_PER_DAY, delete_all, delete_import, statements, upload  # noqa: E402
 from review.app import PAGE, handle  # noqa: E402
 
+RECEIPTS_PAGE = ROOT / "review" / "receipts.html"
+
 URL = os.environ.get("SUPABASE_URL", "")
 KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
 NOTES = {
@@ -36,6 +38,18 @@ UMD_SRI = "sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
        "connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
+
+def cloud_script(cfg):
+    blob = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script src="{UMD}" integrity="{UMD_SRI}" crossorigin="anonymous"></script>\n<script>window.CLOUD = {blob};</script>\n'
+
+
+def receipts_page():
+    html = RECEIPTS_PAGE.read_text()
+    marker = "<!--CLOUD-->"
+    assert marker in html
+    return html.replace(marker, cloud_script({"url": URL, "key": KEY, "live": bool(os.environ.get("OPENAI_API_KEY"))}), 1)
 
 
 def page():
@@ -77,6 +91,22 @@ class handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(n) if n else b""
         path = self.path
         try:
+            if path.startswith("/api/receipts"):   # notas fiscais: a page of their own (cloud/receipts.py)
+                from cloud import receipts as rc
+                if not token:
+                    if path == "/api/receipts" and method == "GET":
+                        return self._json(200, rc.demo())
+                    raise AuthError("Create a free account (or sign in) to read your own receipts.")
+                db = Supabase(URL, KEY, token)
+                uid = db.user_id()
+                if path == "/api/receipts" and method == "GET":
+                    return self._json(200, rc.listing(db))
+                if path == "/api/receipts/upload" and method == "POST":
+                    return self._json(200, rc.add(db, uid, raw, self.headers.get("X-Image-Type", "")))
+                if path == "/api/receipts/delete" and method == "POST":
+                    rc.delete(db, str((json.loads(raw or b"{}") or {}).get("id", ""))[:40])
+                    return self._json(200, {"ok": True})
+                return self._json(404, {"error": "not found"})
             if not token:   # visitors: the synthetic persona, read-only
                 if path.startswith("/api/my/"):
                     raise AuthError("Sign in to upload your statements.")
@@ -153,6 +183,8 @@ class handler(BaseHTTPRequestHandler):
             return self._api("GET")
         if self.path.split("?")[0] in ("/", "/index.html"):
             return self._send(200, page(), "text/html; charset=utf-8")
+        if self.path.split("?")[0] in ("/receipts", "/receipts/"):
+            return self._send(200, receipts_page(), "text/html; charset=utf-8")
         # On Vercel, public/ is served statically; this is for running the function locally.
         rel = self.path.split("?")[0].lstrip("/")
         rel = "story/index.html" if rel in ("story", "story/") else rel
