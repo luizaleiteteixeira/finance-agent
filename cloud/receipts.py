@@ -46,7 +46,8 @@ def listing(db):
     rows = db.select("receipts", f"select={FIELDS}&order=date.desc.nullslast,created_at.desc&limit=500")
     for r in rows:
         r["total"] = f"{float(r['total']):.2f}" if r.get("total") is not None else None
-    return {"receipts": rows, "breakdown": breakdown(rows), "demo": False}
+    groups = {g["product"]: g["grp"] for g in db.select("receipt_product_groups", "select=product,grp&limit=5000")}
+    return {"receipts": rows, "breakdown": breakdown(rows), "groups": groups, "demo": False}
 
 
 def demo():
@@ -56,7 +57,22 @@ def demo():
         rows.append({"id": f.stem, "store": r["store"], "date": r["date"], "currency": r["currency"], "total": r["total"],
                      "discount": "0.00", "tax": "0.00", "items": [{**i, "quantity": float(i["quantity"])} for i in r["items"]],
                      "checked": True, "note": None})
-    return {"receipts": rows, "breakdown": breakdown(rows), "demo": True}
+    return {"receipts": rows, "breakdown": breakdown(rows), "groups": {}, "demo": True}
+
+
+def set_group(db, uid, body):
+    """What some products count as ("Presunto"), for every receipt now and later; an empty group undoes it."""
+    products = body.get("products")
+    if not isinstance(products, list) or not 0 < len(products) <= 200:
+        raise ValueError("Choose the products to group.")
+    keys = sorted({same(p)[:80] for p in products if same(p)})
+    group = " ".join(str(body.get("group") or "").split())[:60]
+    if group:
+        db.upsert("receipt_product_groups", [{"user_id": uid, "product": k, "grp": group} for k in keys], "user_id,product")
+    else:
+        for k in keys:
+            db.delete("receipt_product_groups", "product=eq." + q(k))
+    return {"ok": True, "products": len(keys), "group": group or None}
 
 
 def _id(receipt_id):

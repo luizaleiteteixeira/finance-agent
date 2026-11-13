@@ -38,7 +38,8 @@ Everything below works with made-up data, so you never need to upload anything o
    week").
 8. **Receipts** (top of the page): add the two sample receipts. Each one says **✓ adds up** when the products
    equal the printed total. **What** lists every product month by month, with kilos and the price per kilo for
-   products sold by weight; type "banana" to add up every kind of banana. Open one → **Edit**, rename the store, and add the other one again: it comes in with
+   products sold by weight; type "banana" to add up every kind of banana.
+   Click **✎ count as…** on a product to group it with others (e.g. two brands of ham as "Presunto"). Open one → **Edit**, rename the store, and add the other one again: it comes in with
    your name.
 9. **My data:** every transaction, changeable at any time. Try a travel expense's **Trip: [month]**, the
    **Marketplace purchases** filter, and **+ New category…** in any category menu.

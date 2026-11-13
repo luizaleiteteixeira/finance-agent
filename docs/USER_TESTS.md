@@ -164,3 +164,9 @@ and how many rules it learned.
    prints it and worked out by the code (total ÷ weight) when it doesn't; grams become kilos. The **What** card
    lists every product, one column per month: the amount spent, the kilos for products sold by weight, and the
    average price per kilo. Typing "banana" filters the list and adds every kind of banana into one row.
+   **Same day, from me: "count as".** I bought "rondelli presunto e mussarela" and ham from two brands, and I
+   want them all to count as "Presunto". On any product in **What**, ✎ → "Count as: Presunto". Every receipt
+   with that product, now and later, adds up in one line that lists what it includes. Typing an existing name
+   adds a product to that group, and ✎ on a group renames or undoes it. The names on the receipts don't
+   change; the grouping lives in its own table (`receipt_product_groups`, forced RLS). The **Edit** form also
+   takes the unit (un, kg, L), for when the AI misreads it.

@@ -9,7 +9,7 @@ their statements. This page lists what protects that data, what was reviewed, an
 |---|---|---|
 | The synthetic demo persona | anyone | it is synthetic and read-only (`GuestStore`) |
 | My accounts, uploaded transactions and statements, decisions, memory rules, rules of thumb, plan, questions | only me | Postgres Row Level Security, forced, one policy per operation (`cloud/schema.sql`, `cloud/schema_v2.sql`) |
-| My receipts (store, date, products and prices read from a photo), and the store and product names I corrected | only me | the same forced RLS, own rows only (`cloud/schema_v6.sql`, `cloud/schema_v7.sql`) |
+| My receipts (store, date, products and prices read from a photo), the store and product names I corrected, and my product groups | only me | the same forced RLS, own rows only (`cloud/schema_v6.sql`, `cloud/schema_v7.sql`, `cloud/schema_v8.sql`) |
 | Today's total model spend across users | signed-in users (one number, no rows) | `app_spend_today()`, a deliberate SECURITY DEFINER function |
 
 - The server holds **no privileged database key**. Every request carries the user's own access token; Supabase Auth

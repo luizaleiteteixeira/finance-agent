@@ -103,6 +103,8 @@ class handler(BaseHTTPRequestHandler):
                     return self._json(200, rc.listing(db))
                 if path == "/api/receipts/upload" and method == "POST":
                     return self._json(200, rc.add(db, uid, raw, self.headers.get("X-Image-Type", "")))
+                if path == "/api/receipts/group" and method == "POST":
+                    return self._json(200, rc.set_group(db, uid, json.loads(raw or b"{}") or {}))
                 if path == "/api/receipts/update" and method == "POST":
                     return self._json(200, rc.update(db, uid, json.loads(raw or b"{}") or {}))
                 if path == "/api/receipts/delete" and method == "POST":

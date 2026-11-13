@@ -80,7 +80,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const SYM = {BRL: "R$ ", USD: "$", EUR: "€"};
 const money = (v, cur) => (SYM[cur] || cur + " ") + Number(v).toLocaleString(cur === "BRL" ? "pt-BR" : "en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-let SB = null, SESSION = null, R = null, productQuery = "", busy = "", editing = null, draft = null;
+let SB = null, SESSION = null, R = null, productQuery = "", busy = "", editing = null, draft = null, grouping = null;
 const open = new Set();   // receipts left open, kept open across redraws
 let howtoOpen = null;
 document.addEventListener("toggle", e => { if (e.target.id === "howtoBox") howtoOpen = e.target.open; }, true);
@@ -149,9 +149,11 @@ function render() {
   const howto = `<details class="howto" id="howtoBox" ${howtoOpen ? "open" : ""}><summary>ⓘ How to use this page</summary><ul>
     <li><b>Add:</b> “+ Add receipt photos”: photos (JPG, PNG, HEIC from iPhone) or PDFs, one receipt per file, up to 10 at a time. On a phone you can take the photo right there.</li>
     <li><b>✓ adds up</b> means the products, minus discounts, plus tax, equal the printed total. <b>⚠ check</b> means they don't: open the receipt and fix what was misread.</li>
-    <li><b>Edit:</b> open a receipt (click it) → Edit: store, date, products (add or remove lines), discount, tax and total. Save checks the sum again.</li>
+    <li><b>Edit:</b> if the AI misread something, open the receipt (click it) → Edit: store, date, products (name, quantity, unit: un, kg or L, total; add or remove lines), discount, tax and total. Save checks the sum again.</li>
     <li><b>It learns:</b> rename a store and every receipt from it (and the next ones) gets your name; rename a product and your other receipts and the next ones follow.</li>
-    <li><b>Where</b> (stores), <b>By month</b> and <b>What</b> (every product, times bought, quantity, total; search by name) add up all your receipts.</li>
+    <li><b>Where</b> (stores) and <b>By month</b> add up all your receipts.</li>
+    <li><b>What:</b> every product, one column per month, with kilos and the price per kilo for products sold by weight. Type in the box to filter (e.g. banana).</li>
+    <li><b>Count as…</b> (✎ on a product): group products that are the same thing for you, e.g. two brands of ham and a ham-and-cheese pasta all as “Presunto”. They add up in one line, in all your receipts and the next ones. ✎ on a group renames or undoes it.</li>
     <li>The photo is not kept, only what was read, in your account. <b>Delete this receipt</b> removes it.</li></ul></details>`;
   $("main").innerHTML = howto + upload + (R.receipts.length ? `
     <div class="stats">
@@ -262,9 +264,12 @@ function productTable(receipts, query) {
   for (const r of receipts) {
     const m = r.date ? r.date.slice(0, 7) : null;
     for (const it of r.items) {
-      if (q && !same(it.name).includes(q)) continue;
-      const key = r.currency + "|" + same(it.name), u = unitOf(it);
-      const row = rows.get(key) || {name: it.name, cur: r.currency, unit: u, total: 0, qty: 0, times: 0, months: {}};
+      const grp = (R.groups || {})[same(it.name)];
+      if (q && !same(it.name).includes(q) && !(grp && same(grp).includes(q))) continue;
+      const key = r.currency + "|" + (grp ? "G:" + same(grp) : same(it.name)), u = unitOf(it);
+      const row = rows.get(key) || {key, name: grp || it.name, group: grp || null, members: new Set(), cur: r.currency, unit: u, total: 0, qty: 0, times: 0, months: {}};
+      if (row.unit !== u) row.unit = "mixed";   // a group of products sold by the kilo and by the unit
+      row.members.add(it.name);
       row.total += +it.total; row.qty += +it.quantity; row.times++;
       if (m) { const c = row.months[m] || {total: 0, qty: 0}; c.total += +it.total; c.qty += +it.quantity; row.months[m] = c; }
       rows.set(key, row);
@@ -272,15 +277,20 @@ function productTable(receipts, query) {
   }
   const list = [...rows.values()].sort((a, b) => b.total - a.total);
   if (!list.length) return {html: `<p class="why">${q ? "No product matches." : "No products yet."}</p>`};
-  const cell = (c, unit, cur) => c ? `${money(c.total, cur)}${unit !== "un" ? `<div class="why">${qtyText(c.qty, unit)}</div>` : c.qty > 1 ? `<div class="why">${qtyText(c.qty, unit)}</div>` : ""}` : `<span class="why">—</span>`;
-  const avg = r => r.unit !== "un" && r.qty ? `${money(r.total / r.qty, r.cur)}/${r.unit}` : r.qty ? `${money(r.total / r.qty, r.cur)}/un` : "";
+  const cell = (c, unit, cur) => c ? `${money(c.total, cur)}${unit === "mixed" ? "" : unit !== "un" || c.qty > 1 ? `<div class="why">${qtyText(c.qty, unit)}</div>` : ""}` : `<span class="why">—</span>`;
+  const avg = r => r.unit === "mixed" || !r.qty ? "" : `${money(r.total / r.qty, r.cur)}/${r.unit === "l" ? "L" : r.unit}`;
+  const canEdit = SESSION && !R.demo;
   const head = `<tr><th>Product</th>${months.map(m => `<th class="n">${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}</th>`).join("")}<th class="n">Total</th><th class="n">Avg price</th></tr>`;
-  const line = (r, bold) => `<tr${bold ? ' style="font-weight:600;background:var(--accent-soft)"' : ""}><td>${esc(r.name)}${r.times > 1 && !bold ? ` <span class="why">×${r.times}</span>` : ""}</td>
+  const line = (r, bold) => `<tr${bold ? ' style="font-weight:600;background:var(--accent-soft)"' : ""}><td>${r.group && !bold ? "<b>" + esc(r.name) + "</b>" : esc(r.name)}${r.times > 1 && !bold ? ` <span class="why">×${r.times}</span>` : ""}
+      ${r.group && !bold ? `<div class="why">${[...r.members].map(esc).join(" · ")}</div>` : ""}
+      ${canEdit && !bold ? `<button class="act" data-group="${esc(r.key)}" title="What this counts as: group it with other products" aria-label="Group ${esc(r.name)}" style="padding:1px 7px;margin-top:3px;font-size:12px">✎ ${r.group ? "group" : "count as…"}</button>` : ""}
+      ${grouping && grouping.key === r.key ? groupForm(r) : ""}</td>
     ${months.map(m => `<td class="n">${cell(r.months[m], r.unit, r.cur)}</td>`).join("")}<td class="n">${cell({total: r.total, qty: r.qty}, r.unit, r.cur)}</td><td class="n">${avg(r)}</td></tr>`;
+  lastRows = list;
   let sum = "";
   const one = new Set(list.map(r => r.cur + r.unit));
   if (q && list.length > 1 && one.size === 1) {   // a kind of product: all its variants added up (e.g. every banana)
-    const t = {name: `All “${query}”`, cur: list[0].cur, unit: list[0].unit, total: 0, qty: 0, times: 0, months: {}};
+    const t = {name: `All “${query}”`, cur: list[0].cur, unit: list[0].unit, total: 0, qty: 0, times: 0, months: {}, members: new Set()};
     for (const r of list) { t.total += r.total; t.qty += r.qty; for (const [m, c] of Object.entries(r.months)) {
       const x = t.months[m] || {total: 0, qty: 0}; x.total += c.total; x.qty += c.qty; t.months[m] = x; } }
     sum = line(t, true);
@@ -289,6 +299,36 @@ function productTable(receipts, query) {
   return {html: `<div style="overflow-x:auto"><table>${head}${sum}${list.map(r => line(r)).join("")}</table></div>
     ${older ? `<p class="why">Columns show the last 6 months; Total and Avg price include every receipt.</p>` : ""}`};
 }
+
+// ---- What a product counts as: "Rondelli presunto e mussarela" and two brands of ham can all count as
+// "Presunto", added up month by month. Applies to every receipt with that product, now and later.
+let lastRows = [];
+function groupForm(r) {
+  const names = [...new Set(Object.values(R.groups || {}))].sort();
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+    <span class="why">${r.group ? "Group name" : "Count as"}</span>
+    <input id="grpName" list="grpList" value="${esc(r.group || "")}" maxlength="60" placeholder="e.g. Presunto" style="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);min-width:160px">
+    <datalist id="grpList">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    <button class="act primary" data-group-save>Save</button>
+    ${r.group ? `<button class="act" data-group-undo>Undo the group</button>` : ""}
+    <button class="act" data-group-cancel>Cancel</button>
+    <span class="why" style="flex-basis:100%">${r.group ? "Renaming changes it for every product in the group." : "Type a name you already use to add this product to that group."} It applies to all your receipts, and the next ones.</span></div>`;
+}
+document.addEventListener("click", async e => {
+  const g = e.target.closest("[data-group]");
+  if (g) { grouping = {key: g.dataset.group}; render(); const i = $("grpName"); if (i) i.focus(); return; }
+  if (e.target.closest("[data-group-cancel]")) { grouping = null; return render(); }
+  const save = e.target.closest("[data-group-save]"), undo = e.target.closest("[data-group-undo]");
+  if (!(save || undo) || !grouping) return;
+  const row = lastRows.find(r => r.key === grouping.key); if (!row) return;
+  const group = undo ? "" : $("grpName").value.trim();
+  if (save && !group) return toast("Type what this counts as");
+  try {
+    await api("/api/receipts/group", {method: "POST", body: JSON.stringify({products: [...row.members], group}), headers: {"Content-Type": "application/json"}});
+    grouping = null; toast(group ? `Counted as “${group}” in all your receipts` : "Group undone"); await load();
+  } catch (err) { toast("Error: " + err.message); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "grpName") { e.preventDefault(); document.querySelector("[data-group-save]")?.click(); } });
 
 async function load() { R = await api("/api/receipts"); render(); }
 (async () => {

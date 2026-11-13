@@ -120,14 +120,11 @@ class TestOnline(unittest.TestCase):
         fake.delete.assert_not_called()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ReceiptsDb:
     """An in-memory stand-in for the few PostgREST queries cloud/receipts.py makes (one user)."""
     def __init__(self):
-        self.t = {"receipts": [], "receipt_store_names": [], "receipt_item_names": [], "usage": []}
+        self.t = {"receipts": [], "receipt_store_names": [], "receipt_item_names": [], "receipt_product_groups": [], "usage": []}
 
     def _filter(self, table, query):
         import urllib.parse
@@ -156,6 +153,10 @@ class ReceiptsDb:
 
     def rpc(self, fn):
         return 0
+
+    def delete(self, table, query):
+        gone = self._filter(table, query)
+        self.t[table] = [r for r in self.t[table] if r not in gone]
 
 
 class TestEditAndLearn(unittest.TestCase):
@@ -211,3 +212,22 @@ class TestRetrieval(unittest.TestCase):
         self.assertIn("my_similar_answers", prompt)
         self.assertIn("SIMILAR PAST ANSWERS", system_prompt(None, True))
         self.assertNotIn("SIMILAR PAST ANSWERS", system_prompt(None, False))
+
+
+class TestGroups(unittest.TestCase):
+    setUp, tearDown, add = TestEditAndLearn.setUp, TestEditAndLearn.tearDown, TestEditAndLearn.add
+
+    def test_products_count_as_a_group_in_every_receipt_and_can_be_undone(self):
+        self.add()
+        out = self.rc.set_group(self.db, "user-a", {"products": ["Pão Francês KG", "CAFE COM LEITE"], "group": " Padaria "})
+        self.assertEqual((out["products"], out["group"]), (2, "Padaria"))
+        groups = self.rc.listing(self.db)["groups"]
+        self.assertEqual(groups, {"PAO FRANCES KG": "Padaria", "CAFE COM LEITE": "Padaria"})   # however it was written
+        self.rc.set_group(self.db, "user-a", {"products": ["PAO FRANCES KG"], "group": ""})
+        self.assertEqual(self.rc.listing(self.db)["groups"], {"CAFE COM LEITE": "Padaria"})
+        with self.assertRaises(ValueError):
+            self.rc.set_group(self.db, "user-a", {"products": [], "group": "x"})
+
+
+if __name__ == "__main__":
+    unittest.main()
