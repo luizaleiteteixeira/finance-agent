@@ -169,4 +169,5 @@ and how many rules it learned.
    with that product, now and later, adds up in one line that lists what it includes. Typing an existing name
    adds a product to that group, and ✎ on a group renames or undoes it. The names on the receipts don't
    change; the grouping lives in its own table (`receipt_product_groups`, forced RLS). The **Edit** form also
-   takes the unit (un, kg, L), for when the AI misreads it.
+   takes the unit (un, kg, L), for when the AI misreads it. Also from me: receipts can be **dragged** onto the page
+   or **pasted** (⌘V, e.g. a screenshot), with no file dialog.

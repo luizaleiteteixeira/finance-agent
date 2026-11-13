@@ -54,7 +54,8 @@
   .badge { font-size: 11.5px; padding: 1px 7px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
   .banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
-  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; transition: background .1s, border-color .1s; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
   input[type=search] { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); width: 100%; margin-bottom: 8px; }
   .howto { background: var(--accent-soft); border-radius: 10px; padding: 8px 14px; margin-bottom: 14px; font-size: 13.5px; }
   .howto summary { cursor: pointer; color: var(--accent); font-weight: 600; }
@@ -140,14 +141,15 @@ function render() {
   const B = R.breakdown, curs = [...new Set(R.receipts.map(r => r.currency))];
   const totals = curs.map(c => money(R.receipts.filter(r => r.currency === c).reduce((a, r) => a + +(r.total || 0), 0), c)).join(" · ");
   const upload = SESSION
-    ? `<div class="card drop"><label class="act primary" style="display:inline-block">${busy || "+ Add receipt photos"}
+    ? `<div class="card drop" id="dropZone"><label class="act primary" style="display:inline-block">${busy || "+ Add receipt photos"}
          <input id="pick" type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" multiple hidden ${busy ? "disabled" : ""}></label>
-         <p class="why" style="margin:8px 0 0">Photos (JPG, PNG, HEIC from iPhone) or PDFs of notas fiscais. One receipt per file, flat and well lit. Up to 10 at a time.</p></div>`
+         <p style="margin:8px 0 0">${busy ? "" : "or <b>drag photos here</b> (anywhere on the page), or <b>paste</b> a screenshot with ⌘V / Ctrl+V"}</p>
+         <p class="why" style="margin:4px 0 0">Photos (JPG, PNG, HEIC from iPhone) or PDFs of notas fiscais. One receipt per file, flat and well lit. Up to 10 at a time.</p></div>`
     : `<div class="banner">These are four made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
   const P = productTable(R.receipts, productQuery);
   if (howtoOpen === null) { let seen = true; try { seen = localStorage.getItem("howto:receipts") === "1"; localStorage.setItem("howto:receipts", "1"); } catch (e) {} howtoOpen = !seen; }
   const howto = `<details class="howto" id="howtoBox" ${howtoOpen ? "open" : ""}><summary>ⓘ How to use this page</summary><ul>
-    <li><b>Add:</b> “+ Add receipt photos”: photos (JPG, PNG, HEIC from iPhone) or PDFs, one receipt per file, up to 10 at a time. On a phone you can take the photo right there.</li>
+    <li><b>Add:</b> “+ Add receipt photos”, or <b>drag</b> photos onto the page, or <b>paste</b> a screenshot (⌘V / Ctrl+V). Photos (JPG, PNG, HEIC from iPhone) or PDFs, one receipt per file, up to 10 at a time. On a phone you can take the photo right there.</li>
     <li><b>✓ adds up</b> means the products, minus discounts, plus tax, equal the printed total. <b>⚠ check</b> means they don't: open the receipt and fix what was misread.</li>
     <li><b>Edit:</b> if the AI misread something, open the receipt (click it) → Edit: store, date, products (name, quantity, unit: un, kg or L, total; add or remove lines), discount, tax and total. Save checks the sum again.</li>
     <li><b>It learns:</b> rename a store and every receipt from it (and the next ones) gets your name; rename a product and your other receipts and the next ones follow.</li>
@@ -238,6 +240,29 @@ document.addEventListener("click", async e => {
   }
 });
 document.addEventListener("change", e => { if (e.target.id === "pick" && e.target.files.length) upload(e.target.files); });
+// Drag and drop anywhere on the page, or paste a screenshot (⌘V): no file dialog needed.
+const receiptFile = f => /^image\//.test(f.type) || f.type === "application/pdf" || /\.(hei[cf]|pdf|jpe?g|png|webp)$/i.test(f.name);
+let dragDepth = 0;
+function canDrop() { return SESSION && R && !R.demo && !busy; }
+document.addEventListener("dragenter", e => { if (!canDrop() || ![...e.dataTransfer.types].includes("Files")) return;
+  e.preventDefault(); dragDepth++; $("dropZone")?.classList.add("over"); });
+document.addEventListener("dragover", e => { if (canDrop() && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("dropZone")?.classList.remove("over"); } });
+document.addEventListener("drop", e => {
+  if (![...(e.dataTransfer?.types || [])].includes("Files")) return;
+  e.preventDefault(); dragDepth = 0; $("dropZone")?.classList.remove("over");
+  if (!canDrop()) return toast(SESSION ? "Wait for the current upload to finish" : "Sign in to add your own receipts");
+  const files = [...e.dataTransfer.files].filter(receiptFile);
+  if (!files.length) return toast("Drop photos (JPG, PNG, HEIC) or PDFs");
+  upload(files);
+});
+document.addEventListener("paste", e => {
+  if (!canDrop() || /input|textarea/i.test(e.target.tagName)) return;
+  const files = [...(e.clipboardData?.files || [])].filter(receiptFile);
+  if (!files.length) return;
+  e.preventDefault();
+  upload(files.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], `pasted-${Date.now()}-${i}.png`, {type: f.type || "image/png"})));
+});
 document.addEventListener("click", e => {   // back to the main app, on the chosen view
   const g = e.target.closest("[data-go]"); if (!g) return;
   try { localStorage.setItem("dataset", g.dataset.go); } catch (err) {}

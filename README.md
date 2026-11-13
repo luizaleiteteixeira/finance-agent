@@ -36,7 +36,7 @@ Everything below works with made-up data, so you never need to upload anything o
    you filed those (retrieval of your own past answers). That is the point of the project.
 7. **Home:** this month against your usual, where it went, **My charts** (ready-made, or ask "Supermarkets by
    week").
-8. **Receipts** (top of the page): add the two sample receipts. Each one says **✓ adds up** when the products
+8. **Receipts** (top of the page): add the two sample receipts (button, drag them onto the page, or paste with ⌘V). Each one says **✓ adds up** when the products
    equal the printed total. **What** lists every product month by month, with kilos and the price per kilo for
    products sold by weight; type "banana" to add up every kind of banana.
    Click **✎ count as…** on a product to group it with others (e.g. two brands of ham as "Presunto"). Open one → **Edit**, rename the store, and add the other one again: it comes in with
