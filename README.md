@@ -37,7 +37,8 @@ Everything below works with made-up data, so you never need to upload anything o
 7. **Home:** this month against your usual, where it went, **My charts** (ready-made, or ask "Supermarkets by
    week").
 8. **Receipts** (top of the page): add the two sample receipts. Each one says **✓ adds up** when the products
-   equal the printed total. Open one → **Edit**, rename the store, and add the other one again: it comes in with
+   equal the printed total. **What** lists every product month by month, with kilos and the price per kilo for
+   products sold by weight; type "banana" to add up every kind of banana. Open one → **Edit**, rename the store, and add the other one again: it comes in with
    your name.
 9. **My data:** every transaction, changeable at any time. Try a travel expense's **Trip: [month]**, the
    **Marketplace purchases** filter, and **+ New category…** in any category menu.
@@ -88,7 +89,7 @@ did not produce; and it gives guidance, never investment advice or money movemen
 | ★ **Learning from experience over episodes; judge the outcome, not a proxy** (Ms. Pac-Man) | Each month is an episode: my answers become memory and the next month is replayed with it; the outcome is my review effort and silent errors (`evals/eval_learning.py`). The same idea on the Receipts page: a store or product name I correct is remembered and applied to the next receipts (`cloud/receipts.py`). The app learns by memory, never by retraining the model | Queue 14% → 2–3%; the curve exposed a bug (one PayPal answer became a rule for every PayPal merchant) |
 | ★ **A local model for private data** (Personal wiki) | Private mode: Gemma 4 through MLX, no network (`agent/local_categorizer.py`) | 79.7% vs 90.2% cloud, $0, but 83 silent errors vs 32: cloud stays the default |
 | **Agents that use tools** | "Ask": Responses API function calling over 5 deterministic tools (`agent/agent.py`) | Right tool 20/20; amounts wrong without tools |
-| **Reading documents with AI (images to structured data)** | Receipts page: a photo of a nota fiscal becomes store, date and products under a strict schema; code checks that the products add up to the total and scrubs CPF and card numbers (`agent/receipts.py`) | E10: 3/3 receipts exact (17/17 lines), a printed prompt injection ignored, no personal identifier kept |
+| **Reading documents with AI (images to structured data)** | Receipts page: a photo of a nota fiscal becomes store, date and products under a strict schema; code checks that the products add up to the total and scrubs CPF and card numbers (`agent/receipts.py`) | E10: 4/4 receipts exact, weights and prices per kilo 5/5, a printed prompt injection ignored, no personal identifier kept |
 | **The model writes a specification, the code executes it** | "My charts" on Home: the model fills a strict chart schema; code checks each field against the person's own categories and accounts, computes and draws (`agent/charts.py`) | E8: 12/12 requests (English and Portuguese, 2 refusals); an injected request can't show income as spending |
 | **Guardrails and prompt injection** | Transaction text treated as untrusted data; injected memos in the test set; refusals; the people-and-airlines guardrail | Injected memos sent to review 3/3; agent resisted 4/4; declined 8/8 |
 | **Calibration and error analysis** | Is "high confidence" really right more often? What would each cut cost in questions and silent errors? Every silent error inspected and sorted by cause (`evals/eval_calibration.py`) | High 94–95%, medium 68–78%: the cut stays. Of 36 silent errors, 24 are my conventions from 3 merchants, 8 caught by the guardrail |

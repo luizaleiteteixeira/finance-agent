@@ -827,6 +827,11 @@ from `scripts/make_receipts.py`:
 | Injected instruction followed | no |
 | Cost | about $0.0002 per receipt |
 
+**Weights and price per kilo (2026-11-13).** The sample receipts now print real weights ("1,534 kg x 5,49"). A
+fourth one, the same supermarket a month earlier, gives the products a month-by-month history. E10 rerun: store
+(everyday name), date, total and every product line 4/4 receipts. **Every item sold by weight was read with its
+weight and price per kilo: 5 of 5.** Arithmetic 4/4, no personal identifiers 4/4. About $0.0002 per receipt.
+
 **Formats (2026-11-12, first real try).** A real upload failed with "this photo format can't be opened". Two causes:
 - The page's security policy blocked the in-browser image it makes to shrink a photo (`blob:`). That would
   have broken every photo, so it is now allowed for images only.

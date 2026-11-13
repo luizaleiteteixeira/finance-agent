@@ -159,3 +159,8 @@ and how many rules it learned.
    renamed is applied to every receipt read with that name and to the next ones, and a product renamed ("PAO
    FRANCES KG" → "Pão francês") is applied to my other receipts and to the next ones. The AI is also asked for
    the store's everyday name (nome fantasia), without LTDA, S.A. and the like.
+   **2026-11-13, my father: "the weight and the price per kilo, and how much banana I bought each month."** Each
+   product now keeps its unit (unit, kg or litre) and the price per unit. The price is copied when the receipt
+   prints it and worked out by the code (total ÷ weight) when it doesn't; grams become kilos. The **What** card
+   lists every product, one column per month: the amount spent, the kilos for products sold by weight, and the
+   average price per kilo. Typing "banana" filters the list and adds every kind of banana into one row.
