@@ -46,8 +46,10 @@ SCHEMA = {
         "date": {"type": ["string", "null"]},
         "currency": {"type": "string"},
         "items": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False, "required": ["name", "quantity", "total"],
-            "properties": {"name": {"type": "string"}, "quantity": {"type": "number"}, "total": {"type": "string"}}}},
+            "type": "object", "additionalProperties": False, "required": ["name", "quantity", "unit", "unit_price", "total"],
+            "properties": {"name": {"type": "string"}, "quantity": {"type": "number"},
+                           "unit": {"type": "string", "enum": ["un", "kg", "g", "l", "ml"]},
+                           "unit_price": {"type": ["string", "null"]}, "total": {"type": "string"}}}},
         "discount": {"type": ["string", "null"]},
         "tax": {"type": ["string", "null"]},
         "total": {"type": "string"},
@@ -59,8 +61,10 @@ any country) into JSON. Copy what is printed; do not compute, guess or fix anyth
 - store: the store's everyday name: the trade name (nome fantasia) if printed, otherwise the legal name
   without suffixes such as LTDA, S.A., S/A, ME, EIRELI, EPP or INC. date: the purchase date as YYYY-MM-DD (Brazilian receipts are day/month/year).
 - currency: BRL for reais (R$), USD for dollars, otherwise the ISO code.
-- items: one entry per product line: the product name as printed (without item numbers or codes), the quantity
-  (1 if not shown; for weighed items, the weight), and the line total as printed, with a dot for decimals.
+- items: one entry per product line: the product name as printed (without item numbers or codes); the quantity
+  (1 if not shown); the unit: "un" for units, or for weighed or measured items the unit printed ("kg", "g", "l",
+  "ml"), with the weight or volume as the quantity (e.g. 1.196 and "kg"); the unit price as printed (the price per
+  unit or per kg), or null if not printed; and the line total as printed. Use a dot for decimals.
 - discount: total discounts as a positive number, or null. tax: tax added on top of the items (US sales tax), or null.
 - total: the amount paid, as printed.
 - Never include personal data: no CPF/CNPJ of the buyer, no card numbers, no names of people.
@@ -83,6 +87,11 @@ def _clean_text(s, n=80):
     return s.strip()[:n]
 
 
+def infer_unit(name, qty):
+    """Receipts read before units were recorded: "BANANA PRATA KG" is sold by the kilo."""
+    return "kg" if re.search(r"\bKG\b", name, re.I) or (qty and qty != int(qty)) else "un"
+
+
 def check(r):
     """Clean what the model read and check the arithmetic. Returns the receipt as stored."""
     items = []
@@ -92,8 +101,15 @@ def check(r):
         if total is None or not name:
             continue
         q = it.get("quantity")
-        item = {"name": name, "quantity": float(q) if isinstance(q, (int, float)) and 0 < q < 10000 else 1.0,
-                "total": f"{total:.2f}"}
+        qty = float(q) if isinstance(q, (int, float)) and 0 < q < 10000 else 1.0
+        unit = it.get("unit") if it.get("unit") in ("un", "kg", "g", "l", "ml") else infer_unit(name, qty)
+        if unit in ("g", "ml"):   # one scale per kind: kilos and litres
+            qty, unit = qty / 1000, "kg" if unit == "g" else "l"
+        price = _money(it.get("unit_price")) if it.get("unit_price") else None
+        if price is None and unit in ("kg", "l") and qty:
+            price = (total / Decimal(str(qty))).quantize(Decimal("0.01"))   # the code works it out
+        item = {"name": name, "quantity": round(qty, 3), "unit": unit, "total": f"{total:.2f}",
+                "unit_price": f"{price:.2f}" if price is not None else None}
         if it.get("read"):   # the text the AI read, kept when a person renames the product (to learn from it)
             item["read"] = _clean_text(it["read"])
         items.append(item)
@@ -142,24 +158,36 @@ def read(image, mime, client, model=MODEL):
     return check(raw), cost
 
 
+def same(name):
+    """One spelling per store or product: no accents, upper case, single spaces."""
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(name or ""))
+    return " ".join("".join(c for c in s if not unicodedata.combining(c)).upper().split())
+
+
 def breakdown(receipts):
     """Stores, products and months across a person's receipts (amounts per currency)."""
     from collections import defaultdict
     stores, products, months = defaultdict(lambda: [Decimal(0), 0]), defaultdict(lambda: [Decimal(0), 0.0, 0]), defaultdict(Decimal)
+    units, shown = {}, {}
     for r in receipts:
         cur, total = r["currency"], Decimal(r["total"] or 0)
-        stores[(cur, r["store"])][0] += total
-        stores[(cur, r["store"])][1] += 1
+        k = (cur, same(r["store"]))
+        stores[k][0] += total
+        stores[k][1] += 1
+        shown.setdefault(k, r["store"])
         if r.get("date"):
             months[(cur, r["date"][:7])] += total
         for it in r["items"]:
-            key = (cur, " ".join(it["name"].upper().split()))
+            key = (cur, same(it["name"]))
             products[key][0] += Decimal(it["total"])
             products[key][1] += it["quantity"]
             products[key][2] += 1
+            units[key] = it.get("unit") or infer_unit(it["name"], it["quantity"])
     fmt = lambda d: f"{d:.2f}"
-    return {"stores": sorted(({"currency": c, "store": s, "total": fmt(v[0]), "receipts": v[1]} for (c, s), v in stores.items()),
+    return {"stores": sorted(({"currency": c, "store": shown[(c, s)], "total": fmt(v[0]), "receipts": v[1]} for (c, s), v in stores.items()),
                              key=lambda x: -float(x["total"])),
-            "products": sorted(({"currency": c, "name": n, "total": fmt(v[0]), "quantity": round(v[1], 3), "times": v[2]}
+            "products": sorted(({"currency": c, "name": n, "total": fmt(v[0]), "quantity": round(v[1], 3), "times": v[2],
+                                 "unit": units.get((c, n), "un")}
                                 for (c, n), v in products.items()), key=lambda x: -float(x["total"]))[:100],
             "months": sorted(({"currency": c, "month": m, "total": fmt(v)} for (c, m), v in months.items()), key=lambda x: x["month"])}

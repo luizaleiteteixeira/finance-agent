@@ -143,8 +143,8 @@ function render() {
     ? `<div class="card drop"><label class="act primary" style="display:inline-block">${busy || "+ Add receipt photos"}
          <input id="pick" type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" multiple hidden ${busy ? "disabled" : ""}></label>
          <p class="why" style="margin:8px 0 0">Photos (JPG, PNG, HEIC from iPhone) or PDFs of notas fiscais. One receipt per file, flat and well lit. Up to 10 at a time.</p></div>`
-    : `<div class="banner">These are three made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
-  const prods = B.products.filter(p => !productQuery || p.name.toLowerCase().includes(productQuery));
+    : `<div class="banner">These are four made-up receipts, so you can see how it works. <a href="/">Sign in or create a free account</a> on the main page, then come back to read your own.</div>`;
+  const P = productTable(R.receipts, productQuery);
   if (howtoOpen === null) { let seen = true; try { seen = localStorage.getItem("howto:receipts") === "1"; localStorage.setItem("howto:receipts", "1"); } catch (e) {} howtoOpen = !seen; }
   const howto = `<details class="howto" id="howtoBox" ${howtoOpen ? "open" : ""}><summary>ⓘ How to use this page</summary><ul>
     <li><b>Add:</b> “+ Add receipt photos”: photos (JPG, PNG, HEIC from iPhone) or PDFs, one receipt per file, up to 10 at a time. On a phone you can take the photo right there.</li>
@@ -164,18 +164,16 @@ function render() {
       <div class="card"><h2>Where</h2><p class="note">Spent at each store.</p>${curs.map(c => bars(B.stores.filter(s => s.currency === c), s => `${s.store} (${s.receipts})`, c, curs.length > 1)).join("")}</div>
       <div class="card"><h2>By month</h2><p class="note">Spent on receipts each month.</p>${curs.map(c => bars(B.months.filter(m => m.currency === c), m => `${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}`, c, curs.length > 1)).join("") || '<p class="why">No dates read.</p>'}</div>
     </div>
-    <div class="card"><h2>What</h2><p class="note">Every product, most spent first: how many times it was bought, how much in all.</p>
-      <input type="search" id="pq" placeholder="Find a product (e.g. café, leite)" value="${esc(productQuery)}">
-      <table><tr><th>Product</th><th class="n">Times</th><th class="n">Quantity</th><th class="n">Total</th></tr>
-      ${prods.slice(0, 60).map(p => `<tr><td>${esc(p.name)}</td><td class="n">${p.times}</td><td class="n">${+p.quantity.toFixed(3)}</td><td class="n">${money(p.total, p.currency)}</td></tr>`).join("")}</table>
-      ${prods.length > 60 ? `<p class="why">…and ${prods.length - 60} more. Search to find one.</p>` : ""}</div>
+    <div class="card"><h2>What</h2><p class="note">Every product, month by month: what you spent and, for products sold by weight, how many kilos and the average price per kilo. Most spent first.</p>
+      <input type="search" id="pq" placeholder="Filter, and add up a kind of product: e.g. banana, leite, café" value="${esc(productQuery)}">
+      ${P.html}</div>
     <div class="card"><h2>Receipts</h2>
       ${R.receipts.map(r => `<details data-rid="${esc(r.id)}" ${open.has(r.id) || editing === r.id ? "open" : ""}><summary><b>${esc(r.store)}</b><span class="why">${r.date || "no date"}</span>
           <span>${r.total ? money(r.total, r.currency) : "—"}</span>
           ${r.checked ? `<span class="badge" title="The products add up to the total">✓ adds up</span>` : `<span class="badge warn" title="${esc(r.note)}">⚠ check</span>`}</summary>
         ${r.note ? `<p class="why" style="color:var(--warn)">${esc(r.note)}</p>` : ""}
         ${editing === r.id ? editForm(r) : `<table><tr><th>Product</th><th class="n">Qty</th><th class="n">Total</th></tr>
-          ${r.items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${+(+i.quantity).toFixed(3)}</td><td class="n">${money(i.total, r.currency)}</td></tr>`).join("")}
+          ${r.items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${qtyText(i.quantity, unitOf(i))}${unitOf(i) !== "un" && i.unit_price ? ` <span class="why">× ${money(i.unit_price, r.currency)}/${unitOf(i)}</span>` : ""}</td><td class="n">${money(i.total, r.currency)}</td></tr>`).join("")}
           ${+r.discount ? `<tr><td>Discount</td><td></td><td class="n">−${money(r.discount, r.currency)}</td></tr>` : ""}
           ${+r.tax ? `<tr><td>Tax</td><td></td><td class="n">${money(r.tax, r.currency)}</td></tr>` : ""}</table>
         ${SESSION && !R.demo ? `<div style="display:flex;gap:6px;margin-top:6px"><button class="act" data-edit="${esc(r.id)}">Edit</button>
@@ -193,8 +191,9 @@ function editForm(r) {
       <label class="why">Date ${inp("e-date", d.date, 'type="date"')}</label></div>
     ${r.store_read ? `<label class="why" style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="e-all" ${d.all ? "checked" : ""}>
       If I rename the store: also rename the other receipts read as “${esc(r.store_read)}”, and the next ones</label>` : ""}
-    <table><tr><th>Product</th><th class="n" style="width:80px">Qty</th><th class="n" style="width:110px">Total</th><th style="width:30px"></th></tr>
+    <table><tr><th>Product</th><th class="n" style="width:80px">Qty</th><th style="width:70px">Unit</th><th class="n" style="width:110px">Total</th><th style="width:30px"></th></tr>
       ${d.items.map((i, k) => `<tr data-k="${k}"><td>${inp("e-name", i.name, 'maxlength="80"')}</td><td>${inp("e-qty", i.quantity, 'inputmode="decimal"')}</td>
+        <td><select class="e-unit" style="font:inherit;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text)">${["un", "kg", "l"].map(u => `<option value="${u}" ${unitOf(i) === u ? "selected" : ""}>${u === "l" ? "L" : u}</option>`).join("")}</select></td>
         <td>${inp("e-total", i.total, 'inputmode="decimal"')}</td><td><button class="act" data-rm="${k}" title="Remove this product" aria-label="Remove">✕</button></td></tr>`).join("")}
     </table>
     <div><button class="act" data-add-item>+ Add a product</button></div>
@@ -207,7 +206,8 @@ function readForm() {   // what's typed now, so adding or removing a product kee
   draft = {...draft, store: v("e-store"), date: v("e-date"), discount: v("e-discount"), tax: v("e-tax"), total: v("e-totalpaid"),
            all: !!box.querySelector(".e-all")?.checked,
            items: [...box.querySelectorAll("tr[data-k]")].map(tr => ({...draft.items[+tr.dataset.k], name: tr.querySelector(".e-name").value,
-             quantity: parseFloat(String(tr.querySelector(".e-qty").value).replace(",", ".")) || 1, total: tr.querySelector(".e-total").value}))};
+             quantity: parseFloat(String(tr.querySelector(".e-qty").value).replace(",", ".")) || 1, unit: tr.querySelector(".e-unit").value,
+             unit_price: null, total: tr.querySelector(".e-total").value}))};
 }
 document.addEventListener("toggle", e => { const d = e.target.closest && e.target.closest("details[data-rid]"); if (!d) return;
   if (d.open) open.add(d.dataset.rid); else open.delete(d.dataset.rid); }, true);
@@ -251,6 +251,44 @@ document.addEventListener("click", async e => {
   try { await api("/api/receipts/delete", {method: "POST", body: JSON.stringify({id: d.dataset.del}), headers: {"Content-Type": "application/json"}}); toast("Deleted"); await load(); }
   catch (err) { toast("Error: " + err.message); }
 });
+
+// ---- What: every product, month by month (computed here from the receipts; nothing is estimated) ---------
+const same = x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+const unitOf = i => i.unit || (/\bKG\b/i.test(i.name) || (i.quantity % 1 !== 0) ? "kg" : "un");
+const qtyText = (q, u) => u === "kg" ? `${(+q).toLocaleString("pt-BR", {maximumFractionDigits: 3})} kg` : u === "l" ? `${+q.toFixed(2)} L` : `${+q.toFixed(2)} un`;
+function productTable(receipts, query) {
+  const months = [...new Set(receipts.filter(r => r.date).map(r => r.date.slice(0, 7)))].sort().slice(-6);
+  const rows = new Map(), q = same(query);
+  for (const r of receipts) {
+    const m = r.date ? r.date.slice(0, 7) : null;
+    for (const it of r.items) {
+      if (q && !same(it.name).includes(q)) continue;
+      const key = r.currency + "|" + same(it.name), u = unitOf(it);
+      const row = rows.get(key) || {name: it.name, cur: r.currency, unit: u, total: 0, qty: 0, times: 0, months: {}};
+      row.total += +it.total; row.qty += +it.quantity; row.times++;
+      if (m) { const c = row.months[m] || {total: 0, qty: 0}; c.total += +it.total; c.qty += +it.quantity; row.months[m] = c; }
+      rows.set(key, row);
+    }
+  }
+  const list = [...rows.values()].sort((a, b) => b.total - a.total);
+  if (!list.length) return {html: `<p class="why">${q ? "No product matches." : "No products yet."}</p>`};
+  const cell = (c, unit, cur) => c ? `${money(c.total, cur)}${unit !== "un" ? `<div class="why">${qtyText(c.qty, unit)}</div>` : c.qty > 1 ? `<div class="why">${qtyText(c.qty, unit)}</div>` : ""}` : `<span class="why">—</span>`;
+  const avg = r => r.unit !== "un" && r.qty ? `${money(r.total / r.qty, r.cur)}/${r.unit}` : r.qty ? `${money(r.total / r.qty, r.cur)}/un` : "";
+  const head = `<tr><th>Product</th>${months.map(m => `<th class="n">${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}</th>`).join("")}<th class="n">Total</th><th class="n">Avg price</th></tr>`;
+  const line = (r, bold) => `<tr${bold ? ' style="font-weight:600;background:var(--accent-soft)"' : ""}><td>${esc(r.name)}${r.times > 1 && !bold ? ` <span class="why">×${r.times}</span>` : ""}</td>
+    ${months.map(m => `<td class="n">${cell(r.months[m], r.unit, r.cur)}</td>`).join("")}<td class="n">${cell({total: r.total, qty: r.qty}, r.unit, r.cur)}</td><td class="n">${avg(r)}</td></tr>`;
+  let sum = "";
+  const one = new Set(list.map(r => r.cur + r.unit));
+  if (q && list.length > 1 && one.size === 1) {   // a kind of product: all its variants added up (e.g. every banana)
+    const t = {name: `All “${query}”`, cur: list[0].cur, unit: list[0].unit, total: 0, qty: 0, times: 0, months: {}};
+    for (const r of list) { t.total += r.total; t.qty += r.qty; for (const [m, c] of Object.entries(r.months)) {
+      const x = t.months[m] || {total: 0, qty: 0}; x.total += c.total; x.qty += c.qty; t.months[m] = x; } }
+    sum = line(t, true);
+  }
+  const older = receipts.some(r => r.date && r.date.slice(0, 7) < months[0]);
+  return {html: `<div style="overflow-x:auto"><table>${head}${sum}${list.map(r => line(r)).join("")}</table></div>
+    ${older ? `<p class="why">Columns show the last 6 months; Total and Avg price include every receipt.</p>` : ""}`};
+}
 
 async function load() { R = await api("/api/receipts"); render(); }
 (async () => {

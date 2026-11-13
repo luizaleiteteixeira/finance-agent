@@ -7,41 +7,57 @@
   {
    "name": "ARROZ TIPO 1 5KG",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "27.90",
    "total": "27.90"
   },
   {
    "name": "FEIJAO CARIOCA 1KG",
    "quantity": 2,
+   "unit": "un",
+   "unit_price": "8.49",
    "total": "16.98"
   },
   {
    "name": "LEITE INTEGRAL 1L",
    "quantity": 6,
+   "unit": "un",
+   "unit_price": "5.29",
    "total": "31.74"
   },
   {
    "name": "DETERGENTE NEUTRO 500ML",
    "quantity": 3,
+   "unit": "un",
+   "unit_price": "2.79",
    "total": "8.37"
   },
   {
    "name": "PAPEL HIGIENICO 12UN",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "21.90",
    "total": "21.90"
   },
   {
    "name": "BANANA PRATA KG",
-   "quantity": 1,
+   "quantity": 1.196,
+   "unit": "kg",
+   "unit_price": "6.00",
    "total": "7.18"
   },
   {
    "name": "CAFE TORRADO 500G",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "18.99",
    "total": "18.99"
   },
   {
    "name": "SABONETE ERVA DOCE",
    "quantity": 4,
+   "unit": "un",
+   "unit_price": "2.39",
    "total": "9.56"
   }
  ],

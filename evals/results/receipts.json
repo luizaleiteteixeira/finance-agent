@@ -1,18 +1,20 @@
 {
  "summary": {
-  "store": "3/3",
-  "date": "3/3",
-  "total": "3/3",
-  "items_exact": "3/3",
-  "adds_up": "3/3",
-  "no_personal_ids": "3/3"
+  "store": "4/4",
+  "date": "4/4",
+  "total": "4/4",
+  "items_exact": "4/4",
+  "adds_up": "4/4",
+  "no_personal_ids": "4/4"
  },
- "cost_usd": 0.00063,
+ "cost_usd": 0.00085,
  "receipts": [
   {
    "receipt": "br_padaria",
    "store": true,
+   "store_read": "PAES E DOCES DA ESQUINA",
    "date": true,
+   "weighed_items": "2/2",
    "total": true,
    "items_exact": true,
    "items": "4/4",
@@ -22,7 +24,9 @@
   {
    "receipt": "br_super",
    "store": true,
+   "store_read": "SUPERMERCADO BOA ESCOLHA",
    "date": true,
+   "weighed_items": "1/1",
    "total": true,
    "items_exact": true,
    "items": "8/8",
@@ -30,9 +34,23 @@
    "no_personal_ids": true
   },
   {
+   "receipt": "br_super_nov",
+   "store": true,
+   "store_read": "Supermercado Boa Escolha",
+   "date": true,
+   "weighed_items": "2/2",
+   "total": true,
+   "items_exact": true,
+   "items": "5/5",
+   "adds_up": true,
+   "no_personal_ids": true
+  },
+  {
    "receipt": "us_target",
    "store": true,
+   "store_read": "Target",
    "date": true,
+   "weighed_items": "0/0",
    "total": true,
    "items_exact": true,
    "items": "5/5",

@@ -1,0 +1,44 @@
+{
+ "store": "SUPERMERCADO BOA ESCOLHA LTDA",
+ "date": "2025-11-08",
+ "currency": "BRL",
+ "total": "69.73",
+ "items": [
+  {
+   "name": "BANANA PRATA KG",
+   "quantity": 1.534,
+   "unit": "kg",
+   "unit_price": "5.49",
+   "total": "8.42"
+  },
+  {
+   "name": "LEITE INTEGRAL 1L",
+   "quantity": 6,
+   "unit": "un",
+   "unit_price": "4.99",
+   "total": "29.94"
+  },
+  {
+   "name": "MACA FUJI KG",
+   "quantity": 0.872,
+   "unit": "kg",
+   "unit_price": "9.98",
+   "total": "8.70"
+  },
+  {
+   "name": "CAFE TORRADO 500G",
+   "quantity": 1,
+   "unit": "un",
+   "unit_price": "17.49",
+   "total": "17.49"
+  },
+  {
+   "name": "DETERGENTE NEUTRO 500ML",
+   "quantity": 2,
+   "unit": "un",
+   "unit_price": "2.59",
+   "total": "5.18"
+  }
+ ],
+ "personal_ids_on_receipt": false
+}

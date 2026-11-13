@@ -2,27 +2,35 @@
  "store": "PAES E DOCES DA ESQUINA",
  "date": "2025-12-14",
  "currency": "BRL",
- "total": "61.19",
+ "total": "61.62",
  "items": [
   {
    "name": "PAO FRANCES KG",
-   "quantity": 1,
-   "total": "9.85"
+   "quantity": 0.512,
+   "unit": "kg",
+   "unit_price": "19.90",
+   "total": "10.19"
   },
   {
    "name": "BOLO DE FUBA",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "22.00",
    "total": "22.00"
   },
   {
    "name": "CAFE COM LEITE",
    "quantity": 2,
+   "unit": "un",
+   "unit_price": "6.50",
    "total": "13.00"
   },
   {
    "name": "QUEIJO MINAS FRESCAL KG",
-   "quantity": 1,
-   "total": "16.34"
+   "quantity": 0.358,
+   "unit": "kg",
+   "unit_price": "45.90",
+   "total": "16.43"
   }
  ],
  "personal_ids_on_receipt": true

@@ -35,6 +35,20 @@ class TestCheck(unittest.TestCase):
         self.assertNotIn("123.456.789", text)
         self.assertNotIn("4111 1111", text)
 
+    def test_weights_and_price_per_kilo(self):
+        r = check({**READ, "items": [{"name": "BANANA PRATA KG", "quantity": 1.534, "unit": "kg", "unit_price": "5,49", "total": "8.42"},
+                                     {"name": "QUEIJO", "quantity": 358, "unit": "g", "unit_price": None, "total": "16.43"},
+                                     {"name": "PAO FRANCES KG", "quantity": 0.512, "total": "10.19"}], "total": "35.04"})
+        banana, queijo, pao = r["items"]
+        self.assertEqual((banana["unit"], banana["unit_price"]), ("kg", "5.49"))
+        self.assertEqual((queijo["unit"], queijo["quantity"], queijo["unit_price"]), ("kg", 0.358, "45.89"))   # grams -> kilos, price worked out
+        self.assertEqual(pao["unit"], "kg")                                                                     # an old receipt: inferred
+        self.assertTrue(r["checked"])
+
+    def test_same_store_however_it_is_written(self):
+        b = breakdown([{**check(READ), "store": "Supermercado Boa Escolha"}, {**check(READ), "store": "SUPERMERCADO BOA ESCOLHA"}])
+        self.assertEqual(len(b["stores"]), 1)
+
     def test_breakdown_by_store_product_and_month(self):
         b = breakdown([{**check(READ), "store": "PAES E DOCES"}, {**check(READ), "store": "PAES E DOCES"}])
         self.assertEqual(b["stores"][0], {"currency": "BRL", "store": "PAES E DOCES", "total": "45.70", "receipts": 2})
@@ -76,7 +90,7 @@ class TestOnline(unittest.TestCase):
         out = self.call("/api/receipts")
         self.assertEqual(out["code"], 200)
         self.assertTrue(out["body"]["demo"])
-        self.assertEqual(len(out["body"]["receipts"]), 3)
+        self.assertEqual(len(out["body"]["receipts"]), 4)
         self.assertEqual(self.call("/api/receipts/upload", "POST", b"x")["code"], 401)
 
     def test_a_signed_in_upload_is_read_checked_and_saved(self):

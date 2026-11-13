@@ -10,7 +10,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from agent.receipts import breakdown, check, read
+from agent.receipts import breakdown, check, read, same
 from cloud.store import check_budget, q
 
 RECEIPTS_PER_DAY = 30
@@ -28,14 +28,14 @@ def add(db, uid, image, mime):
     from agent.llm_categorizer import client
     r, cost = read(image, mime, client())
     db.insert("usage", {"user_id": uid, "kind": "receipt", "cost_usd": round(cost, 6)})
-    read_name = r["store"]
+    read_name = same(r["store"])[:60]   # learned names match however the AI capitalized the store
     known = db.select("receipt_store_names", "select=name&read_name=eq." + q(read_name))
     if known:   # a name the person gave this store before
         r["store"] = known[0]["name"]
     names = {x["read_name"]: x["name"] for x in db.select("receipt_item_names", "select=read_name,name&limit=5000")}
     for it in r["items"]:   # product names the person corrected before
-        it["read"] = it["name"]
-        it["name"] = names.get(it["name"], it["name"])
+        it["read"] = same(it["name"])[:80]
+        it["name"] = names.get(it["read"], it["name"])
     db.insert("receipts", {"user_id": uid, "store": r["store"], "store_read": read_name, "date": r["date"], "currency": r["currency"],
                            "total": r["total"], "discount": r["discount"], "tax": r["tax"], "items": r["items"],
                            "checked": r["checked"], "note": r["note"]})
@@ -85,7 +85,8 @@ def update(db, uid, body):
         raise ValueError("Date must be YYYY-MM-DD.")
     fixed = check({"store": body.get("store", old["store"]), "date": date, "currency": old["currency"],
                    "items": [{"name": i.get("name"), "quantity": i.get("quantity", 1), "total": i.get("total"),
-                              "read": i.get("read")} for i in items if isinstance(i, dict)],
+                              "unit": i.get("unit"), "unit_price": i.get("unit_price"), "read": i.get("read")}
+                             for i in items if isinstance(i, dict)],
                    "discount": body.get("discount", old["discount"]), "tax": body.get("tax", old["tax"]),
                    "total": body.get("total", old["total"])})
     if fixed["store"] == "(store not read)":
@@ -100,7 +101,7 @@ def update(db, uid, body):
                   "user_id,read_name")
         renamed = len(db.select("receipts", "select=id&store_read=eq." + q(read_name)))
     # Products renamed: remember each (read text -> my name) and apply it to my other receipts too.
-    learned = {i["read"]: i["name"] for i in fixed["items"] if i.get("read") and i["name"] != i["read"]}
+    learned = {same(i["read"]): i["name"] for i in fixed["items"] if i.get("read") and same(i["name"]) != same(i["read"])}
     others = 0
     if learned:
         db.upsert("receipt_item_names", [{"user_id": uid, "read_name": k[:80], "name": v[:80]} for k, v in learned.items()],
@@ -108,8 +109,8 @@ def update(db, uid, body):
         for row in db.select("receipts", "select=id,items&limit=500"):
             if row["id"] == rid:
                 continue
-            new = [{**i, "name": learned[i["read"]]} if i.get("read") in learned and i["name"] != learned[i["read"]] else i
-                   for i in row["items"]]
+            new = [{**i, "name": learned[same(i["read"])]} if i.get("read") and same(i["read"]) in learned
+                   and i["name"] != learned[same(i["read"])] else i for i in row["items"]]
             if new != row["items"]:
                 db.update("receipts", "id=eq." + row["id"], {"items": new})
                 others += 1

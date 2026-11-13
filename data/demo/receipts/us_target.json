@@ -7,26 +7,36 @@
   {
    "name": "UP&UP PAPER TOWELS 6PK",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "12.99",
    "total": "12.99"
   },
   {
    "name": "TIDE PODS 42CT",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "13.49",
    "total": "13.49"
   },
   {
    "name": "GOOD&GATHER EGGS 12CT",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "4.29",
    "total": "4.29"
   },
   {
    "name": "CERAVE MOISTURIZER",
    "quantity": 1,
+   "unit": "un",
+   "unit_price": "17.99",
    "total": "17.99"
   },
   {
    "name": "MAINSTAYS MUG",
    "quantity": 2,
+   "unit": "un",
+   "unit_price": "3.00",
    "total": "6.00"
   }
  ],
