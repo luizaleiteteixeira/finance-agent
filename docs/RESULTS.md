@@ -888,3 +888,17 @@ change (they vary a lot from run to run). Cost: about $0.003 per run of 106 tran
 
 **Decision: on.** The app now uses retrieval when categorizing uploads and when re-filing with my rules. It is
 off for **Start my review over**, because a fresh review shouldn't be steered by the answers being set aside.
+
+## Venmo statements (2026-11-17)
+
+Venmo's monthly CSV has its own shape (a title line, "Datetime", "Amount (total)" as "+ $25.00"). It is now read
+directly (`agent/importers.py`, `tests/test_venmo.py`). Each payment becomes "VENMO PAYMENT FROM/TO <person>"
+with the Venmo note as memo, so the categorizer sees the purpose. Transfers to the bank are transfers between
+my own accounts. **Payments paid from a bank account or card are skipped**, because that statement already has
+them and importing them again would count them twice.
+
+My own use: July kept 2 transactions (my roommate's half of the rent, filed as Housing, and the transfer to the
+bank). In August–October every Venmo payment was paid with my card, so the app added nothing and said why: they
+are already on the Visa statement. April–June came in correctly (rent paybacks as Housing, cash-outs as
+transfers), but I removed them, because my online account doesn't have the Bank of America statements for those
+months yet. Without the rent I paid, the paybacks alone would have made housing look negative.
