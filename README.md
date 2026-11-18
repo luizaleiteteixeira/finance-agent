@@ -25,8 +25,8 @@ Everything below works with made-up data, so you never need to upload anything o
    statements. Look at **Home** (this month in detail; **My charts** → click "My subscriptions"), **Ask** (click an
    example question), and **Does it fit?** (a trip against the minimums).
 3. **Create an account** (top right; any email, no confirmation). Your clicks are now saved to your account.
-4. **Your own data, made up:** at the top, switch *Viewing* to **My statements**. In **My statements & rules of
-   thumb**, answer the rules of thumb (how you file a dinner paid for friends, a trip, marketplace purchases like
+4. **Your own data, made up:** at the top, switch *Viewing* to **My statements**. Open **My data → ⬆ Upload statements &
+   rules of thumb**, answer the rules of thumb (how you file a dinner paid for friends, a trip, marketplace purchases like
    Amazon or Mercado Livre…), then upload the **August** CSV. Say it's a credit card and give it a name. Uploads
    also work from almost any bank (OFX/QFX, CSV), including Brazilian banks in reais, and Venmo statements.
 5. **To review:** approve what's right with ✓, or **Select all**, untick what you disagree with, and approve the

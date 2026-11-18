@@ -626,7 +626,10 @@ function render() {
   if (tab === "review") return renderReview();
   const views = [["all", "All transactions"], ["rules", `Memory rules (${S.rules.length})`]]
     .concat(window.CLOUD && SESSION ? [["statements", "My statements & rules of thumb"]] : []);
-  $("hint").innerHTML = views.map(([id, l]) => id === dataView ? `<b>${l}</b>` : `<a href="#" data-dview="${id}">${l}</a>`).join(" · ");
+  // the three views of My data as buttons, with uploading easy to find (it used to be a small link)
+  $("hint").innerHTML = `<span style="display:flex;gap:6px;flex-wrap:wrap">${views.map(([id, l]) => {
+      const label = id === "statements" ? "⬆ Upload statements & rules of thumb" : l;
+      return `<button class="act ${id === dataView ? "primary" : ""}" ${id === dataView ? "aria-current=\"page\"" : `data-dview="${id}"`}>${label}</button>`; }).join("")}</span>`;
   if (dataView === "rules") return renderRules();
   if (dataView === "statements") return renderMine();
   const q = $("q").value.toLowerCase(), m = $("fMonth").value, a = $("fAcct").value, c = $("fCat").value;
@@ -970,7 +973,7 @@ const HOWTO = {
     "It explains your own data. It won't give investment advice or move money."]],
   trip: ["Before a trip or a big purchase: would your balances stay above your minimums?", [
     "Enter the cost and the month, and see your cash month by month until then.",
-    "It uses your plan (income, minimum in checking and savings): set it in <b>My data → My statements &amp; rules of thumb</b>."]],
+    "It uses your plan (income, minimum in checking and savings): set it in <b>My data → ⬆ Upload statements &amp; rules of thumb</b>."]],
   data_all: ["Every transaction. You can change anything here, any time.", [
     "<b>Change a category:</b> pick it in the menu, then “learn for similar” or “only this one”. <b>Undo</b> returns a transaction to the AI's answer.",
     "<b>A category of your own:</b> choose “+ New category…” in any menu (or answer “What is this?” on something filed as Other).",
@@ -1028,11 +1031,11 @@ function renderGuide() {
       <tr><td style="white-space:nowrap"><b>To review</b></td><td>Only what needs you: what the AI isn't sure about (select all, untick, approve in one click), a one-time check of its work, and answers that disagree with your rules. Empty means everything is filed.</td></tr>
       <tr><td style="white-space:nowrap"><b>Ask</b></td><td>Questions in your own words (“how much did I spend on Uber in September?”). The AI picks the calculation; every number is checked.</td></tr>
       <tr><td style="white-space:nowrap"><b>Does it fit?</b></td><td>Before a trip or a big purchase: would your balances stay above your minimums?</td></tr>
-      <tr><td style="white-space:nowrap"><b>My data</b></td><td>Everything, in three views: <b>All transactions</b> (change or undo any of them, filter by month, account, category or who filed it), <b>Memory rules</b> (what the app learned from you)${online ? ", and <b>My statements &amp; rules of thumb</b> (upload statements, answer your rules of thumb, your plan, start your review over, delete your data)" : ""}.</td></tr>
+      <tr><td style="white-space:nowrap"><b>My data</b></td><td>Everything, in three views: <b>All transactions</b> (change or undo any of them, filter by month, account, category or who filed it), <b>Memory rules</b> (what the app learned from you)${online ? ", and <b>⬆ Upload statements &amp; rules of thumb</b> (upload statements, answer your rules of thumb, your plan, start your review over, delete your data)" : ""}.</td></tr>
     </tbody></table>
   </div>
   <div class="card"><h2 style="margin-top:0">The first time <span class="why">(about 20–30 minutes)</span></h2>
-    ${step(1, "Answer your rules of thumb", `In <b>My data → My statements &amp; rules of thumb</b>, the first card. A few quick questions about what only you can decide: a dinner you paid for friends, a family trip, marketplace purchases (Amazon, Mercado Livre)… Answer them before uploading, so the AI follows them from the first filing. You can change them any time.`)}
+    ${step(1, "Answer your rules of thumb", `In <b>My data → ⬆ Upload statements &amp; rules of thumb</b>, the first card. A few quick questions about what only you can decide: a dinner you paid for friends, a family trip, marketplace purchases (Amazon, Mercado Livre)… Answer them before uploading, so the AI follows them from the first filing. You can change them any time.`)}
     ${step(2, "Upload your statements", `Same page, below${online ? "" : " (online version)"}. PDF from Bank of America, or OFX/QFX/CSV from almost any bank, Brazilian banks included (reais converted at the Central Bank rate of each day).`)}
     ${step(3, "Clear <b>To review</b>", "The AI asks only when it isn't sure. Approve with ✓ or pick the right category. Every answer teaches the app: similar transactions are filed for you, and “Approve all similar” handles a whole group in one click.")}
     ${step(4, "Check the AI's work, once", "Also in To review: its confident answers grouped by store. One look per store; what you confirm is not asked again.")}
