@@ -28,7 +28,7 @@ Everything below works with made-up data, so you never need to upload anything o
 4. **Your own data, made up:** at the top, switch *Viewing* to **My statements**. In **My statements & rules of
    thumb**, answer the rules of thumb (how you file a dinner paid for friends, a trip, marketplace purchases like
    Amazon or Mercado Livre…), then upload the **August** CSV. Say it's a credit card and give it a name. Uploads
-   also work from almost any bank (OFX/QFX, CSV), including Brazilian banks in reais.
+   also work from almost any bank (OFX/QFX, CSV), including Brazilian banks in reais, and Venmo statements.
 5. **To review:** approve what's right with ✓, or **Select all**, untick what you disagree with, and approve the
    rest at once. Change a category or two: watch the box at the bottom saying what the app learned.
 6. **See it learn:** upload the **September** CSV to the same account name. To review should now ask much less:
