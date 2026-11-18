@@ -520,7 +520,9 @@ document.addEventListener("submit", async e => {
     mineInfo = null;
     if (uploading.some(u => !u.error)) {
       DATASET = "mine"; try { localStorage.setItem("dataset", "mine"); } catch (err) {}
-      toast("Uploaded. Next: check the AI's work once, by merchant."); await start();
+      const skipped = uploading.reduce((a, u) => a + (u.skipped_paid_elsewhere || 0), 0);
+      toast(skipped ? `Uploaded. ${skipped} Venmo payment${skipped > 1 ? "s were" : " was"} paid from your bank or card, so ${skipped > 1 ? "they're" : "it's"} already on those statements and wasn't added twice.`
+                    : "Uploaded. Next: check the AI's work once, by merchant."); await start();
       tab = "review"; render();
     } else renderMine();
   } else if (e.target.id === "rubricForm") {

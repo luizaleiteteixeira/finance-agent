@@ -292,3 +292,58 @@ def parse_csv(data, account_type, currency="USD"):
             for x in rows:
                 x["amount"] = -x["amount"]
     return rows
+
+
+# --- Venmo ----------------------------------------------------------------------------------------
+# Venmo's monthly statement CSV (venmo.com → Statements, or the app: Settings → Statements) has its own shape:
+# a title line, then a header with "Datetime", "Type", "Status", "Note", "From", "To", "Amount (total)"
+# ("+ $25.00" / "- $25.00"), "Funding Source" and "Destination", and balance-only lines without an ID.
+# Each payment becomes "VENMO <the other person>" with the note as memo, so the categorizer sees the purpose.
+# Payments paid from a bank account or card (not the Venmo balance) are skipped: that bank or card statement
+# already has them, and importing them here too would count them twice. Transfers to the bank stay (they are
+# moves between your own accounts, and so is the matching deposit on the bank side).
+
+def is_venmo(text):
+    head = text[:3000].lower()
+    return "datetime" in head and "amount (total)" in head and ("venmo" in head or "funding source" in head)
+
+
+def parse_venmo(data):
+    """(rows, skipped_paid_elsewhere)."""
+    text = decode(data)
+    lines = list(csv.reader(text.splitlines()))
+    if len(lines) > MAX_ROWS + 50:
+        raise ImportError_(f"More than {MAX_ROWS} lines in one file; export a shorter period.")
+    hi = next((i for i, r in enumerate(lines) if any(c.strip().lower() == "datetime" for c in r)), None)
+    if hi is None:
+        raise ImportError_("This doesn't look like a Venmo statement.")
+    head = [c.strip().lower() for c in lines[hi]]
+    col = {k: head.index(k) if k in head else None for k in
+           ("id", "datetime", "type", "status", "note", "from", "to", "amount (total)", "funding source", "destination")}
+    get = lambda r, k: r[col[k]].strip() if col[k] is not None and col[k] < len(r) else ""
+    out, skipped = [], 0
+    for r in lines[hi + 1:]:
+        when, amt = get(r, "datetime"), money(get(r, "amount (total)").replace(" ", ""))
+        if not when or amt is None or amt == 0:
+            continue   # balance lines, totals, disclaimers
+        if get(r, "status").lower() in ("failed", "canceled", "cancelled", "pending", "declined"):
+            continue
+        kind, note = get(r, "type"), get(r, "note")
+        funding = get(r, "funding source").lower()
+        if amt < 0 and funding and "venmo" not in funding and "transfer" not in kind.lower():
+            skipped += 1   # paid from a bank or card: already on that statement
+            continue
+        if "transfer" in kind.lower():
+            desc = f"VENMO TRANSFER TO {get(r, 'destination') or 'BANK'}" if amt < 0 else "VENMO TRANSFER FROM BANK"
+        else:
+            other = get(r, "to") if amt < 0 else get(r, "from")
+            desc = f"VENMO {kind.upper() or 'PAYMENT'} {'TO' if amt < 0 else 'FROM'} {other}".strip()
+        try:
+            date = datetime.fromisoformat(when.replace("Z", "+00:00")[:19]).date().isoformat()
+        except ValueError:
+            continue
+        out.append({"date": date, "description": " ".join(desc.split())[:200], "memo": " ".join(note.split())[:200],
+                    "amount": amt})
+    if not out and not skipped:
+        raise ImportError_("No completed Venmo transactions in this file.")
+    return out, skipped

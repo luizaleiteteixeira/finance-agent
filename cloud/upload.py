@@ -127,13 +127,21 @@ def _ofx_imports(data, name):
 
 
 def _csv_import(data, name, account_type, account_name, currency="USD"):
-    from agent.importers import parse_csv, slug
+    from agent.importers import decode, is_venmo, parse_csv, parse_venmo, slug
     if currency not in SUPPORTED:
         raise ValueError("Choose US dollars or Brazilian reais for a CSV file.")
     account_name = " ".join((account_name or "").split())[:80]
-    if not account_name:
+    skipped = 0
+    if is_venmo(decode(data[:4000])):   # a Venmo statement: its own format, a balance account in dollars
+        rows, skipped = parse_venmo(data)
+        account_type, currency, account_name = "checking", "USD", account_name or "Venmo"
+    elif not account_name:
         raise ValueError("Give this account a name (for example “Chase checking”) when uploading a CSV.")
-    rows = parse_csv(data, account_type, currency)
+    else:
+        rows = parse_csv(data, account_type, currency)
+    if not rows:
+        raise ValueError(f"All {skipped} payments in this Venmo file were paid from a bank or card, so they are "
+                         "already on those statements. Nothing new to add.")
     acc_id = f"{account_type[:2]}_{slug(account_name, 34)}"[:40]
     rows = [{**r, "account_id": acc_id, "source": name} for r in rows]
     dates = sorted(r["date"] for r in rows)
@@ -141,7 +149,7 @@ def _csv_import(data, name, account_type, account_name, currency="USD"):
     flow = -total if account_type == "credit_card" else total
     return {"account_id": acc_id, "name": account_name, "type": account_type, "institution": "", "currency": currency,
             "period": f"{dates[0]}..{dates[-1]}", "rows": rows, "begin": Decimal(0), "end": flow, "sum": flow,
-            "n": len(rows), "reconciled": False, "format": "csv"}
+            "n": len(rows), "reconciled": False, "format": "csv", "skipped_paid_elsewhere": skipped}
 
 
 def home_currency(db, uid, first=None):
@@ -253,7 +261,8 @@ def upload(db, uid, data, filename, account_type=None, account_name=None, accoun
     return {"kind": first["name"] if len(imports) == 1 else f"{len(imports)} accounts", "period": first["period"],
             "format": fmt, "reconciled": all(i["reconciled"] for i in imports), "currency": home, "converted": converted,
             "transactions": len(rows), "new": len(new),
-            "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5)}
+            "categorized_by": "ai" if use_llm else "rules", "needs_review": unsure, "cost_usd": round(cost, 5),
+            "skipped_paid_elsewhere": sum(i.get("skipped_paid_elsewhere", 0) for i in imports)}
 
 
 def delete_import(db, account_id, period):
