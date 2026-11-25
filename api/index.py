@@ -40,6 +40,19 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdeli
        "connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
+def keepalive():
+    """One tiny database call (it returns only the time), so the free Supabase project is never idle 7 days."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(URL.rstrip("/") + "/rest/v1/rpc/keepalive", method="POST", data=b"{}",
+                                     headers={"apikey": KEY, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return 200, {"ok": True, "database_time": json.loads(r.read() or b"null")}
+    except Exception as e:   # never leak details
+        print(f"keepalive failed: {type(e).__name__}", flush=True)
+        return 503, {"ok": False}
+
+
 def cloud_script(cfg):
     blob = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
     return f'<script src="{UMD}" integrity="{UMD_SRI}" crossorigin="anonymous"></script>\n<script>window.CLOUD = {blob};</script>\n'
@@ -183,6 +196,8 @@ class handler(BaseHTTPRequestHandler):
             self._json(500, {"error": "Something went wrong. Please try again."})
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/keepalive":   # daily Vercel cron: keeps the free database awake
+            return self._json(*keepalive())
         if self.path.startswith("/api/"):
             return self._api("GET")
         if self.path.split("?")[0] in ("/", "/index.html"):

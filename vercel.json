@@ -2,6 +2,7 @@
   "outputDirectory": "public",
   "regions": ["sfo1"],
   "functions": { "api/index.py": { "maxDuration": 120 } },
+  "crons": [{ "path": "/api/keepalive", "schedule": "0 15 * * *" }],
   "rewrites": [
     { "source": "/story", "destination": "/story/index.html" },
     { "source": "/((?!story/|samples/).*)", "destination": "/api/index" }
